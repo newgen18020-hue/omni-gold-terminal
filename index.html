@@ -3,87 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#0d0e12">
 <meta name="description" content="OMNI-GOLD FX - interactive institutional Forex and Gold trading terminal.">
 <title>OMNI-GOLD FX | Trading Terminal</title>
 <style>
-:root{--bg:#0a0a0c;--panel:#121216;--glass:rgba(18,18,22,.72);--glass2:rgba(10,10,12,.6);--line:rgba(245,158,11,.18);--line2:rgba(255,255,255,.06);--gold:#f59e0b;--gold2:#e5a93c;--txt:#f5f5f7;--mut:#8a8a96;--red:#ff4d5e;--grn:#2ef2a0;--cyan:#22d3ee;--amb:#fbbf24}
+:root{--bg:#0d0e12;--card:#141719;--card2:#0f1112;--input:#0f1112;--line:#262a2d;--line2:#1f2430;--txt:#e0e0e0;--mut:#707477;--gold:#f59e0b;--gold2:#fbbf24;--cyan:#00c3ff;--grn:#2ef2a0;--red:#ff4d5e;--amb:#fbbf24}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:radial-gradient(900px 500px at 12% -12%,rgba(245,158,11,.10),transparent 60%),radial-gradient(700px 500px at 100% 0%,rgba(34,211,238,.05),transparent 60%),var(--bg)}
-header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;background:rgba(10,10,12,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.logo{font:800 16px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.22em;color:#fff}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:var(--bg)}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:15px;letter-spacing:.16em;color:#fff}
 .logo span{color:var(--gold)}
-.logo small{color:var(--mut);font-weight:500;letter-spacing:.2em;margin-left:10px}
-.live{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--grn);letter-spacing:.08em}
+.logo small{color:var(--mut);font-weight:500;letter-spacing:.14em;margin-left:8px;font-size:11px}
+.live{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--cyan);letter-spacing:.06em;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card2)}
 .live:before{content:"\25CF  ";animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.2}}
-.banner{margin:16px 20px 0;padding:11px 14px;border:1px solid rgba(255,77,94,.35);background:rgba(255,77,94,.06);border-radius:12px;color:#ffb4bb;font-size:13px}
-.banner b{color:var(--red);letter-spacing:.04em}
+.banner{margin:16px 20px 0;padding:11px 14px;border:1px solid rgba(255,77,94,.3);background:rgba(255,77,94,.05);border-radius:14px;color:#ffb4bb;font-size:13px}
+.banner b{color:var(--red);letter-spacing:.03em}
 main{padding:16px 20px 50px;max-width:1400px;margin:0 auto;display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
 @media(max-width:960px){main{grid-template-columns:1fr}}
-.glass{background:linear-gradient(160deg,var(--glass),var(--glass2));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.03)}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .wide{grid-column:1/-1}
 @media(max-width:960px){.wide{grid-column:auto}}
-h2{margin:0 0 14px;font:700 12px/1.2 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2)}
-h3{margin:14px 0 6px;font-size:12px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
-.chart{height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#0a0a0c}
+h2{margin:0 0 14px;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt)}
+h3{margin:14px 0 6px;font-size:12px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.chart{height:560px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
 @media(max-width:640px){.chart{height:420px}}
-label{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em;margin:10px 0 5px;font-weight:600}
-input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0a0a0c;color:var(--txt);font:500 15px ui-monospace,Menlo,Consolas,monospace;outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.16)}
+label{display:block;font-size:11px;color:var(--mut);letter-spacing:.06em;margin:10px 0 5px;font-weight:600;text-transform:uppercase}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--txt);font:500 15px ui-monospace,Menlo,Consolas,monospace;outline:none;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--mut)}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,195,255,.14)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .out{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kpi{padding:12px;border:1px solid var(--line2);border-radius:12px;background:rgba(0,0,0,.45)}
-.kpi small{display:block;color:var(--mut);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
-.kpi strong{font:700 18px ui-monospace,Menlo,Consolas,monospace;color:var(--gold2)}
-.kpi.big{grid-column:1/-1;border-color:rgba(46,242,160,.22)}
-.kpi.big strong{font-size:28px;color:var(--grn)}
+.kpi{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.kpi small{display:block;color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.kpi strong{font:700 18px ui-monospace,Menlo,Consolas,monospace;color:var(--txt)}
+.kpi.big{grid-column:1/-1;border-color:rgba(0,195,255,.25)}
+.kpi.big strong{font-size:26px;color:var(--cyan)}
 .warnline{margin-top:10px;font-size:12px;color:var(--amb);min-height:16px}
-.bar{position:relative;height:34px;border-radius:10px;background:#0a0a0c;border:1px solid var(--line2);overflow:hidden;margin-bottom:8px}
-.seg{position:absolute;top:0;bottom:0;background:rgba(34,211,238,.14);border-right:1px solid rgba(34,211,238,.35)}
-.seg.asia{background:rgba(34,211,238,.12)}
-.seg.lon{background:rgba(245,158,11,.16)}
-.seg.ny{background:rgba(46,242,160,.12)}
-.seg.ovl{background:rgba(245,158,11,.5)}
-.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);box-shadow:0 0 10px var(--red)}
+.bar{position:relative;height:34px;border-radius:12px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.seg{position:absolute;top:0;bottom:0;background:rgba(0,195,255,.12);border-right:1px solid rgba(0,195,255,.3)}
+.seg.asia{background:rgba(0,195,255,.1)}
+.seg.lon{background:rgba(245,158,11,.14)}
+.seg.ny{background:rgba(46,242,160,.1)}
+.seg.ovl{background:rgba(245,158,11,.45)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);box-shadow:0 0 8px var(--red)}
 .scale{display:flex;justify-content:space-between;font:10px ui-monospace,monospace;color:var(--mut);margin-bottom:12px}
-.sess{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;margin-bottom:6px;background:rgba(0,0,0,.4)}
-.pill{font:700 10px ui-monospace,monospace;padding:4px 9px;border-radius:999px;letter-spacing:.08em;white-space:nowrap}
-.pill.on{background:rgba(46,242,160,.12);color:var(--grn);border:1px solid rgba(46,242,160,.4)}
-.pill.off{background:rgba(138,138,150,.08);color:var(--mut);border:1px solid var(--line2)}
-.exec{margin-top:8px;padding:13px;border-radius:12px;text-align:center;font:700 13px ui-monospace,monospace;letter-spacing:.05em}
-.exec.go{background:rgba(46,242,160,.08);color:var(--grn);border:1px solid rgba(46,242,160,.4)}
-.exec.wait{background:rgba(251,191,36,.07);color:var(--amb);border:1px solid rgba(251,191,36,.4)}
-.exec.stop{background:rgba(255,77,94,.07);color:var(--red);border:1px solid rgba(255,77,94,.4)}
-.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);margin-bottom:6px;cursor:pointer;background:rgba(0,0,0,.35);transition:border-color .15s,background .15s}
-.check:hover{border-color:rgba(245,158,11,.3)}
-.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+.sess{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card2)}
+.pill{font:700 10px ui-monospace,monospace;padding:4px 9px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
+.pill.on{background:rgba(46,242,160,.1);color:var(--grn);border:1px solid rgba(46,242,160,.35)}
+.pill.off{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.exec{margin-top:8px;padding:13px;border-radius:14px;text-align:center;font:700 13px ui-monospace,monospace;letter-spacing:.04em}
+.exec.go{background:rgba(46,242,160,.06);color:var(--grn);border:1px solid rgba(46,242,160,.35)}
+.exec.wait{background:rgba(251,191,36,.06);color:var(--amb);border:1px solid rgba(251,191,36,.35)}
+.exec.stop{background:rgba(255,77,94,.06);color:var(--red);border:1px solid rgba(255,77,94,.35)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;background:var(--card2);transition:border-color .15s}
+.check:hover{border-color:#3a3f45}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--cyan);flex:none}
 .check span{font-size:13px}
 .check em{display:block;font-style:normal;font-size:11px;color:var(--mut)}
-.check.req{border-color:rgba(245,158,11,.28)}
+.check.req{border-color:rgba(0,195,255,.2)}
 .verdict{margin-top:14px;padding:16px;border-radius:14px;text-align:center}
-.verdict b{display:block;font:800 18px ui-monospace,monospace;letter-spacing:.06em}
+.verdict b{display:block;font:800 18px ui-monospace,monospace;letter-spacing:.04em}
 .verdict small{color:var(--mut)}
-.verdict.valid{background:rgba(46,242,160,.07);border:1px solid rgba(46,242,160,.45);color:var(--grn)}
-.verdict.wait{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.4);color:var(--amb)}
-.verdict.none{background:rgba(255,77,94,.07);border:1px solid rgba(255,77,94,.4);color:var(--red)}
-.btn{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:700 11px Inter,Arial,sans-serif;letter-spacing:.14em;cursor:pointer;width:100%;transition:background .15s}
-.btn:hover{background:rgba(245,158,11,.1)}
-details{border:1px solid var(--line2);border-radius:12px;margin-bottom:8px;background:rgba(0,0,0,.35)}
-summary{cursor:pointer;padding:12px 14px;color:#fff;font-weight:600;list-style:none}
+.verdict.valid{background:rgba(46,242,160,.06);border:1px solid rgba(46,242,160,.4);color:var(--grn)}
+.verdict.wait{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.35);color:var(--amb)}
+.verdict.none{background:rgba(255,77,94,.06);border:1px solid rgba(255,77,94,.35);color:var(--red)}
+.btn{margin-top:12px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--cyan);font:700 11px -apple-system,Arial,sans-serif;letter-spacing:.1em;cursor:pointer;width:100%;transition:background .15s,border-color .15s}
+.btn:hover{background:#1a1e24;border-color:var(--cyan)}
+.btn:active{transform:translateY(1px)}
+details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card2)}
+summary{cursor:pointer;padding:12px 14px;color:var(--txt);font-weight:600;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";float:right;color:var(--gold)}
+summary:after{content:"+";float:right;color:var(--cyan)}
 details[open] summary:after{content:"\2013"}
-details div{padding:0 14px 12px;color:#d6d6dc;font-size:13px}
+details div{padding:0 14px 12px;color:#c4c6c8;font-size:13px}
 .pivot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:640px){.pivot{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
 .good{color:var(--grn)}.bad{color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line2)}
-th{color:var(--gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
-footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 20px 30px;letter-spacing:.03em}
+footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 20px 30px;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -109,8 +111,8 @@ footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 20px 30px;
       <div><label for="risk">Risk %</label><input id="risk" type="number" min="0" step="any" value="1"></div>
     </div>
     <div class="row">
-      <div><label for="entry">Entry price</label><input id="entry" type="number" step="any" value="2650.00"></div>
-      <div><label for="sl">Stop loss</label><input id="sl" type="number" step="any" value="2640.00"></div>
+      <div><label for="entry">Entry price</label><input id="entry" type="number" step="any" value="2650.00" placeholder="0.00"></div>
+      <div><label for="sl">Stop loss</label><input id="sl" type="number" step="any" value="2640.00" placeholder="0.00"></div>
     </div>
     <div class="out">
       <div class="kpi"><small>Dollar risk</small><strong id="oRisk">$0.00</strong></div>
@@ -219,17 +221,15 @@ footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 20px 30px;
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 (function(){
-  // TradingView live chart (explicit dark theme)
   function mountChart(){
     if(!window.TradingView){return setTimeout(mountChart,300)}
-    new TradingView.widget({autosize:true,symbol:"OANDA:XAUUSD",interval:"15",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",toolbar_bg:"#0a0a0c",backgroundColor:"#0a0a0c",gridColor:"rgba(245,158,11,0.06)",enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,container_id:"tv"});
+    new TradingView.widget({autosize:true,symbol:"OANDA:XAUUSD",interval:"15",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",toolbar_bg:"#0d0e12",backgroundColor:"#0d0e12",gridColor:"rgba(38,42,45,0.6)",enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,container_id:"tv"});
   }
   mountChart();
 
   const $=id=>document.getElementById(id);
   const money=n=>(n<0||!isFinite(n)?"$0.00":"$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}));
 
-  // Risk & lot calculator (XAUUSD: 1 lot = 100 oz, so $1 move = $100 per lot)
   function calc(){
     const bal=parseFloat($("bal").value)||0, rp=parseFloat($("risk").value)||0;
     const en=parseFloat($("entry").value), sl=parseFloat($("sl").value);
@@ -252,11 +252,9 @@ footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 20px 30px;
   ["bal","risk","entry","sl"].forEach(i=>$(i).addEventListener("input",calc));
   calc();
 
-  // Session & liquidity tracker (UTC)
   function sessions(){
     const d=new Date(), h=d.getUTCHours()+d.getUTCMinutes()/60;
-    const pos=(h/24*100).toFixed(2);
-    $("nowLine").style.left=pos+"%";
+    $("nowLine").style.left=(h/24*100).toFixed(2)+"%";
     const on=(a,b)=>h>=a&&h<b;
     const asia=on(0,7), lon=on(7,16), ny=on(12,21), ovl=on(12,16);
     const set=(id,v)=>{$(id).className="pill "+(v?"on":"off");$(id).textContent=v?"ACTIVE":"CLOSED"};
@@ -270,7 +268,6 @@ footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 20px 30px;
   }
   sessions(); setInterval(sessions,1000);
 
-  // Setup checker
   function verdict(){
     const boxes=[...document.querySelectorAll("#check input[type=checkbox]")];
     const req=boxes.filter(b=>b.dataset.r), reqOk=req.every(b=>b.checked);
