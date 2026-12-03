@@ -12,6 +12,7 @@
 html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
 [hidden]{display:none!important}
 /* HEADER */
 header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -54,11 +55,16 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .view{display:none}
 .view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.lbl{font-size:10px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;font-weight:700;margin:0 0 8px}
+.lbl{font-size:10px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;font-weight:700;margin:0}
+.row-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12px;font-weight:700;transition:all .15s}
 .chip:hover{color:#fff;border-color:#3a3f45}
 .chip.on{color:var(--cyan);border-color:var(--cyan);background:rgba(0,229,255,.08);box-shadow:0 0 14px rgba(0,229,255,.15)}
+.chip.gold.on{color:var(--gold2);border-color:var(--gold);background:rgba(245,158,11,.08);box-shadow:0 0 14px rgba(245,158,11,.15)}
+.tgl{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12px;font-weight:800;letter-spacing:.04em;transition:all .15s}
+.tgl.on{color:var(--grn);border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.08)}
+.tgl:not(.on){color:var(--mut)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
 .tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -70,10 +76,8 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .big:active{transform:scale(.98)}
 .big.gold{border-color:rgba(245,158,11,.6);background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(245,158,11,.05))}
 .big.gold:hover{box-shadow:0 0 22px rgba(245,158,11,.25)}
-.big:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .clr{margin-top:8px;width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:#000;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em}
 .clr:hover{border-color:#3a3f45}
-.hint{font-size:11px;color:var(--mut);margin:10px 2px 0}
 /* OUTPUT CARD */
 .out{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:14px;animation:fi .25s ease}
 @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -93,12 +97,43 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .rows li:last-child{border-bottom:0}
 .rows span:last-child{text-align:right;color:var(--mut);font-size:12px}
 .ok{color:var(--grn)}.warn{color:var(--amb)}.bad{color:var(--red)}
-.note{font-size:11px;color:var(--mut);margin:12px 0 0}
+.note{font-size:11px;color:var(--mut);margin:10px 0 0}
+/* METERS */
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.mtr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.mtr .mh2{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.mtr .mh2 span{font-size:10px;letter-spacing:.12em;color:var(--mut);text-transform:uppercase;font-weight:700}
+.mtr .mh2 b{font:800 12px ui-monospace,Menlo,monospace}
+.bar{height:10px;border-radius:999px;background:#1a1e22;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .4s ease}
+.scale{display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-top:5px;letter-spacing:.04em}
+.seg{position:relative;display:flex;gap:3px;height:10px;margin-top:14px}
+.seg i{flex:1;border-radius:3px;opacity:.5}
+.needle{position:absolute;top:-14px;transform:translateX(-50%);font-size:12px;color:#fff;font-style:normal;transition:left .4s ease;line-height:1}
+.seg-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-top:5px;letter-spacing:.03em;gap:2px}
+@media(max-width:560px){.meters{grid-template-columns:1fr}}
+/* DROP ZONE */
 .drop{border:1.5px dashed #2f353b;border-radius:16px;padding:28px 12px;text-align:center;background:var(--card2);cursor:pointer;color:var(--mut);transition:border-color .15s,background .15s}
 .drop:hover,.drop.over{border-color:var(--cyan);background:rgba(0,229,255,.04);color:#cfd3d6}
 .drop b{display:block;color:#fff;font-size:14px;margin-bottom:4px}
 .prev{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .prev img{display:block;width:100%;max-height:300px;object-fit:contain;background:#000}
+/* KB */
+.kb h4{margin:16px 0 6px;font-size:12px;color:var(--gold2);letter-spacing:.06em}
+.kb h4:first-child{margin-top:0}
+.kb ul{padding-left:18px;margin:4px 0}
+.kb li{margin:4px 0;color:#c4c6c8}
+/* API KEYS */
+.kr{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card2)}
+.kr .kh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.kr .kh b{font-size:13px;color:#fff}
+.bd{font-size:12px;font-weight:700;color:var(--mut)}
+.rw{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.rw input,.inp{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d1013;outline:none}
+.rw input:focus,.inp:focus{border-color:var(--cyan)}
+.mini{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#e0e0e0;font-size:12px;font-weight:700;white-space:nowrap}
+.mini:hover{border-color:var(--cyan);color:var(--cyan)}
+.mut{font-size:11px;color:var(--mut)}
 /* BOTTOM NAV */
 nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(18,21,24,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 nav.bot button{border:1px solid transparent;background:transparent;color:var(--dim);padding:9px 4px;border-radius:14px;font-size:12px;font-weight:700;transition:all .15s}
@@ -109,18 +144,15 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .ov.on{display:flex}
 .md{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
-.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
 .mh h3{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .mb{padding:14px 16px 18px;font-size:13px;color:#c4c6c8}
 .mb ul{padding-left:18px;margin:6px 0}
 .mb li{margin:4px 0}
 .mb p{margin:0 0 10px}
-.mini{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#e0e0e0;font-size:12px;font-weight:700}
-.mini:hover{border-color:var(--cyan);color:var(--cyan)}
-.rw{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}
-.rw input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d1013;outline:none}
-.rw input:focus{border-color:var(--cyan)}
-@media(max-width:480px){.kv{grid-template-columns:1fr}}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.set-row input{width:140px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#0d1013;outline:none}
+@media(max-width:480px){.kv{grid-template-columns:1fr}.grid2{gap:6px}}
 </style>
 </head>
 <body>
@@ -173,7 +205,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   <!-- FOREX -->
   <section class="view" id="v-forex">
     <div class="card">
-      <div class="lbl">Pair</div>
+      <div class="lbl" style="margin-bottom:8px">Pair</div>
       <div class="chips" id="fxPairs">
         <button class="chip on" type="button" data-v="EURUSD">EURUSD</button>
         <button class="chip" type="button" data-v="GBPUSD">GBPUSD</button>
@@ -182,6 +214,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         <button class="chip" type="button" data-v="USDCHF">USDCHF</button>
         <button class="chip" type="button" data-v="NZDUSD">NZDUSD</button>
         <button class="chip" type="button" data-v="USDCAD">USDCAD</button>
+        <button class="chip gold" type="button" data-v="XAUUSD">XAUUSD</button>
+      </div>
+      <div class="row-top">
+        <span class="lbl">Charts 1M · 5M · 15M · 1H</span>
+        <button class="tgl on tglBtn" id="fxTog" type="button" role="switch" aria-checked="true">📈 Charts: ON</button>
       </div>
       <div class="grid2" id="fxGrid"></div>
       <button class="big" id="fxRun" type="button">ANALYSIS</button>
@@ -193,7 +230,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   <!-- GOLD -->
   <section class="view" id="v-gold">
     <div class="card">
-      <div class="lbl">XAUUSD charts</div>
+      <div class="row-top">
+        <span class="lbl">XAUUSD · 1M · 5M · 15M · 1H</span>
+        <button class="tgl on tglBtn" id="auTog" type="button" role="switch" aria-checked="true">📈 Charts: ON</button>
+      </div>
       <div class="grid2" id="auGrid"></div>
       <button class="big gold" id="auRun" type="button">GOLD ANALYSIS / SNIPER SCAN</button>
       <button class="clr" id="auClr" type="button">CLEAR</button>
@@ -235,15 +275,16 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
+  /* ---------- Helpers ---------- */
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-
   function store(k, v) {
     try {
       if (v === undefined) return window.localStorage.getItem(k);
@@ -253,9 +294,41 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function removeStore(k) { try { window.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 
-  /* ---------- Settings (only place for balance and risk) ---------- */
+  /* ---------- Settings ---------- */
   function getBalance() { var v = parseFloat(store('og_bal')); return isFinite(v) && v > 0 ? v : 10000; }
   function getRisk() { var v = parseFloat(store('og_risk')); return isFinite(v) && v > 0 ? v : 1; }
+
+  /* ---------- API keys (localStorage) ---------- */
+  var PROVIDERS = [
+    { id: 'twelve', name: 'Twelve Data', ph: 'Twelve Data API key (market candles)' },
+    { id: 'alpha', name: 'Alpha Vantage', ph: 'Alpha Vantage API key' },
+    { id: 'groq', name: 'Groq', ph: 'Groq API key (gsk_...)' },
+    { id: 'openai', name: 'OpenAI', ph: 'OpenAI API key (sk-...)' },
+    { id: 'gemini', name: 'Google Gemini', ph: 'Gemini API key' }
+  ];
+  var lastTest = {};
+  function keysObj() {
+    try { var o = JSON.parse(store('og_keys') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+  }
+  function getKey(id) { return keysObj()[id] || ''; }
+  function setKey(id, v) { var o = keysObj(); o[id] = v; store('og_keys', JSON.stringify(o)); }
+  function delKey(id) { var o = keysObj(); delete o[id]; store('og_keys', JSON.stringify(o)); }
+
+  /* ---------- Network ---------- */
+  function fetchJSON(url, headers) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    return fetch(url, { headers: headers || {}, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (res) {
+        return res.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = null; }
+          return { status: res.status, json: j };
+        });
+      })
+      .then(function (r) { if (timer) clearTimeout(timer); return r; },
+            function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
 
   /* ---------- Clock and session ---------- */
   function fmtTz(tz, d) {
@@ -288,7 +361,10 @@ document.addEventListener('DOMContentLoaded', function () {
   tickClock();
   setInterval(tickClock, 1000);
 
-  /* ---------- TradingView embeds (iframes, no script dependency) ---------- */
+  /* ---------- Charts (TradingView iframes, toggle ON/OFF) ---------- */
+  var TF = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H']];
+  var fxPair = 'EURUSD';
+  function chartsOn() { return store('og_charts') !== '0'; }
   function tvSrc(symbol, interval) {
     return 'https://s.tradingview.com/widgetembed/?frameElementId=tv' +
       '&symbol=' + encodeURIComponent(symbol) +
@@ -296,13 +372,11 @@ document.addEventListener('DOMContentLoaded', function () {
       '&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=08090a' +
       '&theme=dark&style=1&timezone=Etc%2FUTC&hideideas=1&locale=en';
   }
-  var TFS = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H']];
-  var fxPair = 'EURUSD';
-
-  function buildGrid(gridId, symbolFn, gold) {
+  function tvSymbolFx(p) { return p === 'XAUUSD' ? 'OANDA:XAUUSD' : 'FX:' + p; }
+  function buildGrid(gridId, symbol, gold) {
     var grid = $(gridId);
     grid.innerHTML = '';
-    TFS.forEach(function (tf) {
+    TF.forEach(function (tf) {
       var tile = document.createElement('div');
       tile.className = 'tile' + (gold ? ' g' : '');
       var tag = document.createElement('span');
@@ -315,25 +389,39 @@ document.addEventListener('DOMContentLoaded', function () {
       f.setAttribute('title', tf[1] + ' chart');
       f.setAttribute('loading', 'lazy');
       f.addEventListener('load', function () { ld.hidden = true; });
-      f.src = tvSrc(symbolFn(), tf[0]);
+      f.src = tvSrc(symbol, tf[0]);
       tile.appendChild(tag);
       tile.appendChild(ld);
       tile.appendChild(f);
       grid.appendChild(tile);
-      tile._frame = f;
-      tile._tf = tf[0];
     });
   }
-  function setFxPair(p) {
-    fxPair = p;
-    $$('#fxGrid .tile').forEach(function (t) {
-      t._frame.src = tvSrc('FX:' + p, t._tf);
+  function renderGrids() {
+    var on = chartsOn();
+    var fx = $('fxGrid'), au = $('auGrid');
+    if (on) {
+      buildGrid('fxGrid', tvSymbolFx(fxPair), false);
+      buildGrid('auGrid', 'OANDA:XAUUSD', true);
+      fx.hidden = false; au.hidden = false;
+    } else {
+      fx.innerHTML = ''; au.innerHTML = '';
+      fx.hidden = true; au.hidden = true;
+    }
+    ['fxTog', 'auTog'].forEach(function (id) {
+      var b = $(id);
+      b.textContent = on ? '📈 Charts: ON' : '📉 Charts: OFF';
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
   }
-  buildGrid('fxGrid', function () { return 'FX:' + fxPair; }, false);
-  buildGrid('auGrid', function () { return 'OANDA:XAUUSD'; }, true);
+  function toggleCharts() {
+    store('og_charts', chartsOn() ? '0' : '1');
+    renderGrids();
+  }
+  $('fxTog').addEventListener('click', toggleCharts);
+  $('auTog').addEventListener('click', toggleCharts);
 
-  /* ---------- Navigation ---------- */
+  /* ---------- Navigation and drawer ---------- */
   var VIEWS = ['forex', 'gold', 'shot'];
   function openDrawer() {
     $('drawer').classList.add('on');
@@ -369,7 +457,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!b || !$('fxPairs').contains(b)) return;
     $$('.chip', $('fxPairs')).forEach(function (x) { x.classList.remove('on'); });
     b.classList.add('on');
-    setFxPair(b.getAttribute('data-v'));
+    fxPair = b.getAttribute('data-v');
+    if (chartsOn()) buildGrid('fxGrid', tvSymbolFx(fxPair), false);
     hideOut($('fxOut'));
   });
 
@@ -390,8 +479,6 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<li><span>' + esc(it[0]) + '</span><span class="' + (it[2] || '') + '">' + esc(it[1]) + '</span></li>';
     }).join('') + '</ul>';
   }
-
-  /* ---------- History ---------- */
   function getHist() {
     try { return JSON.parse(store('og_hist') || '[]') || []; } catch (e) { return []; }
   }
@@ -401,102 +488,160 @@ document.addEventListener('DOMContentLoaded', function () {
     store('og_hist', JSON.stringify(h.slice(0, 60)));
   }
 
-  /* ---------- Automated risk plan ---------- */
-  function lotPlan(bal, riskPct, stops, unitValuePerLot) {
-    var riskUsd = bal * riskPct / 100;
-    return stops.map(function (s) {
-      var lots = riskUsd / (s * unitValuePerLot);
-      return [s, lots.toFixed(2)];
+  /* ---------- Market data (Twelve Data, optional) ---------- */
+  function fetchCandles(symbol, interval, n) {
+    var key = getKey('twelve');
+    if (!key) return Promise.reject(new Error('No Twelve Data key saved'));
+    var url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) +
+      '&interval=' + encodeURIComponent(interval) + '&outputsize=' + n + '&apikey=' + encodeURIComponent(key);
+    return fetchJSON(url).then(function (r) {
+      var j = r.json;
+      if (!j || !j.values || !j.values.length) throw new Error(j && j.message ? j.message : 'No candle data returned');
+      return j.values.slice().reverse().map(function (v) {
+        return { h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close) };
+      }).filter(function (x) { return isFinite(x.h) && isFinite(x.l) && isFinite(x.c); });
+    });
+  }
+  function levelFor(p) {
+    if (p < 35) return { name: 'LOW', col: 'var(--grn)' };
+    if (p < 55) return { name: 'MEDIUM', col: 'var(--cyan)' };
+    if (p < 75) return { name: 'HIGH', col: 'var(--amb)' };
+    return { name: 'VERY HIGH', col: 'var(--red)' };
+  }
+  function computeMeters(c) {
+    if (!c || c.length < 20) return null;
+    var tr = [];
+    for (var i = 1; i < c.length; i++) {
+      var pc = c[i - 1].c;
+      tr.push(Math.max(c[i].h - c[i].l, Math.abs(c[i].h - pc), Math.abs(c[i].l - pc)));
+    }
+    var last14 = tr.slice(-14);
+    var atr = last14.reduce(function (a, b) { return a + b; }, 0) / last14.length;
+    var avg = tr.reduce(function (a, b) { return a + b; }, 0) / tr.length;
+    var ratio = avg > 0 ? atr / avg : 1;
+    var volPct = Math.round(clamp(ratio * 50, 0, 100));
+    var closes = c.map(function (x) { return x.c; });
+    var last = closes[closes.length - 1];
+    var sma = closes.slice(-20).reduce(function (a, b) { return a + b; }, 0) / 20;
+    var unit = atr > 0 ? atr : 1;
+    var dist = (last - sma) / unit;
+    var slope = (last - closes[closes.length - 6]) / unit;
+    var score = Math.round(clamp(dist * 40 + slope * 20, -100, 100));
+    return { source: 'live', vol: { pct: volPct, lv: levelFor(volPct) }, sent: sentFrom(score) };
+  }
+  function sentFrom(score) {
+    var label = score >= 60 ? 'STRONG BULLISH' : score >= 20 ? 'BULLISH' : score > -20 ? 'NEUTRAL' : score > -60 ? 'BEARISH' : 'STRONG BEARISH';
+    var col = score >= 20 ? 'var(--grn)' : (score > -20 ? 'var(--amb)' : 'var(--red)');
+    var arrow = score >= 60 ? '▲▲' : score >= 20 ? '▲' : score > -20 ? '►' : score > -60 ? '▼' : '▼▼';
+    return { score: score, label: label, col: col, arrow: arrow };
+  }
+  function sessionMeters(s) {
+    var map = { overlap: 80, london: 60, ny: 55, asia: 30, low: 15 };
+    var p = map[s.key] || 15;
+    return { source: 'session', vol: { pct: p, lv: levelFor(p) }, sent: sentFrom(0) };
+  }
+
+  /* ---------- Meter markup ---------- */
+  function volHtml(v) {
+    return '<div class="mtr"><div class="mh2"><span>Volatility</span><b style="color:' + v.lv.col + '">' + v.lv.name + ' · ' + v.pct + '%</b></div>' +
+      '<div class="bar"><i style="width:' + v.pct + '%;background:' + v.lv.col + '"></i></div>' +
+      '<div class="scale"><span>LOW</span><span>MEDIUM</span><span>HIGH</span><span>VERY HIGH</span></div></div>';
+  }
+  function sentHtml(s) {
+    var pos = (s.score + 100) / 2;
+    var segs = ['var(--red)', 'rgba(255,77,94,.6)', 'var(--amb)', 'rgba(45,212,191,.6)', 'var(--grn)'];
+    return '<div class="mtr"><div class="mh2"><span>Market sentiment</span><b style="color:' + s.col + '">' + s.label + ' ' + s.arrow + '</b></div>' +
+      '<div class="seg">' + segs.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
+      '<em class="needle" style="left:' + pos + '%">▼</em></div>' +
+      '<div class="seg-labels"><span>STRONG BEARISH</span><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span><span>STRONG BULLISH</span></div></div>';
+  }
+  function metersHtml(m) {
+    return '<div class="sec">Live meters</div><div class="meters">' + volHtml(m.vol) + sentHtml(m.sent) + '</div>' +
+      '<p class="note">' + (m.source === 'live'
+        ? 'Calculated from the last 40 candles on the 15 minute chart. Volatility compares the recent 14 candle range with the 40 candle average. Sentiment compares price with the 20 candle average and its 5 candle slope.'
+        : 'Based on session timing only. Connect a Twelve Data key in API Keys to read live candles.') + '</p>';
+  }
+
+  /* ---------- Lot plans ---------- */
+  function forexLots(bal, rp) {
+    var risk = bal * rp / 100;
+    return [10, 20, 30].map(function (pips) {
+      return [pips + ' pip stop', 'Risk $' + risk.toFixed(2) + ' = ' + (risk / (pips * 10)).toFixed(2) + ' std lots (approx.)'];
+    });
+  }
+  function goldLots(bal, rp) {
+    var risk = bal * rp / 100;
+    return [5, 10, 20].map(function (d) {
+      return ['$' + d + ' stop', 'Risk $' + risk.toFixed(2) + ' = ' + (risk / (d * 100)).toFixed(2) + ' lots (1 lot = 100 oz)'];
     });
   }
 
-  /* ---------- Forex automated analysis ---------- */
-  function forexReport(pair) {
+  /* ---------- Automated analysis ---------- */
+  function buildReport(pair, gold, m, note) {
     var d = new Date(), s = sessionState(d);
     var bal = getBalance(), rp = getRisk();
-    var isJpy = pair.indexOf('JPY') !== -1;
-    var pipUnit = isJpy ? 0.01 : 0.0001;
     var state = s.ovl ? 'go' : (s.key === 'london' || s.key === 'ny' ? 'wait' : 'stop');
     var sessNote = s.ovl
       ? 'London and New York overlap is open. Highest liquidity window of the day.'
       : (state === 'wait' ? 'Single session active. Wait for the 12:00 to 16:00 UTC overlap or a clean sweep.'
         : 'Low liquidity window. Mark ranges only, do not chase.');
-    var lots = [10, 20, 30].map(function (pips) {
-      return [pips + ' pip stop', 'Risk $' + (bal * rp / 100).toFixed(2) + ' = ' + (bal * rp / 100 / (pips * 10)).toFixed(2) + ' lots (approx.)'];
-    });
-    var html =
-      '<div class="sig"><b>' + esc(pair) + ' · Automated report</b>' + tagFor(state) + '</div>' +
+    var lots = gold ? goldLots(bal, rp) : forexLots(bal, rp);
+    return '<div class="sig"><b>' + esc(pair) + ' · ' + (gold ? 'Sniper report' : 'Automated report') + '</b>' + tagFor(state) + '</div>' +
       '<div class="kv">' +
         '<div><small>Session</small><strong>' + esc(s.label) + '</strong></div>' +
         '<div><small>Candle closes</small><strong>' + candleCountdown(d) + '</strong></div>' +
         '<div><small>Timeframes</small><strong>1M · 5M · 15M · 1H</strong></div>' +
         '<div><small>Risk per idea</small><strong>' + rp + '% of $' + bal.toLocaleString('en-US') + '</strong></div>' +
       '</div>' +
+      (note ? '<p class="note">' + esc(note) + '</p>' : '') +
+      metersHtml(m) +
       '<div class="sec">Session and timing</div>' +
       '<p class="note" style="margin:0 0 6px;color:#c4c6c8">' + esc(sessNote) + '</p>' +
       '<div class="sec">Institutional checks (SMC / PA)</div>' +
       rowsHtml([
-        ['Multi-timeframe alignment (1M, 5M, 15M, 1H)', 'Read on charts', 'warn'],
-        ['BOS / CHoCH', 'Read on 5M and 15M', 'warn'],
-        ['Liquidity sweep of swing high or low', 'Read on 1M and 5M', 'warn'],
-        ['Fair value gap or order block in zone', 'Read on 5M and 15M', 'warn'],
-        ['Snake Trick (sweep, close back inside)', 'Read on 5M', 'warn'],
-        ['VSA (volume spread analysis)', 'Read on chart volume if shown', 'warn'],
+        ['Multi-timeframe alignment (1M, 5M, 15M, 1H)', 'Confirm on charts', 'warn'],
+        ['BOS / CHoCH (body close, not wick)', 'Confirm on 5M and 15M', 'warn'],
+        ['Liquidity sweep of swing high or low', 'Confirm on 1M and 5M', 'warn'],
+        ['Fair value gap or order block in zone', 'Confirm on 5M and 15M', 'warn'],
+        ['Snake Trick (extreme body, back to elbow)', 'Confirm on 5M', 'warn'],
+        ['VSA (effort vs result)', 'Confirm on chart volume', 'warn'],
         ['Session alignment', s.ovl ? 'Aligned' : 'Not in overlap', s.ovl ? 'ok' : 'warn']
       ]) +
       '<div class="sec">Risk and lot plan</div>' +
-      rowsHtml(lots.map(function (l) { return [l[0], l[1]]; })) +
-      '<p class="note">Pip value used is approximate (' + (isJpy ? 'JPY pair' : 'standard pair') + ', about $10 per pip per standard lot). Confirm contract size and pip value with your broker before sizing. Stops go beyond the sweep extreme. Pip step: ' + pipUnit + '.</p>' +
-      '<p class="note">This page cannot read live candles. The checks above are the setup list the charts must confirm. Execute on desktop only.</p>';
-    return html;
+      rowsHtml(lots) +
+      '<p class="note">' + (gold
+        ? 'Stop goes beyond the sweep extreme. Lot = risk $ / (stop $ x 100). Confirm contract size with your broker.'
+        : 'Assumes about $10 per pip per standard lot. Confirm pip value and contract size with your broker. Stop goes beyond the sweep extreme.') + '</p>' +
+      '<p class="note">Checks marked to confirm need a visual read on the charts. Execute on desktop only.</p>';
   }
-  $('fxRun').addEventListener('click', function () {
-    showOut($('fxOut'), forexReport(fxPair));
-    addHist('Forex', fxPair);
-  });
-  $('fxClr').addEventListener('click', function () { hideOut($('fxOut')); });
-
-  /* ---------- Gold automated analysis ---------- */
-  function goldReport() {
-    var d = new Date(), s = sessionState(d);
-    var bal = getBalance(), rp = getRisk();
-    var state = s.ovl ? 'go' : (s.key === 'london' || s.key === 'ny' ? 'wait' : 'stop');
-    var riskUsd = bal * rp / 100;
-    var stops = [5, 10, 20].map(function (d2) {
-      return [ '$' + d2 + ' stop', (riskUsd / (d2 * 100)).toFixed(2) + ' lots (' + (riskUsd / (d2 * 100) * 100).toFixed(2) + ' oz)' ];
+  function runAnalysis(gold) {
+    var pair = gold ? 'XAUUSD' : fxPair;
+    var td = pair.slice(0, 3) + '/' + pair.slice(3);
+    var out = $(gold ? 'auOut' : 'fxOut');
+    var hasKey = !!getKey('twelve');
+    showOut(out, '<div class="sig"><b>' + esc(pair) + '</b><span class="tg wait">READING</span></div><p class="note">' +
+      (hasKey ? 'Reading live candles…' : 'Calculating session meters…') + '</p>');
+    var p = hasKey
+      ? fetchCandles(td, '15min', 40).then(function (c) { return computeMeters(c) || { error: 'Not enough candle data' }; })
+          .catch(function (e) { return { error: (e && e.message) || 'Market data unavailable' }; })
+      : Promise.resolve({ error: null });
+    p.then(function (m) {
+      var meters, note = null;
+      if (m && !m.error) {
+        meters = m;
+      } else {
+        meters = sessionMeters(sessionState(new Date()));
+        note = hasKey
+          ? 'Live candle read failed (' + m.error + '). Showing session-based meters.'
+          : 'Connect a Twelve Data key in API Keys to drive these meters from live candles. Showing session-based meters.';
+      }
+      showOut(out, buildReport(pair, gold, meters, note));
+      addHist(gold ? 'Gold' : 'Forex', pair + ' ' + (meters.sent.label));
     });
-    var sessNote = s.ovl
-      ? 'London and New York overlap is open. Sniper window is active.'
-      : (state === 'wait' ? 'Wait for the 12:00 to 16:00 UTC overlap before any sniper entry.'
-        : 'Outside the sniper window. Stand aside unless running a pre-plan.');
-    return '<div class="sig"><b>XAU/USD · Sniper report</b>' + tagFor(state) + '</div>' +
-      '<div class="kv">' +
-        '<div><small>Session</small><strong>' + esc(s.label) + '</strong></div>' +
-        '<div><small>Candle closes</small><strong>' + candleCountdown(d) + '</strong></div>' +
-        '<div><small>Timeframes</small><strong>1M · 5M · 15M · 1H</strong></div>' +
-        '<div><small>Risk per idea</small><strong>' + rp + '% of $' + bal.toLocaleString('en-US') + '</strong></div>' +
-      '</div>' +
-      '<div class="sec">Session</div>' +
-      '<p class="note" style="margin:0 0 6px;color:#c4c6c8">' + esc(sessNote) + '</p>' +
-      '<div class="sec">Institutional checks (SMC / PA)</div>' +
-      rowsHtml([
-        ['Multi-timeframe alignment (1M, 5M, 15M, 1H)', 'Read on charts', 'warn'],
-        ['BOS / CHoCH on 5M and 15M', 'Read on charts', 'warn'],
-        ['Liquidity sweep (Snake Trick: sweep, close back inside)', 'Read on 1M and 5M', 'warn'],
-        ['3-touch AOI, fresh and clean', 'Read on 15M and 1H', 'warn'],
-        ['Wick vs body on last candle', 'Read on 1M and 5M', 'warn'],
-        ['VSA (volume spread analysis)', 'Read on chart volume if shown', 'warn'],
-        ['Session alignment', s.ovl ? 'Aligned' : 'Not in overlap', s.ovl ? 'ok' : 'warn']
-      ]) +
-      '<div class="sec">Risk and lot plan (1 lot = 100 oz)</div>' +
-      rowsHtml(stops) +
-      '<p class="note">Stop goes beyond the sweep extreme. Lot = risk $ / (stop $ x 100). Confirm contract size with your broker.</p>' +
-      '<p class="note">This page cannot read live candles. The checks above are the setup list the charts must confirm. Execute on desktop only.</p>';
   }
-  $('auRun').addEventListener('click', function () {
-    showOut($('auOut'), goldReport());
-    addHist('Gold', 'XAU/USD sniper scan');
-  });
+  $('fxRun').addEventListener('click', function () { runAnalysis(false); });
+  $('auRun').addEventListener('click', function () { runAnalysis(true); });
+  $('fxClr').addEventListener('click', function () { hideOut($('fxOut')); });
   $('auClr').addEventListener('click', function () { hideOut($('auOut')); });
 
   /* ---------- Screenshot scanner ---------- */
@@ -526,15 +671,15 @@ document.addEventListener('DOMContentLoaded', function () {
     showFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
   ssRun.addEventListener('click', function () {
-    var html = '<div class="sig"><b>Screenshot report</b><span class="tg wait">PENDING</span></div>' +
+    showOut($('ssOut'),
+      '<div class="sig"><b>Screenshot report</b><span class="tg wait">PENDING</span></div>' +
       rowsHtml([
-        ['Market structure (BOS / CHoCH)', 'Read from image', 'warn'],
-        ['Wick vs body', 'Read from image', 'warn'],
-        ['Liquidity (sweeps and traps)', 'Read from image', 'warn'],
-        ['AOI (3-touch zone)', 'Read from image', 'warn']
+        ['Market structure (BOS / CHoCH)', 'Needs visual read', 'warn'],
+        ['Wick vs body', 'Needs visual read', 'warn'],
+        ['Liquidity (sweeps and traps)', 'Needs visual read', 'warn'],
+        ['AOI (3-touch zone)', 'Needs visual read', 'warn']
       ]) +
-      '<p class="note">The uploaded image is stored on this device for review. This page does not read chart pixels yet, so the four checks above need a visual read on the image.</p>';
-    showOut($('ssOut'), html);
+      '<p class="note">This page does not read chart pixels yet, so the four checks above need a visual read on the image.</p>');
     addHist('Screenshot', 'upload reviewed');
   });
   $('ssClr').addEventListener('click', function () {
@@ -545,7 +690,119 @@ document.addEventListener('DOMContentLoaded', function () {
     hideOut($('ssOut'));
   });
 
-  /* ---------- Drawer modals ---------- */
+  /* ---------- Modals ---------- */
+  function kbHtml() {
+    return '<div class="kb">' +
+      '<h4>1. Market Structure and Candle Bodies</h4><ul>' +
+        '<li>BOS (break of structure) continues the trend. CHoCH (change of character) is the first break against the trend.</li>' +
+        '<li>A break needs a body close beyond the level. A wick alone is only a liquidity grab.</li></ul>' +
+      '<h4>2. The Snake Trick</h4><ul>' +
+        '<li>Find the extreme body, the strongest candle in the move.</li>' +
+        '<li>Price comes back to the elbow of a 3 to 5 candle structure.</li>' +
+        '<li>Sniper entry on the return to that elbow, with the stop beyond the extreme.</li></ul>' +
+      '<h4>3. Candle Body and Wick Anatomy</h4><ul>' +
+        '<li>Strong candle: body is 70% or more of the full range.</li>' +
+        '<li>Weak candle: body is 40% or less of the full range.</li>' +
+        '<li>Doji: body is 10% or less of the full range, showing indecision.</li>' +
+        '<li>Wick rejection: a long wick against the move signals a reversal attempt. A large body in the move signals momentum.</li></ul>' +
+      '<h4>4. VSA (Volume Spread Analysis)</h4><ul>' +
+        '<li>Effort vs result: high volume with a small move means absorption by big players.</li>' +
+        '<li>Institutional brick wall: heavy volume that stops price dead at a level.</li>' +
+        '<li>Accumulation: buying on down bars. Distribution: selling on up bars.</li></ul>' +
+      '<h4>5. Area of Interest (AOI)</h4><ul>' +
+        '<li>3-touch history rule: a zone that has been tested three times is weaker. Use the fresh zone.</li>' +
+        '<li>Clean range principle: the zone must come from a clear, clean range with few overlapping wicks.</li>' +
+        '<li>For Gold, use a 20 to 35 pip zone.</li></ul>' +
+      '<h4>6. Risk and Execution</h4><ul>' +
+        '<li>80/20 exit: take 80% profit at 1:1, move stop to break even plus 1 pip, trail the last 20%.</li>' +
+        '<li>Max risk: 2% of the account per trade.</li>' +
+        '<li>Circuit breaker: stop trading after 2 consecutive losing trades.</li></ul>' +
+      '</div>';
+  }
+  function settingsHtml() {
+    return '<div class="set-row"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
+      '<div class="set-row"><span>Risk per idea (%)</span><input id="sRisk" type="number" min="0" step="0.1" value="' + esc(getRisk()) + '"></div>' +
+      '<div class="set-row"><span>Clear analysis history</span><button class="mini" type="button" data-act="set-hist">Clear</button></div>' +
+      '<div style="margin-top:12px"><button class="mini" type="button" data-act="set-save">Save</button> <span id="sMsg" class="mut"></span></div>' +
+      '<p class="mut">Saved on this device. Used for the lot plan.</p>';
+  }
+  function badgeHtml(res) {
+    if (!res) return '<span class="bd">⚪ Saved, not tested</span>';
+    var cls = res.state === 'ok' ? 'ok' : (res.state === 'bad' ? 'bad' : 'warn');
+    var txt = res.state === 'ok' ? '🟢 Active / Connected' : (res.state === 'bad' ? '🔴 Invalid / Not Working' : '🟡 Unverified');
+    return '<span class="bd ' + cls + '">' + txt + '</span> <span class="mut">' + esc(res.text || '') + '</span>';
+  }
+  function keysHtml() {
+    var ids = PROVIDERS.map(function (p) {
+      var saved = getKey(p.id);
+      return '<div class="kr" data-row="' + p.id + '">' +
+        '<div class="kh"><b>' + esc(p.name) + '</b><span id="bd-' + p.id + '">' + badgeHtml(lastTest[p.id]) + '</span></div>' +
+        '<div class="rw"><input type="password" id="in-' + p.id + '" placeholder="' + esc(saved ? 'Saved ****' + saved.slice(-4) : p.ph) + '" autocomplete="off" spellcheck="false">' +
+        '<button class="mini" type="button" data-act="key-save" data-id="' + p.id + '">Save</button></div>' +
+        '<div class="rw"><button class="mini" type="button" data-act="key-test" data-id="' + p.id + '">Test / Run Connection</button>' +
+        '<button class="mini" type="button" data-act="key-del" data-id="' + p.id + '">Remove</button></div>' +
+        '</div>';
+    });
+    return '<p class="mut" style="margin-top:0">Keys are stored only in this browser. The test sends one request directly to the provider from this page.</p>' + ids.join('') +
+      '<p id="kMsg" class="mut"></p>';
+  }
+
+  /* connection tests: return {state:'ok'|'bad'|'warn', text} */
+  var TESTS = {
+    twelve: function (k) {
+      return fetchJSON('https://api.twelvedata.com/time_series?symbol=EUR/USD&interval=1h&outputsize=1&apikey=' + encodeURIComponent(k)).then(function (r) {
+        var j = r.json || {};
+        if (j.values && j.values.length) return { state: 'ok', text: 'Live EUR/USD candle received' };
+        return { state: 'bad', text: j.message || ('HTTP ' + r.status) };
+      });
+    },
+    alpha: function (k) {
+      return fetchJSON('https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=' + encodeURIComponent(k)).then(function (r) {
+        var j = r.json || {};
+        if (j['Global Quote'] && j['Global Quote']['01. symbol']) return { state: 'ok', text: 'Quote received' };
+        if (j.Note || j.Information) return { state: 'warn', text: 'Key accepted, rate limit reached' };
+        return { state: 'bad', text: j['Error Message'] || 'Key rejected' };
+      });
+    },
+    groq: function (k) {
+      return fetchJSON('https://api.groq.com/openai/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
+        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
+        if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
+        return { state: 'warn', text: 'HTTP ' + r.status };
+      });
+    },
+    openai: function (k) {
+      return fetchJSON('https://api.openai.com/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
+        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
+        if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
+        return { state: 'warn', text: 'HTTP ' + r.status };
+      });
+    },
+    gemini: function (k) {
+      return fetchJSON('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k)).then(function (r) {
+        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
+        if (r.status === 400 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
+        return { state: 'warn', text: 'HTTP ' + r.status };
+      });
+    }
+  };
+  function runTest(id, btn) {
+    var typed = ($('in-' + id) && $('in-' + id).value.trim()) || '';
+    var k = typed || getKey(id);
+    var badge = $('bd-' + id);
+    if (!k) { lastTest[id] = { state: 'bad', text: 'No key entered' }; badge.innerHTML = badgeHtml(lastTest[id]); return; }
+    btn.disabled = true;
+    badge.innerHTML = '<span class="bd">⏳ Testing…</span>';
+    TESTS[id](k).catch(function () {
+      return { state: 'warn', text: 'Could not reach provider from this browser' };
+    }).then(function (res) {
+      lastTest[id] = res;
+      var b = $('bd-' + id);
+      if (b) b.innerHTML = badgeHtml(res);
+      btn.disabled = false;
+    });
+  }
+
   var P = {
     setups: { t: 'Active Setups', h: function () {
       var h = getHist().slice(0, 8);
@@ -553,7 +810,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<ul>' + h.map(function (x) { return '<li>' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
     } },
     news: { t: 'Economic News & Liquidity', h: function () {
-      return '<p>An economic calendar feed is not connected yet. Check high-impact news on your broker or calendar before any entry, and avoid entries within 30 minutes of release.</p>';
+      return '<p>An economic calendar feed is not connected. Check high-impact news on your broker or calendar before any entry, and avoid entries within 30 minutes of release.</p>';
     } },
     journal: { t: 'Trade Journal', h: function () {
       var h = getHist();
@@ -561,29 +818,16 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<ul>' + h.map(function (x) { return '<li>' + esc(x.t.slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
     } },
     watch: { t: 'Pair Watchlist', h: function () {
-      return '<p>Pairs: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, NZDUSD, USDCAD. Pick a pair on the Forex Scan tab to load all four charts.</p>';
+      return '<p>Pairs: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, NZDUSD, USDCAD, XAUUSD. Pick a pair on the Forex Scan tab to load all four charts.</p>';
     } },
     notif: { t: 'Notifications', h: function () {
       return '<p>Notifications are not connected. This terminal does not send alerts yet.</p>';
     } },
-    kb: { t: 'SMC / PA Knowledge Base', h: function () {
-      return '<ul><li>Liquidity sweep: stops taken beyond a swing high or low, then a close back inside.</li><li>BOS: break of structure in the trend direction.</li><li>CHoCH: first break against the prior trend, a possible reversal.</li><li>FVG and order block: imbalance zones price may return to fill.</li><li>AOI: area of interest, ideally tested fresh and no more than three times.</li><li>Snake Trick: probe beyond a level, close back in range, enter on confirmation.</li><li>VSA: volume and spread read on each candle.</li></ul>';
-    } },
-    settings: { t: 'Terminal Settings', h: function () {
-      return '<div class="rw"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
-        '<div class="rw"><span>Risk per idea (%)</span><input id="sRisk" type="number" min="0" step="0.1" value="' + esc(getRisk()) + '"></div>' +
-        '<div class="rw"><span>Clear analysis history</span><button class="mini" id="sHist" type="button">Clear</button></div>' +
-        '<div style="margin-top:12px"><button class="mini" id="sSave" type="button">Save</button> <span id="sMsg" class="note"></span></div>' +
-        '<p class="note">Saved on this device only. Used for the automated lot plan.</p>';
-    } },
-    apikeys: { t: 'API Keys', h: function () {
-      var k = store('og_key') || '';
-      return '<p>Stored only in this browser. This page does not send the key anywhere.</p>' +
-        '<div class="rw"><input id="kIn" type="text" placeholder="Paste key" autocomplete="off"><button class="mini" id="kSave" type="button">Save</button></div>' +
-        '<div class="rw"><span id="kShow">' + (k ? 'Saved: ****' + esc(k.slice(-4)) : 'No key saved') + '</span><button class="mini" id="kDel" type="button">Remove</button></div>' +
-        '<p class="note" id="kMsg"></p>';
-    } }
+    kb: { t: 'SMC / PA Knowledge Base', h: kbHtml },
+    settings: { t: 'Terminal Settings', h: settingsHtml },
+    apikeys: { t: 'API Keys', h: keysHtml }
   };
+
   function closeModal() { $('ov').classList.remove('on'); }
   function openModal(key) {
     var p = P[key];
@@ -592,7 +836,6 @@ document.addEventListener('DOMContentLoaded', function () {
     $('mt').textContent = p.t;
     $('mb').innerHTML = p.h();
     $('ov').classList.add('on');
-    wireModal(key);
   }
   $$('[data-modal]').forEach(function (b) {
     b.addEventListener('click', function () { openModal(b.getAttribute('data-modal')); });
@@ -603,39 +846,41 @@ document.addEventListener('DOMContentLoaded', function () {
     if (e.key === 'Escape') { closeModal(); closeDrawer(); }
   });
 
-  function wireModal(key) {
-    if (key === 'settings') {
-      $('sSave').addEventListener('click', function () {
-        var b = parseFloat($('sBal').value), r = parseFloat($('sRisk').value);
-        if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
-        store('og_bal', String(b));
-        store('og_risk', String(r));
-        $('sMsg').textContent = 'Saved.';
-      });
-      $('sHist').addEventListener('click', function () {
-        store('og_hist', '[]');
-        $('sMsg').textContent = 'History cleared.';
-      });
+  /* Modal actions (delegated; the modal body is rebuilt on each open) */
+  $('mb').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    var id = t.getAttribute('data-id');
+    if (act === 'set-save') {
+      var b = parseFloat($('sBal').value), r = parseFloat($('sRisk').value);
+      if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
+      store('og_bal', String(b));
+      store('og_risk', String(r));
+      $('sMsg').textContent = 'Saved.';
+    } else if (act === 'set-hist') {
+      store('og_hist', '[]');
+      $('sMsg').textContent = 'History cleared.';
+    } else if (act === 'key-save') {
+      var v = $('in-' + id).value.trim();
+      if (!v) { $('kMsg').textContent = 'Enter a key first.'; return; }
+      setKey(id, v);
+      delete lastTest[id];
+      openModal('apikeys');
+      $('kMsg').textContent = 'Saved on this device. Run the test to check it.';
+    } else if (act === 'key-del') {
+      delKey(id);
+      delete lastTest[id];
+      openModal('apikeys');
+      $('kMsg').textContent = 'Removed.';
+    } else if (act === 'key-test') {
+      runTest(id, t);
     }
-    if (key === 'apikeys') {
-      $('kSave').addEventListener('click', function () {
-        var v = $('kIn').value.trim();
-        if (!v) { $('kMsg').textContent = 'Enter a key first.'; return; }
-        store('og_key', v);
-        $('kShow').textContent = 'Saved: ****' + v.slice(-4);
-        $('kIn').value = '';
-        $('kMsg').textContent = 'Saved on this device.';
-      });
-      $('kDel').addEventListener('click', function () {
-        removeStore('og_key');
-        $('kShow').textContent = 'No key saved';
-        $('kMsg').textContent = 'Removed.';
-      });
-    }
-  }
+  });
 
-  /* ---------- Restore last view ---------- */
+  /* ---------- Restore last view and charts ---------- */
   var last = store('og_view');
+  renderGrids();
   go(VIEWS.indexOf(last) !== -1 ? last : 'forex');
 });
 </script>
