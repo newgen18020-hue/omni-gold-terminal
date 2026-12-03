@@ -43,7 +43,7 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-
 .grp{margin-top:16px}
 .grp h4{margin:0 0 8px;font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;font-weight:700}
 .pills{display:flex;flex-direction:column;gap:6px}
-.pill{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#d4d6da;font-size:13px;font-weight:600;transition:border-color .15s,background .15s}
+.pill{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#d4d6da;font-size:13px;font-weight:600;transition:border-color .15s}
 .pill:hover{border-color:rgba(0,229,255,.4);color:#fff}
 .pill .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(0,229,255,.08);color:var(--cyan);font-size:11px;font-weight:800;flex:none}
 .pill.pur .ic{background:rgba(168,85,247,.12);color:var(--pur)}
@@ -54,54 +54,46 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .view{display:none}
 .view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.lbl{font-size:10px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;font-weight:700;margin:14px 0 8px}
-.lbl:first-child{margin-top:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.lbl{font-size:10px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;font-weight:700;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:12px;font-weight:700;transition:all .15s}
 .chip:hover{color:#fff;border-color:#3a3f45}
 .chip.on{color:var(--cyan);border-color:var(--cyan);background:rgba(0,229,255,.08);box-shadow:0 0 14px rgba(0,229,255,.15)}
-.chip.gold.on{color:var(--gold2);border-color:var(--gold);background:rgba(245,158,11,.08);box-shadow:0 0 14px rgba(245,158,11,.15)}
-select,input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0d1013;outline:none;transition:border-color .15s,box-shadow .15s}
-select:focus,input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.12)}
-input::placeholder{color:var(--dim)}
-select option{background:#0d1013}
-.ck{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--card2);font-size:13px;cursor:pointer}
-.ck input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--cyan)}
-.btns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}
-.big{padding:14px;border-radius:14px;border:1px solid rgba(0,229,255,.5);background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(0,195,255,.06));color:#fff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;transition:transform .08s,box-shadow .2s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tile .tag{position:absolute;top:6px;left:6px;z-index:2;font:800 10px ui-monospace,Menlo,monospace;color:var(--cyan);background:rgba(8,9,10,.85);border:1px solid rgba(0,229,255,.35);padding:2px 7px;border-radius:999px;pointer-events:none}
+.tile.g .tag{color:var(--gold2);border-color:rgba(245,158,11,.4)}
+.tile .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:12px;z-index:1;background:#000}
+.big{margin-top:14px;width:100%;padding:15px;border-radius:14px;border:1px solid rgba(0,229,255,.5);background:linear-gradient(135deg,rgba(0,229,255,.18),rgba(0,195,255,.06));color:#fff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;transition:transform .08s,box-shadow .2s}
 .big:hover{box-shadow:0 0 22px rgba(0,229,255,.25)}
 .big:active{transform:scale(.98)}
 .big.gold{border-color:rgba(245,158,11,.6);background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(245,158,11,.05))}
 .big.gold:hover{box-shadow:0 0 22px rgba(245,158,11,.25)}
 .big:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-.clr{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#000;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em}
+.clr{margin-top:8px;width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:#000;color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em}
 .clr:hover{border-color:#3a3f45}
-/* CHART GRID */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
-.tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.tile .tag{position:absolute;top:6px;left:6px;z-index:2;font:800 10px ui-monospace,Menlo,monospace;color:var(--cyan);background:rgba(8,9,10,.8);border:1px solid rgba(0,229,255,.35);padding:2px 7px;border-radius:999px;pointer-events:none}
-.tile.g .tag{color:var(--gold2);border-color:rgba(245,158,11,.4)}
-.tile .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:12px;z-index:1;background:#000}
 .hint{font-size:11px;color:var(--mut);margin:10px 2px 0}
+/* OUTPUT CARD */
 .out{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:14px;animation:fi .25s ease}
 @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.sig{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.sig{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .sig b{font:800 16px ui-monospace,Menlo,monospace}
 .tg{font:800 11px ui-monospace,monospace;padding:5px 11px;border-radius:999px;letter-spacing:.06em;white-space:nowrap}
-.tg.long{color:var(--grn);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.4)}
-.tg.short{color:var(--red);background:rgba(255,77,94,.1);border:1px solid rgba(255,77,94,.4)}
+.tg.go{color:var(--grn);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.4)}
 .tg.wait{color:var(--amb);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35)}
+.tg.stop{color:var(--red);background:rgba(255,77,94,.08);border:1px solid rgba(255,77,94,.35)}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .kv small{display:block;font-size:10px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
 .kv strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
-.note{font-size:12px;color:var(--mut);margin:10px 0 0}
+.sec{font-size:10px;letter-spacing:.14em;color:var(--gold2);text-transform:uppercase;font-weight:700;margin:14px 0 6px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.rows li:last-child{border-bottom:0}
+.rows span:last-child{text-align:right;color:var(--mut);font-size:12px}
 .ok{color:var(--grn)}.warn{color:var(--amb)}.bad{color:var(--red)}
-.ex{margin-top:0;padding:12px;border-radius:12px;font:700 12px ui-monospace,monospace;text-align:center;letter-spacing:.04em}
-.ex.go{color:var(--grn);background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.35)}
-.ex.wt{color:var(--amb);background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.35)}
-.ex.st{color:var(--red);background:rgba(255,77,94,.06);border:1px solid rgba(255,77,94,.35)}
+.note{font-size:11px;color:var(--mut);margin:12px 0 0}
 .drop{border:1.5px dashed #2f353b;border-radius:16px;padding:28px 12px;text-align:center;background:var(--card2);cursor:pointer;color:var(--mut);transition:border-color .15s,background .15s}
 .drop:hover,.drop.over{border-color:var(--cyan);background:rgba(0,229,255,.04);color:#cfd3d6}
 .drop b{display:block;color:#fff;font-size:14px;margin-bottom:4px}
@@ -126,8 +118,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .mini{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#e0e0e0;font-size:12px;font-weight:700}
 .mini:hover{border-color:var(--cyan);color:var(--cyan)}
 .rw{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}
-.rw input{width:100%}
-@media(max-width:480px){.kv{grid-template-columns:1fr}.btns{grid-template-columns:1fr}.clr{width:100%}}
+.rw input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d1013;outline:none}
+.rw input:focus{border-color:var(--cyan)}
+@media(max-width:480px){.kv{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -178,7 +171,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <main>
 
   <!-- FOREX -->
-  <section class="view on" id="v-forex">
+  <section class="view" id="v-forex">
     <div class="card">
       <div class="lbl">Pair</div>
       <div class="chips" id="fxPairs">
@@ -190,24 +183,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         <button class="chip" type="button" data-v="NZDUSD">NZDUSD</button>
         <button class="chip" type="button" data-v="USDCAD">USDCAD</button>
       </div>
-      <div class="lbl">Charts (live, click any tile to read its timeframe)</div>
-      <div class="grid2" id="fxGrid">
-        <div class="tile"><span class="tag">1M</span><div class="ld">Loading chart</div></div>
-        <div class="tile"><span class="tag">5M</span><div class="ld">Loading chart</div></div>
-        <div class="tile"><span class="tag">15M</span><div class="ld">Loading chart</div></div>
-        <div class="tile"><span class="tag">1H</span><div class="ld">Loading chart</div></div>
-      </div>
-      <div class="lbl">Trend bias (your read)</div>
-      <select id="fxBias"><option value="bull">Bullish</option><option value="bear">Bearish</option><option value="range">Ranging</option></select>
-      <div class="lbl">Confirmations</div>
-      <label class="ck"><input type="checkbox" class="fxc">Liquidity sweep of a swing point</label>
-      <label class="ck"><input type="checkbox" class="fxc">CHoCH or BOS on entry timeframe</label>
-      <label class="ck"><input type="checkbox" class="fxc">Fair value gap or order block in zone</label>
-      <label class="ck"><input type="checkbox" class="fxc">Fresh AOI with clean rejection</label>
-      <div class="btns">
-        <button class="big" id="fxRun" type="button">Analysis</button>
-        <button class="clr" id="fxClr" type="button">CLEAR</button>
-      </div>
+      <div class="grid2" id="fxGrid"></div>
+      <button class="big" id="fxRun" type="button">ANALYSIS</button>
+      <button class="clr" id="fxClr" type="button">CLEAR</button>
       <div class="out" id="fxOut" hidden></div>
     </div>
   </section>
@@ -215,35 +193,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   <!-- GOLD -->
   <section class="view" id="v-gold">
     <div class="card">
-      <div class="ex wt" id="auSess">CHECKING SESSION</div>
-      <div class="lbl" style="margin-top:14px">Charts (XAU/USD, live)</div>
-      <div class="grid2" id="auGrid">
-        <div class="tile g"><span class="tag">1M</span><div class="ld">Loading chart</div></div>
-        <div class="tile g"><span class="tag">5M</span><div class="ld">Loading chart</div></div>
-        <div class="tile g"><span class="tag">15M</span><div class="ld">Loading chart</div></div>
-        <div class="tile g"><span class="tag">1H</span><div class="ld">Loading chart</div></div>
-      </div>
-      <div class="lbl">Current bias (your read)</div>
-      <select id="auBias"><option value="bull">Bullish</option><option value="bear">Bearish</option><option value="cons">Consolidation</option></select>
-      <div class="lbl">Snake Trick pattern</div>
-      <div class="chips" id="auSnake">
-        <button class="chip on" type="button" data-v="none">None</button>
-        <button class="chip" type="button" data-v="low">Low sweep, close inside</button>
-        <button class="chip" type="button" data-v="high">High sweep, close inside</button>
-      </div>
-      <div class="lbl">Last candle exhaustion</div>
-      <div class="chips" id="auCandle">
-        <button class="chip on" type="button" data-v="body">Body dominant</button>
-        <button class="chip" type="button" data-v="wick">Wick rejection</button>
-        <button class="chip" type="button" data-v="neutral">Neutral</button>
-      </div>
-      <label class="ck" style="margin-top:12px"><input type="checkbox" id="auAoi">3-touch AOI present and clean</label>
-      <div class="lbl">Key zone (optional price)</div>
-      <input id="auZone" type="number" step="any" placeholder="e.g. 2650.00">
-      <div class="btns">
-        <button class="big gold" id="auRun" type="button">Gold Analysis / Sniper Scan</button>
-        <button class="clr" id="auClr" type="button">CLEAR</button>
-      </div>
+      <div class="lbl">XAUUSD charts</div>
+      <div class="grid2" id="auGrid"></div>
+      <button class="big gold" id="auRun" type="button">GOLD ANALYSIS / SNIPER SCAN</button>
+      <button class="clr" id="auClr" type="button">CLEAR</button>
       <div class="out" id="auOut" hidden></div>
     </div>
   </section>
@@ -257,21 +210,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       </div>
       <input type="file" id="file" accept="image/*" hidden>
       <div class="prev" id="prev" hidden><img id="prevImg" alt="Uploaded chart preview"></div>
-      <div class="lbl">Market structure</div>
-      <select id="ssStruct"><option value="none">Not marked</option><option value="bos_up">BOS up</option><option value="bos_dn">BOS down</option><option value="choch_up">CHoCH up</option><option value="choch_dn">CHoCH down</option></select>
-      <div class="lbl">Candle read (wick vs body)</div>
-      <div class="chips" id="ssCandle">
-        <button class="chip on" type="button" data-v="body">Body dominant</button>
-        <button class="chip" type="button" data-v="wick">Wick dominant</button>
-        <button class="chip" type="button" data-v="mixed">Mixed</button>
-      </div>
-      <div class="lbl">Liquidity and AOI</div>
-      <label class="ck"><input type="checkbox" id="ssTrap">Liquidity trap visible (stops taken, then reversed)</label>
-      <label class="ck"><input type="checkbox" id="ssAoi">Price is at a clean 3-touch AOI</label>
-      <div class="btns">
-        <button class="big" id="ssRun" type="button" disabled>Analyze Screenshot</button>
-        <button class="clr" id="ssClr" type="button">CLEAR</button>
-      </div>
+      <button class="big" id="ssRun" type="button" disabled>ANALYZE SCREENSHOT</button>
+      <button class="clr" id="ssClr" type="button">CLEAR</button>
       <div class="out" id="ssOut" hidden></div>
     </div>
   </section>
@@ -297,30 +237,39 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
 
   function store(k, v) {
     try {
       if (v === undefined) return window.localStorage.getItem(k);
       window.localStorage.setItem(k, v);
-    } catch (e) { /* storage blocked, ignore */ }
+    } catch (e) { /* storage blocked */ }
     return v;
   }
-  function removeStore(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  function removeStore(k) { try { window.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 
-  /* ---------- Clock: local, EST, UTC, session ---------- */
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  var fmtTime = function (tz) {
+  /* ---------- Settings (only place for balance and risk) ---------- */
+  function getBalance() { var v = parseFloat(store('og_bal')); return isFinite(v) && v > 0 ? v : 10000; }
+  function getRisk() { var v = parseFloat(store('og_risk')); return isFinite(v) && v > 0 ? v : 1; }
+
+  /* ---------- Clock and session ---------- */
+  function fmtTz(tz, d) {
     try {
-      return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+      return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
     } catch (e) { return '--:--:--'; }
-  };
+  }
   function sessionState(d) {
     var h = d.getUTCHours() + d.getUTCMinutes() / 60;
-    if (h >= 12 && h < 16) return { label: 'London/NY Session Active', ovl: true, h: h };
-    if (h >= 7 && h < 16) return { label: 'London Session Active', ovl: false, h: h };
-    if (h >= 12 && h < 21) return { label: 'New York Session Active', ovl: false, h: h };
-    if (h >= 0 && h < 7) return { label: 'Asia Session Active', ovl: false, h: h };
-    return { label: 'Low liquidity', ovl: false, h: h };
+    if (h >= 12 && h < 16) return { label: 'London/NY Session Active', ovl: true, h: h, key: 'overlap' };
+    if (h >= 7 && h < 16) return { label: 'London Session Active', ovl: false, h: h, key: 'london' };
+    if (h >= 12 && h < 21) return { label: 'New York Session Active', ovl: false, h: h, key: 'ny' };
+    if (h >= 0 && h < 7) return { label: 'Asia Session Active', ovl: false, h: h, key: 'asia' };
+    return { label: 'Low liquidity', ovl: false, h: h, key: 'low' };
   }
   function candleCountdown(d) {
     var secInBar = (d.getUTCMinutes() % 15) * 60 + d.getUTCSeconds();
@@ -330,35 +279,30 @@ document.addEventListener('DOMContentLoaded', function () {
   function tickClock() {
     var d = new Date();
     $('clkLocal').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    $('clkTz').textContent = 'EST ' + fmtTime('America/New_York') + ' · UTC ' + fmtTime('UTC');
+    $('clkTz').textContent = 'EST ' + fmtTz('America/New_York', d) + ' · UTC ' + fmtTz('UTC', d);
     var s = sessionState(d);
     var el = $('sess');
     el.textContent = s.label + ' · Candle closes: ' + candleCountdown(d);
     el.className = 'sess' + (s.ovl ? '' : ' warn');
-    var ex = $('auSess');
-    if (s.ovl) { ex.className = 'ex go'; ex.textContent = 'LONDON / NY OVERLAP ACTIVE. Sniper window open.'; }
-    else if (s.h >= 7 && s.h < 21) { ex.className = 'ex wt'; ex.textContent = s.label.toUpperCase() + '. Wait for overlap (12:00 to 16:00 UTC).'; }
-    else { ex.className = 'ex st'; ex.textContent = 'OUTSIDE SNIPER WINDOW. Stand aside unless running a pre-plan.'; }
   }
   tickClock();
   setInterval(tickClock, 1000);
 
-  /* ---------- TradingView embeds (iframe, no script needed) ---------- */
+  /* ---------- TradingView embeds (iframes, no script dependency) ---------- */
   function tvSrc(symbol, interval) {
     return 'https://s.tradingview.com/widgetembed/?frameElementId=tv' +
       '&symbol=' + encodeURIComponent(symbol) +
       '&interval=' + encodeURIComponent(interval) +
-      '&hidesidetoolbar=1&hidetoptoolbar=0&symboledit=1&saveimage=0&toolbarbg=08090a' +
-      '&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=0&hideideas=1&locale=en';
+      '&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=08090a' +
+      '&theme=dark&style=1&timezone=Etc%2FUTC&hideideas=1&locale=en';
   }
-  var FX_TF = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H']];
-  var AU_TF = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H']];
+  var TFS = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H']];
   var fxPair = 'EURUSD';
 
-  function buildGrid(gridId, tfs, symbolFn, gold) {
+  function buildGrid(gridId, symbolFn, gold) {
     var grid = $(gridId);
     grid.innerHTML = '';
-    tfs.forEach(function (tf) {
+    TFS.forEach(function (tf) {
       var tile = document.createElement('div');
       tile.className = 'tile' + (gold ? ' g' : '');
       var tag = document.createElement('span');
@@ -370,7 +314,6 @@ document.addEventListener('DOMContentLoaded', function () {
       var f = document.createElement('iframe');
       f.setAttribute('title', tf[1] + ' chart');
       f.setAttribute('loading', 'lazy');
-      f.setAttribute('allowtransparency', 'true');
       f.addEventListener('load', function () { ld.hidden = true; });
       f.src = tvSrc(symbolFn(), tf[0]);
       tile.appendChild(tag);
@@ -378,33 +321,20 @@ document.addEventListener('DOMContentLoaded', function () {
       tile.appendChild(f);
       grid.appendChild(tile);
       tile._frame = f;
+      tile._tf = tf[0];
     });
   }
   function setFxPair(p) {
     fxPair = p;
-    $$('#fxGrid .tile').forEach(function (t, i) {
-      t._frame.src = tvSrc('FX:' + p, FX_TF[i][0]);
+    $$('#fxGrid .tile').forEach(function (t) {
+      t._frame.src = tvSrc('FX:' + p, t._tf);
     });
   }
-  buildGrid('fxGrid', FX_TF, function () { return 'FX:' + fxPair; }, false);
-  buildGrid('auGrid', AU_TF, function () { return 'OANDA:XAUUSD'; }, true);
+  buildGrid('fxGrid', function () { return 'FX:' + fxPair; }, false);
+  buildGrid('auGrid', function () { return 'OANDA:XAUUSD'; }, true);
 
   /* ---------- Navigation ---------- */
   var VIEWS = ['forex', 'gold', 'shot'];
-  function go(v) {
-    if (VIEWS.indexOf(v) === -1) return;
-    VIEWS.forEach(function (k) { $('v-' + k).classList.toggle('on', k === v); });
-    $$('#bot button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === v); });
-    $$('.pill[data-go]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === v); });
-    closeDrawer();
-    window.scrollTo(0, 0);
-    store('og_view', v);
-  }
-  $$('[data-go]').forEach(function (b) {
-    b.addEventListener('click', function () { go(b.getAttribute('data-go')); });
-  });
-
-  /* ---------- Drawer ---------- */
   function openDrawer() {
     $('drawer').classList.add('on');
     $('scrim').classList.add('on');
@@ -418,38 +348,47 @@ document.addEventListener('DOMContentLoaded', function () {
   function toggleDrawer() {
     if ($('drawer').classList.contains('on')) closeDrawer(); else openDrawer();
   }
+  function go(v) {
+    if (VIEWS.indexOf(v) === -1) return;
+    VIEWS.forEach(function (k) { $('v-' + k).classList.toggle('on', k === v); });
+    $$('#bot button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === v); });
+    closeDrawer();
+    window.scrollTo(0, 0);
+    store('og_view', v);
+  }
+  $$('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { go(b.getAttribute('data-go')); });
+  });
   $('burger').addEventListener('click', toggleDrawer);
   $('dclose').addEventListener('click', closeDrawer);
   $('scrim').addEventListener('click', closeDrawer);
 
-  /* ---------- Chip groups (single select) ---------- */
-  function chipGroup(id) {
-    var el = $(id);
-    el.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.chip') : null;
-      if (!b || !el.contains(b)) return;
-      $$('.chip', el).forEach(function (x) { x.classList.remove('on'); });
-      b.classList.add('on');
-      if (id === 'fxPairs') setFxPair(b.getAttribute('data-v'));
-    });
-  }
-  ['fxPairs', 'auSnake', 'auCandle', 'ssCandle'].forEach(chipGroup);
-  function picked(id) {
-    var b = $(id).querySelector('.chip.on');
-    return b ? b.getAttribute('data-v') : null;
-  }
+  /* ---------- Pair chips ---------- */
+  $('fxPairs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (!b || !$('fxPairs').contains(b)) return;
+    $$('.chip', $('fxPairs')).forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    setFxPair(b.getAttribute('data-v'));
+    hideOut($('fxOut'));
+  });
 
   /* ---------- Output helpers ---------- */
-  function show(el, html) {
+  function showOut(el, html) {
     el.innerHTML = html;
     el.hidden = false;
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  function hide(el) { el.hidden = true; el.innerHTML = ''; }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function tag(s) {
-    var c = s === 'LONG' ? 'long' : (s === 'SHORT' ? 'short' : 'wait');
-    return '<span class="tg ' + c + '">' + s + '</span>';
+  function hideOut(el) { el.hidden = true; el.innerHTML = ''; }
+  function tagFor(state) {
+    var map = { go: ['go', 'WINDOW OPEN'], wait: ['wait', 'WAIT'], stop: ['stop', 'STAND ASIDE'] };
+    var m = map[state] || map.wait;
+    return '<span class="tg ' + m[0] + '">' + m[1] + '</span>';
+  }
+  function rowsHtml(items) {
+    return '<ul class="rows">' + items.map(function (it) {
+      return '<li><span>' + esc(it[0]) + '</span><span class="' + (it[2] || '') + '">' + esc(it[1]) + '</span></li>';
+    }).join('') + '</ul>';
   }
 
   /* ---------- History ---------- */
@@ -462,77 +401,106 @@ document.addEventListener('DOMContentLoaded', function () {
     store('og_hist', JSON.stringify(h.slice(0, 60)));
   }
 
-  /* ---------- Forex analysis ---------- */
-  $('fxRun').addEventListener('click', function () {
-    var bias = $('fxBias').value;
-    var n = $$('.fxc').filter(function (c) { return c.checked; }).length;
-    var sig = 'WAIT';
-    var note = 'Only ' + n + ' of 4 confirmations ticked. Need 3 or more in line with bias.';
-    if (bias === 'range') note = 'Range bias. Trade only from the range edges after a sweep.';
-    else if (n >= 3) {
-      sig = bias === 'bull' ? 'LONG' : 'SHORT';
-      note = 'Bias and at least 3 of 4 confirmations agree. Verify risk and execute on desktop only.';
-    }
-    var aoi = bias === 'bull' ? 'Demand zone below last swing low' : (bias === 'bear' ? 'Supply zone above last swing high' : 'Range high and low');
-    var biasTxt = { bull: 'Bullish', bear: 'Bearish', range: 'Ranging' }[bias];
-    show($('fxOut'),
-      '<div class="sig"><b>' + esc(fxPair) + '</b>' + tag(sig) + '</div>' +
-      '<div class="kv">' +
-        '<div><small>Trend bias</small><strong>' + biasTxt + '</strong></div>' +
-        '<div><small>Risk / reward</small><strong>1:2 minimum</strong></div>' +
-        '<div><small>Key AOI</small><strong>' + aoi + '</strong></div>' +
-        '<div><small>Confirmations</small><strong>' + n + ' of 4</strong></div>' +
-        '<div><small>Session</small><strong>' + sessionState(new Date()).label + '</strong></div>' +
-        '<div><small>Timeframes</small><strong>1M, 5M, 15M, 1H</strong></div>' +
-      '</div>' +
-      '<p class="note">' + note + ' This is a checklist read from your markings. The page does not read live prices.</p>'
-    );
-    addHist('Forex', fxPair + ' ' + sig);
-  });
-  $('fxClr').addEventListener('click', function () {
-    $$('.fxc').forEach(function (c) { c.checked = false; });
-    $('fxBias').value = 'bull';
-    hide($('fxOut'));
-  });
+  /* ---------- Automated risk plan ---------- */
+  function lotPlan(bal, riskPct, stops, unitValuePerLot) {
+    var riskUsd = bal * riskPct / 100;
+    return stops.map(function (s) {
+      var lots = riskUsd / (s * unitValuePerLot);
+      return [s, lots.toFixed(2)];
+    });
+  }
 
-  /* ---------- Gold sniper ---------- */
-  $('auRun').addEventListener('click', function () {
-    var bias = $('auBias').value, snake = picked('auSnake'), candle = picked('auCandle');
-    var aoi = $('auAoi').checked, zone = $('auZone').value.trim();
-    var s = sessionState(new Date());
-    var score = (s.ovl ? 1 : 0) + (snake !== 'none' ? 1 : 0) + (candle === 'body' ? 1 : 0) + (aoi ? 1 : 0);
-    var sig = 'WAIT';
-    if (snake === 'low' && bias !== 'bear' && score >= 3) sig = 'LONG';
-    else if (snake === 'high' && bias !== 'bull' && score >= 3) sig = 'SHORT';
-    var biasTxt = { bull: 'Bullish', bear: 'Bearish', cons: 'Consolidation' }[bias];
-    var snakeTxt = { none: 'Not detected', low: 'Low sweep, close back inside', high: 'High sweep, close back inside' }[snake];
-    var advice = sig === 'WAIT'
-      ? 'No sniper entry. Wait for the sweep, close back inside and overlap-session timing to line up.'
-      : 'Enter only on confirmation with the stop beyond the sweep extreme. Size to your risk rule. Execute on desktop only.';
-    show($('auOut'),
-      '<div class="sig"><b>XAU/USD</b>' + tag(sig) + '</div>' +
+  /* ---------- Forex automated analysis ---------- */
+  function forexReport(pair) {
+    var d = new Date(), s = sessionState(d);
+    var bal = getBalance(), rp = getRisk();
+    var isJpy = pair.indexOf('JPY') !== -1;
+    var pipUnit = isJpy ? 0.01 : 0.0001;
+    var state = s.ovl ? 'go' : (s.key === 'london' || s.key === 'ny' ? 'wait' : 'stop');
+    var sessNote = s.ovl
+      ? 'London and New York overlap is open. Highest liquidity window of the day.'
+      : (state === 'wait' ? 'Single session active. Wait for the 12:00 to 16:00 UTC overlap or a clean sweep.'
+        : 'Low liquidity window. Mark ranges only, do not chase.');
+    var lots = [10, 20, 30].map(function (pips) {
+      return [pips + ' pip stop', 'Risk $' + (bal * rp / 100).toFixed(2) + ' = ' + (bal * rp / 100 / (pips * 10)).toFixed(2) + ' lots (approx.)'];
+    });
+    var html =
+      '<div class="sig"><b>' + esc(pair) + ' · Automated report</b>' + tagFor(state) + '</div>' +
       '<div class="kv">' +
-        '<div><small>Current bias</small><strong>' + biasTxt + '</strong></div>' +
-        '<div><small>Session</small><strong>' + s.label + '</strong></div>' +
-        '<div><small>Snake Trick</small><strong>' + snakeTxt + '</strong></div>' +
-        '<div><small>Key zone</small><strong>' + (zone ? esc(zone) : 'Not set') + '</strong></div>' +
-        '<div><small>Confluence</small><strong>' + score + ' of 4</strong></div>' +
-        '<div><small>3-touch AOI</small><strong class="' + (aoi ? 'ok' : '') + '">' + (aoi ? 'Confirmed' : 'Not confirmed') + '</strong></div>' +
-        '<div><small>Risk metric</small><strong>Stop beyond sweep, 1:2 minimum</strong></div>' +
-        '<div><small>Position size</small><strong>Use your risk rule</strong></div>' +
-      '</div><p class="note">' + advice + '</p>'
-    );
-    addHist('Gold', 'XAU/USD ' + sig + ' ' + score + '/4');
+        '<div><small>Session</small><strong>' + esc(s.label) + '</strong></div>' +
+        '<div><small>Candle closes</small><strong>' + candleCountdown(d) + '</strong></div>' +
+        '<div><small>Timeframes</small><strong>1M · 5M · 15M · 1H</strong></div>' +
+        '<div><small>Risk per idea</small><strong>' + rp + '% of $' + bal.toLocaleString('en-US') + '</strong></div>' +
+      '</div>' +
+      '<div class="sec">Session and timing</div>' +
+      '<p class="note" style="margin:0 0 6px;color:#c4c6c8">' + esc(sessNote) + '</p>' +
+      '<div class="sec">Institutional checks (SMC / PA)</div>' +
+      rowsHtml([
+        ['Multi-timeframe alignment (1M, 5M, 15M, 1H)', 'Read on charts', 'warn'],
+        ['BOS / CHoCH', 'Read on 5M and 15M', 'warn'],
+        ['Liquidity sweep of swing high or low', 'Read on 1M and 5M', 'warn'],
+        ['Fair value gap or order block in zone', 'Read on 5M and 15M', 'warn'],
+        ['Snake Trick (sweep, close back inside)', 'Read on 5M', 'warn'],
+        ['VSA (volume spread analysis)', 'Read on chart volume if shown', 'warn'],
+        ['Session alignment', s.ovl ? 'Aligned' : 'Not in overlap', s.ovl ? 'ok' : 'warn']
+      ]) +
+      '<div class="sec">Risk and lot plan</div>' +
+      rowsHtml(lots.map(function (l) { return [l[0], l[1]]; })) +
+      '<p class="note">Pip value used is approximate (' + (isJpy ? 'JPY pair' : 'standard pair') + ', about $10 per pip per standard lot). Confirm contract size and pip value with your broker before sizing. Stops go beyond the sweep extreme. Pip step: ' + pipUnit + '.</p>' +
+      '<p class="note">This page cannot read live candles. The checks above are the setup list the charts must confirm. Execute on desktop only.</p>';
+    return html;
+  }
+  $('fxRun').addEventListener('click', function () {
+    showOut($('fxOut'), forexReport(fxPair));
+    addHist('Forex', fxPair);
   });
-  $('auClr').addEventListener('click', function () {
-    $('auAoi').checked = false;
-    $('auZone').value = '';
-    hide($('auOut'));
+  $('fxClr').addEventListener('click', function () { hideOut($('fxOut')); });
+
+  /* ---------- Gold automated analysis ---------- */
+  function goldReport() {
+    var d = new Date(), s = sessionState(d);
+    var bal = getBalance(), rp = getRisk();
+    var state = s.ovl ? 'go' : (s.key === 'london' || s.key === 'ny' ? 'wait' : 'stop');
+    var riskUsd = bal * rp / 100;
+    var stops = [5, 10, 20].map(function (d2) {
+      return [ '$' + d2 + ' stop', (riskUsd / (d2 * 100)).toFixed(2) + ' lots (' + (riskUsd / (d2 * 100) * 100).toFixed(2) + ' oz)' ];
+    });
+    var sessNote = s.ovl
+      ? 'London and New York overlap is open. Sniper window is active.'
+      : (state === 'wait' ? 'Wait for the 12:00 to 16:00 UTC overlap before any sniper entry.'
+        : 'Outside the sniper window. Stand aside unless running a pre-plan.');
+    return '<div class="sig"><b>XAU/USD · Sniper report</b>' + tagFor(state) + '</div>' +
+      '<div class="kv">' +
+        '<div><small>Session</small><strong>' + esc(s.label) + '</strong></div>' +
+        '<div><small>Candle closes</small><strong>' + candleCountdown(d) + '</strong></div>' +
+        '<div><small>Timeframes</small><strong>1M · 5M · 15M · 1H</strong></div>' +
+        '<div><small>Risk per idea</small><strong>' + rp + '% of $' + bal.toLocaleString('en-US') + '</strong></div>' +
+      '</div>' +
+      '<div class="sec">Session</div>' +
+      '<p class="note" style="margin:0 0 6px;color:#c4c6c8">' + esc(sessNote) + '</p>' +
+      '<div class="sec">Institutional checks (SMC / PA)</div>' +
+      rowsHtml([
+        ['Multi-timeframe alignment (1M, 5M, 15M, 1H)', 'Read on charts', 'warn'],
+        ['BOS / CHoCH on 5M and 15M', 'Read on charts', 'warn'],
+        ['Liquidity sweep (Snake Trick: sweep, close back inside)', 'Read on 1M and 5M', 'warn'],
+        ['3-touch AOI, fresh and clean', 'Read on 15M and 1H', 'warn'],
+        ['Wick vs body on last candle', 'Read on 1M and 5M', 'warn'],
+        ['VSA (volume spread analysis)', 'Read on chart volume if shown', 'warn'],
+        ['Session alignment', s.ovl ? 'Aligned' : 'Not in overlap', s.ovl ? 'ok' : 'warn']
+      ]) +
+      '<div class="sec">Risk and lot plan (1 lot = 100 oz)</div>' +
+      rowsHtml(stops) +
+      '<p class="note">Stop goes beyond the sweep extreme. Lot = risk $ / (stop $ x 100). Confirm contract size with your broker.</p>' +
+      '<p class="note">This page cannot read live candles. The checks above are the setup list the charts must confirm. Execute on desktop only.</p>';
+  }
+  $('auRun').addEventListener('click', function () {
+    showOut($('auOut'), goldReport());
+    addHist('Gold', 'XAU/USD sniper scan');
   });
+  $('auClr').addEventListener('click', function () { hideOut($('auOut')); });
 
   /* ---------- Screenshot scanner ---------- */
   var drop = $('drop'), file = $('file'), ssRun = $('ssRun');
-  var currentUrl = null;
   function showFile(f) {
     if (!f || !/^image\//.test(f.type)) return;
     var r = new FileReader();
@@ -558,69 +526,55 @@ document.addEventListener('DOMContentLoaded', function () {
     showFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
   });
   ssRun.addEventListener('click', function () {
-    var st = $('ssStruct').value, cd = picked('ssCandle');
-    var trap = $('ssTrap').checked, aoi = $('ssAoi').checked;
-    var bull = st === 'bos_up' || st === 'choch_up', bear = st === 'bos_dn' || st === 'choch_dn';
-    var sig = 'WAIT';
-    if (!trap) {
-      if (bull && cd !== 'wick' && aoi) sig = 'LONG';
-      else if (bear && cd !== 'wick' && aoi) sig = 'SHORT';
-    }
-    var structTxt = { none: 'Not marked', bos_up: 'BOS up', bos_dn: 'BOS down', choch_up: 'CHoCH up', choch_dn: 'CHoCH down' }[st];
-    var candleTxt = { body: 'Body dominant (conviction)', wick: 'Wick dominant (rejection)', mixed: 'Mixed' }[cd];
-    var rec = trap ? 'Liquidity trap flagged. Do not chase; wait for the reclaim.'
-      : (sig === 'WAIT' ? 'Structure, candle and AOI do not all agree. Wait.' : 'Structure, candle and AOI agree. Confirm the entry on desktop with the stop beyond the swing.');
-    show($('ssOut'),
-      '<div class="sig"><b>Screenshot read</b>' + tag(sig) + '</div>' +
-      '<div class="kv">' +
-        '<div><small>Market structure</small><strong>' + structTxt + '</strong></div>' +
-        '<div><small>Wick vs body</small><strong>' + candleTxt + '</strong></div>' +
-        '<div><small>Liquidity</small><strong class="' + (trap ? 'warn' : '') + '">' + (trap ? 'Trap flagged' : 'No trap flagged') + '</strong></div>' +
-        '<div><small>AOI</small><strong>' + (aoi ? 'Clean 3-touch' : 'Not confirmed') + '</strong></div>' +
-      '</div><p class="note">' + rec + ' The image pixels are not analyzed automatically; this read uses the markings you selected.</p>'
-    );
-    addHist('Screenshot', structTxt + ' ' + sig);
+    var html = '<div class="sig"><b>Screenshot report</b><span class="tg wait">PENDING</span></div>' +
+      rowsHtml([
+        ['Market structure (BOS / CHoCH)', 'Read from image', 'warn'],
+        ['Wick vs body', 'Read from image', 'warn'],
+        ['Liquidity (sweeps and traps)', 'Read from image', 'warn'],
+        ['AOI (3-touch zone)', 'Read from image', 'warn']
+      ]) +
+      '<p class="note">The uploaded image is stored on this device for review. This page does not read chart pixels yet, so the four checks above need a visual read on the image.</p>';
+    showOut($('ssOut'), html);
+    addHist('Screenshot', 'upload reviewed');
   });
   $('ssClr').addEventListener('click', function () {
     file.value = '';
     $('prevImg').removeAttribute('src');
     $('prev').hidden = true;
     ssRun.disabled = true;
-    $('ssTrap').checked = false;
-    $('ssAoi').checked = false;
-    $('ssStruct').value = 'none';
-    hide($('ssOut'));
+    hideOut($('ssOut'));
   });
 
-  /* ---------- Modals for drawer items ---------- */
+  /* ---------- Drawer modals ---------- */
   var P = {
     setups: { t: 'Active Setups', h: function () {
       var h = getHist().slice(0, 8);
-      if (!h.length) return '<p>No setups saved yet. Run a scan to log one here.</p>';
-      return '<ul>' + h.map(function (x) { return '<li>' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul><p>Recent scans from this device.</p>';
+      if (!h.length) return '<p>No setups yet. Run an analysis to log one here.</p>';
+      return '<ul>' + h.map(function (x) { return '<li>' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
     } },
     news: { t: 'Economic News & Liquidity', h: function () {
-      return '<p>An economic calendar feed is not connected yet. Check high-impact news on your broker or calendar site before any entry, and avoid entries within 30 minutes of release.</p>';
+      return '<p>An economic calendar feed is not connected yet. Check high-impact news on your broker or calendar before any entry, and avoid entries within 30 minutes of release.</p>';
     } },
     journal: { t: 'Trade Journal', h: function () {
       var h = getHist();
-      if (!h.length) return '<p>No entries yet. Scans appear here automatically.</p>';
+      if (!h.length) return '<p>No entries yet. Analyses appear here automatically.</p>';
       return '<ul>' + h.map(function (x) { return '<li>' + esc(x.t.slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
     } },
     watch: { t: 'Pair Watchlist', h: function () {
-      return '<p>Pairs available on the Forex chart: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, NZDUSD, USDCAD. Select a pair chip on the Forex Scan tab to load all four charts.</p>';
+      return '<p>Pairs: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, NZDUSD, USDCAD. Pick a pair on the Forex Scan tab to load all four charts.</p>';
     } },
     notif: { t: 'Notifications', h: function () {
-      return '<p>Browser notifications are not enabled. This terminal does not send alerts yet.</p>';
+      return '<p>Notifications are not connected. This terminal does not send alerts yet.</p>';
     } },
     kb: { t: 'SMC / PA Knowledge Base', h: function () {
-      return '<ul><li>Liquidity sweep: stops taken beyond a swing high or low, then a close back inside.</li><li>BOS: break of structure in the trend direction.</li><li>CHoCH: first break against the prior trend, a possible reversal.</li><li>FVG and order block: imbalance zones where price may return to fill.</li><li>AOI: area of interest, ideally tested fresh and no more than three times.</li><li>Snake Trick: probe beyond a level, close back in range, enter on confirmation.</li></ul>';
+      return '<ul><li>Liquidity sweep: stops taken beyond a swing high or low, then a close back inside.</li><li>BOS: break of structure in the trend direction.</li><li>CHoCH: first break against the prior trend, a possible reversal.</li><li>FVG and order block: imbalance zones price may return to fill.</li><li>AOI: area of interest, ideally tested fresh and no more than three times.</li><li>Snake Trick: probe beyond a level, close back in range, enter on confirmation.</li><li>VSA: volume and spread read on each candle.</li></ul>';
     } },
     settings: { t: 'Terminal Settings', h: function () {
-      return '<div class="rw"><span>Risk per idea (%)</span><input id="sRisk" type="number" min="0" step="0.1" value="' + esc(store('og_risk') || '1') + '"></div>' +
-        '<div class="rw"><span>Clear scan history</span><button class="mini" id="sHist" type="button">Clear</button></div>' +
+      return '<div class="rw"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
+        '<div class="rw"><span>Risk per idea (%)</span><input id="sRisk" type="number" min="0" step="0.1" value="' + esc(getRisk()) + '"></div>' +
+        '<div class="rw"><span>Clear analysis history</span><button class="mini" id="sHist" type="button">Clear</button></div>' +
         '<div style="margin-top:12px"><button class="mini" id="sSave" type="button">Save</button> <span id="sMsg" class="note"></span></div>' +
-        '<p class="note">Saved on this device only.</p>';
+        '<p class="note">Saved on this device only. Used for the automated lot plan.</p>';
     } },
     apikeys: { t: 'API Keys', h: function () {
       var k = store('og_key') || '';
@@ -652,7 +606,10 @@ document.addEventListener('DOMContentLoaded', function () {
   function wireModal(key) {
     if (key === 'settings') {
       $('sSave').addEventListener('click', function () {
-        store('og_risk', $('sRisk').value);
+        var b = parseFloat($('sBal').value), r = parseFloat($('sRisk').value);
+        if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
+        store('og_bal', String(b));
+        store('og_risk', String(r));
         $('sMsg').textContent = 'Saved.';
       });
       $('sHist').addEventListener('click', function () {
