@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0802">
+<meta name="description" content="OMNI-GOLD FX - interactive institutional Forex and Gold trading terminal.">
+<title>OMNI-GOLD FX | Trading Terminal</title>
+<style>
+:root{--bg:#0a0802;--glass:rgba(24,18,6,.62);--glass2:rgba(40,30,10,.5);--line:rgba(212,175,55,.22);--gold:#d4af37;--gold2:#f5d77a;--txt:#f4ead2;--mut:#a89670;--red:#ff5c5c;--grn:#7bd389;--amb:#ffb020}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 500px at 15% -10%,rgba(212,175,55,.16),transparent),radial-gradient(700px 500px at 100% 0%,rgba(212,175,55,.08),transparent),var(--bg)}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 18px;background:rgba(10,8,2,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font:700 17px/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:.18em;color:var(--gold2)}
+.logo span{color:var(--gold)}
+.live{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--grn);letter-spacing:.06em}
+.live:before{content:"● ";animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.banner{margin:14px 18px 0;padding:10px 14px;border:1px solid rgba(255,92,92,.45);background:rgba(255,92,92,.08);border-radius:10px;color:#ffb3b3;font-size:13px}
+.banner b{color:var(--red)}
+main{padding:14px 18px 50px;max-width:1400px;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.glass{background:linear-gradient(160deg,var(--glass),var(--glass2));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.wide{grid-column:1/-1}
+@media(max-width:960px){.wide{grid-column:auto}}
+h2{margin:0 0 12px;font:600 15px/1.2 "Trebuchet MS",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+h3{margin:14px 0 6px;font-size:13px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.chart{height:560px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+@media(max-width:640px){.chart{height:420px}}
+label{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(10,8,2,.7);color:var(--txt);font:15px ui-monospace,Menlo,Consolas,monospace;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(10,8,2,.55)}
+.kpi small{display:block;color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.kpi strong{font:700 18px ui-monospace,Menlo,Consolas,monospace;color:var(--gold2)}
+.kpi.big{grid-column:1/-1}
+.kpi.big strong{font-size:26px}
+.warnline{margin-top:10px;font-size:12px;color:var(--amb);min-height:16px}
+.bar{position:relative;height:34px;border-radius:8px;background:rgba(10,8,2,.7);border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.seg{position:absolute;top:0;bottom:0;background:rgba(212,175,55,.22);border-right:1px solid rgba(212,175,55,.4)}
+.seg.asia{background:rgba(120,140,255,.18)}
+.seg.lon{background:rgba(212,175,55,.2)}
+.seg.ny{background:rgba(123,211,137,.18)}
+.seg.ovl{background:rgba(212,175,55,.55)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);box-shadow:0 0 8px var(--red)}
+.scale{display:flex;justify-content:space-between;font:10px ui-monospace,monospace;color:var(--mut);margin-bottom:12px}
+.sess{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;background:rgba(10,8,2,.5)}
+.pill{font:700 11px ui-monospace,monospace;padding:4px 8px;border-radius:999px;letter-spacing:.06em}
+.pill.on{background:rgba(123,211,137,.15);color:var(--grn);border:1px solid rgba(123,211,137,.4)}
+.pill.off{background:rgba(168,150,112,.1);color:var(--mut);border:1px solid var(--line)}
+.exec{margin-top:6px;padding:12px;border-radius:10px;text-align:center;font:700 14px ui-monospace,monospace;letter-spacing:.06em}
+.exec.go{background:rgba(123,211,137,.12);color:var(--grn);border:1px solid rgba(123,211,137,.45)}
+.exec.wait{background:rgba(255,176,32,.1);color:var(--amb);border:1px solid rgba(255,176,32,.45)}
+.exec.stop{background:rgba(255,92,92,.1);color:var(--red);border:1px solid rgba(255,92,92,.45)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:9px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;background:rgba(10,8,2,.4)}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+.check span{font-size:13px}
+.check em{display:block;font-style:normal;font-size:11px;color:var(--mut)}
+.check.req{border-color:rgba(212,175,55,.35)}
+.verdict{margin-top:12px;padding:14px;border-radius:12px;text-align:center}
+.verdict b{display:block;font:800 18px ui-monospace,monospace;letter-spacing:.06em}
+.verdict small{color:var(--mut)}
+.verdict.valid{background:rgba(123,211,137,.12);border:1px solid rgba(123,211,137,.5);color:var(--grn)}
+.verdict.wait{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.45);color:var(--amb)}
+.verdict.none{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.45);color:var(--red)}
+.btn{margin-top:10px;padding:10px 14px;border-radius:9px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:600 12px Arial,sans-serif;letter-spacing:.08em;cursor:pointer;width:100%}
+.btn:hover{background:rgba(212,175,55,.12)}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:rgba(10,8,2,.45)}
+summary{cursor:pointer;padding:12px 14px;color:var(--gold2);font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--gold)}
+details[open] summary:after{content:"–"}
+details div{padding:0 14px 12px;color:var(--txt);font-size:13px}
+.pivot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.pivot{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+.good{color:var(--grn)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--gold)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+footer{text-align:center;color:var(--mut);font-size:11px;padding:20px 18px 30px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">OMNI<span>-GOLD</span> FX &nbsp;<span style="color:var(--mut);font-weight:400;letter-spacing:.1em">TERMINAL</span></div>
+  <div class="live" id="clock">--:--:-- UTC</div>
+</header>
+
+<div class="banner"><b>NO MOBILE EXECUTION.</b> Read analysis on a phone if you must. Place entries, size positions and set stops on a desktop only. Educational tool, not investment advice.</div>
+
+<main>
+
+  <section class="glass wide">
+    <h2>Live Chart · OANDA:XAUUSD</h2>
+    <div class="chart" id="tv"></div>
+    <p class="note">Chart is a live TradingView widget. Drag, zoom and change timeframe inside the chart.</p>
+  </section>
+
+  <section class="glass" id="calc">
+    <h2>Risk &amp; Lot Size Calculator</h2>
+    <div class="row">
+      <div><label for="bal">Account balance ($)</label><input id="bal" type="number" min="0" step="any" value="10000"></div>
+      <div><label for="risk">Risk %</label><input id="risk" type="number" min="0" step="any" value="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="entry">Entry price</label><input id="entry" type="number" step="any" value="2650.00"></div>
+      <div><label for="sl">Stop loss</label><input id="sl" type="number" step="any" value="2640.00"></div>
+    </div>
+    <div class="out">
+      <div class="kpi"><small>Dollar risk</small><strong id="oRisk">$0.00</strong></div>
+      <div class="kpi"><small>SL distance</small><strong id="oDist">$0.00</strong></div>
+      <div class="kpi big"><small>Lot size (XAUUSD, 100 oz per lot)</small><strong id="oLot">0.00 lots</strong></div>
+      <div class="kpi"><small>Units (oz)</small><strong id="oOz">0.00</strong></div>
+      <div class="kpi"><small>Side</small><strong id="oSide">--</strong></div>
+    </div>
+    <div class="warnline" id="cWarn"></div>
+    <p class="note">Formula: Lot = Dollar Risk / (SL distance in $ x 100). Example: $100 risk and $10 stop equals 0.10 lots. Confirm contract size with your broker.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Session &amp; Liquidity Tracker</h2>
+    <div class="bar" id="bar">
+      <div class="seg asia" style="left:0%;width:29.17%"></div>
+      <div class="seg lon" style="left:29.17%;width:37.5%"></div>
+      <div class="seg ny" style="left:50%;width:37.5%"></div>
+      <div class="seg ovl" style="left:50%;width:16.67%"></div>
+      <div class="now" id="nowLine" style="left:0%"></div>
+    </div>
+    <div class="scale"><span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24 UTC</span></div>
+    <div class="sess"><span>Asia liquidity window (00:00 to 07:00 UTC)</span><span class="pill off" id="sAsia">--</span></div>
+    <div class="sess"><span>London session (07:00 to 16:00 UTC)</span><span class="pill off" id="sLon">--</span></div>
+    <div class="sess"><span>New York session (12:00 to 21:00 UTC)</span><span class="pill off" id="sNy">--</span></div>
+    <div class="sess"><span>London and NY overlap (12:00 to 16:00 UTC)</span><span class="pill off" id="sOvl">--</span></div>
+    <div class="exec wait" id="execState">CHECKING</div>
+    <p class="note">Session times are approximate in UTC and shift with daylight saving. Verify on your broker's calendar.</p>
+  </section>
+
+  <section class="glass" id="check">
+    <h2>Setup Checker · SMC Rules</h2>
+    <label class="check req"><input type="checkbox" data-r="1"><span>2-timeframe sync<em>HTF bias and LTF entry point the same direction (required)</em></span></label>
+    <label class="check req"><input type="checkbox" data-r="1"><span>Body close beyond level<em>Candle body, not wick, closes through the structure (required)</em></span></label>
+    <label class="check req"><input type="checkbox" data-r="1"><span>3-touch AOI<em>Area of interest tested three times, fresh and clean (required)</em></span></label>
+    <label class="check req"><input type="checkbox" data-r="1"><span>Liquidity sweep<em>Stops taken beyond a swing high or low (required)</em></span></label>
+    <label class="check"><input type="checkbox"><span>Displacement and market structure shift<em>Strong impulse breaks LTF structure</em></span></label>
+    <label class="check"><input type="checkbox"><span>Fair value gap or order block in zone<em>Entry sits inside imbalance</em></span></label>
+    <label class="check"><input type="checkbox"><span>Session aligned<em>Setup forms in London, NY or overlap window</em></span></label>
+    <label class="check"><input type="checkbox"><span>No high-impact news within 30 minutes</span></label>
+    <label class="check"><input type="checkbox"><span>Risk within rule and SL defined<em>Lot size from calculator above</em></span></label>
+    <div class="verdict none" id="verdict"><b>NO TRADE</b><small id="vSub">Complete the required rules.</small></div>
+    <button class="btn" id="reset" type="button">RESET CHECKLIST</button>
+  </section>
+
+  <section class="glass">
+    <h2>Strategic Pivot</h2>
+    <div class="pivot">
+      <div><h3 class="bad">Binary options</h3><p style="font-size:13px;margin:0">Fixed payout, asymmetric odds, expiry-based outcomes with no real price structure to read.</p></div>
+      <div><h3 class="good">Forex &amp; Gold</h3><p style="font-size:13px;margin:0">Deep liquid markets, defined stop-loss, position sizing you control, structure over guesswork.</p></div>
+    </div>
+  </section>
+
+  <section class="glass">
+    <h2>Core Laws</h2>
+    <details open><summary>I. No Mobile Execution</summary><div>Analysis may be read on a phone. Entries, sizing and stops happen on desktop with full charts and attention.</div></details>
+    <details><summary>II. Risk First</summary><div>Never risk more than a fixed small percentage of equity on one idea.</div></details>
+    <details><summary>III. Wait for the Sniper Setup</summary><div>No setup, no trade. Most of the job is saying no.</div></details>
+    <details><summary>IV. Journal Everything</summary><div>Log thesis, invalidation and outcome for every position.</div></details>
+  </section>
+
+  <section class="glass">
+    <h2>Snake Trick</h2>
+    <p style="margin:0 0 8px;font-size:13px">Price probes beyond a key level, shakes out stops, then coils back through the range. Enter only after the reversal confirms.</p>
+    <ul style="margin:0;padding-left:18px;font-size:13px">
+      <li>Mark the high or low where resting liquidity sits.</li>
+      <li>Wait for a sweep and a close back inside the range.</li>
+      <li>Enter on confirmation, stop beyond the sweep extreme.</li>
+      <li>Target opposing liquidity. Scale out.</li>
+    </ul>
+  </section>
+
+  <section class="glass">
+    <h2>20-30-50 Framework</h2>
+    <table>
+      <tr><th>Bucket</th><th>Share</th><th>Purpose</th></tr>
+      <tr><td>Core Reserve</td><td>50%</td><td>Untouched, never leveraged to the hilt.</td></tr>
+      <tr><td>Active Desk</td><td>30%</td><td>Sniper setups, sized to risk rule.</td></tr>
+      <tr><td>Opportunity Sleeve</td><td>20%</td><td>Higher variance, capped, cut first.</td></tr>
+    </table>
+    <p class="note">Profits move into the reserve on a fixed calendar.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Quatex AI Architecture</h2>
+    <details><summary>1. Data Layer</summary><div>Price, volume and macro calendar feeds, normalised and timestamped.</div></details>
+    <details><summary>2. Structure Engine</summary><div>Swing highs and lows, liquidity pools, fair value gaps, session ranges.</div></details>
+    <details><summary>3. Signal Filter</summary><div>Rejects setups that fail trend, volatility or news checks.</div></details>
+    <details><summary>4. Risk Governor</summary><div>Enforces size, daily loss limits and the 20-30-50 allocation.</div></details>
+    <details><summary>5. Human Execution</summary><div>The trader confirms and executes on desktop. The system advises only.</div></details>
+    <details><summary>6. Journal and Review</summary><div>Every outcome feeds the weekly review.</div></details>
+  </section>
+
+  <section class="glass wide">
+    <h2>Reality Check</h2>
+    <details><summary>"Our win rate is guaranteed."</summary><div>Nothing in markets is guaranteed except fees, spreads and slippage that shows up at 3 AM.</div></details>
+    <details><summary>"Trade on your phone, it is so convenient."</summary><div>Convenient is how a fat-finger turns 0.1 lots into 10. Use the desktop, grown-up.</div></details>
+    <details><summary>"Double your account in a week."</summary><div>Your account is not a slot machine, and the house does not need your permission to win.</div></details>
+    <details><summary>"Binary options are easy money."</summary><div>Easy money is what the casino calls the thing you are about to lose.</div></details>
+    <details><summary>"Just follow the signals."</summary><div>Follow the process. Signals without a plan are expensive opinions.</div></details>
+  </section>
+
+</main>
+<footer>OMNI-GOLD FX | Educational content only. Forex and CFD trading involves high risk and may not suit every investor. Past performance is not indicative of future results.</footer>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+(function(){
+  // TradingView live chart
+  function mountChart(){
+    if(!window.TradingView){return setTimeout(mountChart,300)}
+    new TradingView.widget({autosize:true,symbol:"OANDA:XAUUSD",interval:"15",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",toolbar_bg:"#0a0802",backgroundColor:"#0a0802",gridColor:"rgba(212,175,55,0.08)",enable_publishing:false,allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true,container_id:"tv"});
+  }
+  mountChart();
+
+  const $=id=>document.getElementById(id);
+  const money=n=>(n<0||!isFinite(n)?"$0.00":"$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}));
+
+  // Risk & lot calculator (XAUUSD: 1 lot = 100 oz, so $1 move = $100 per lot)
+  function calc(){
+    const bal=parseFloat($("bal").value)||0, rp=parseFloat($("risk").value)||0;
+    const en=parseFloat($("entry").value), sl=parseFloat($("sl").value);
+    const dollarRisk=bal*rp/100;
+    const dist=Math.abs(en-sl);
+    $("oRisk").textContent=money(dollarRisk);
+    $("oDist").textContent=isFinite(dist)?money(dist):"$0.00";
+    $("oSide").textContent=!isFinite(en)||!isFinite(sl)||en===sl?"--":(sl<en?"BUY":"SELL");
+    let w="";
+    if(!dist||!isFinite(dist)){$("oLot").textContent="0.00 lots";$("oOz").textContent="0.00";w="Enter a stop distance greater than zero.";}
+    else{
+      const lots=dollarRisk/(dist*100);
+      $("oLot").textContent=lots.toFixed(2)+" lots";
+      $("oOz").textContent=(lots*100).toFixed(2);
+      if(lots<0.01)w="Below the 0.01 lot minimum. Reduce risk or skip the trade.";
+      else if(rp>2)w="Risk above 2 percent per idea. Core Law II says keep it small.";
+    }
+    $("cWarn").textContent=w;
+  }
+  ["bal","risk","entry","sl"].forEach(i=>$(i).addEventListener("input",calc));
+  calc();
+
+  // Session & liquidity tracker (UTC)
+  function sessions(){
+    const d=new Date(), h=d.getUTCHours()+d.getUTCMinutes()/60;
+    const pos=(h/24*100).toFixed(2);
+    $("nowLine").style.left=pos+"%";
+    const on=(a,b)=>h>=a&&h<b;
+    const asia=on(0,7), lon=on(7,16), ny=on(12,21), ovl=on(12,16);
+    const set=(id,v,t)=>{$(id).className="pill "+(v?"on":"off");$(id).textContent=v?"ACTIVE":"CLOSED"};
+    set("sAsia",asia);set("sLon",lon);set("sNy",ny);set("sOvl",ovl);
+    const ex=$("execState");
+    if(ovl){ex.className="exec go";ex.textContent="EXECUTION WINDOW: LONDON / NY OVERLAP. Desktop only, sniper rules apply.";}
+    else if(lon||ny){ex.className="exec wait";ex.textContent="ACTIVE SESSION. Wait for the overlap or a clean setup.";}
+    else if(asia){ex.className="exec wait";ex.textContent="ASIAN LIQUIDITY WINDOW. Mark ranges, do not chase.";}
+    else{ex.className="exec stop";ex.textContent="LOW LIQUIDITY. Stand aside.";}
+    $("clock").textContent=d.toISOString().slice(11,19)+" UTC";
+  }
+  sessions(); setInterval(sessions,1000);
+
+  // Setup checker
+  function verdict(){
+    const boxes=[...document.querySelectorAll("#check input[type=checkbox]")];
+    const req=boxes.filter(b=>b.dataset.r), reqOk=req.every(b=>b.checked);
+    const total=boxes.filter(b=>b.checked).length;
+    const v=$("verdict");
+    if(reqOk&&total>=7){v.className="verdict valid";v.innerHTML="<b>VALID SETUP</b><small>All required rules met and "+total+"/9 confirmations. Verify risk and execute on desktop only.</small>";}
+    else if(reqOk){v.className="verdict wait";v.innerHTML="<b>WAIT</b><small>Required rules met, but only "+total+"/9 confirmations. Need 7 or more.</small>";}
+    else{v.className="verdict none";v.innerHTML="<b>NO TRADE</b><small>"+req.filter(b=>!b.checked).length+" required rule(s) missing.</small>";}
+  }
+  document.querySelectorAll("#check input[type=checkbox]").forEach(b=>b.addEventListener("change",verdict));
+  $("reset").addEventListener("click",()=>{document.querySelectorAll("#check input[type=checkbox]").forEach(b=>b.checked=false);verdict();});
+  verdict();
+})();
+</script>
+</body>
+</html>
