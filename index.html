@@ -226,7 +226,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.1</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.2</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:--</div>
@@ -1190,7 +1190,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '<div class="set-row"><span>New passcode</span><input id="pwNew" type="password" autocomplete="new-password"></div>' +
       '<div class="set-row"><span>Confirm new</span><input id="pwNew2" type="password" autocomplete="new-password"></div>' +
       '<div style="margin-top:8px"><button class="mini acc" type="button" data-act="pw-change">Change passcode</button> <span id="pwMsg" class="mut"></span></div>' +
-      '<div style="margin-top:12px"><button class="mini danger" type="button" data-act="lock-logout">Lock Terminal / Logout</button></div>' +
+      '<div style="margin-top:12px"><button class="mini danger" type="button" data-act="lock-logout">Lock Terminal / Logout</button> <button class="mini danger" type="button" data-act="logout-all">Logout All Devices</button></div>' +
       '<p class="mut">The current session is cleared and the lock screen appears on the next visit. Passcode is stored in this browser.</p>';
   }
   function settingsBase() {
@@ -1332,6 +1332,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Friday, December 4, 2026 - v1.0.2', items: [
+        'Unlock now persists across page refreshes. The lock screen only appears after Lock Terminal / Logout, or when the session is invalidated.',
+        'Settings > Security: Logout All Devices invalidates the unlock on every browser, including this one. Changing the passcode also invalidates other sessions.',
+        'Ordinary refresh no longer asks for the passcode.'
+      ] },
       { d: 'Friday, December 4, 2026 - v1.0.1', items: [
         'Passcode lock uses a fixed master passcode. The setup prompt is removed, and any device must enter the master passcode to unlock.',
         'Terminal Settings has a Security panel: session status, browser and OS, last login, change passcode (current passcode required), and Lock Terminal / Logout.',
@@ -1433,11 +1438,17 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       if (np !== nc) { $('pwMsg').textContent = 'New passcodes do not match.'; return; }
       checkPasscode(cur).then(function (ok) {
         if (!ok) { $('pwMsg').textContent = 'Current passcode is wrong.'; return; }
-        setPasscode(np).then(function () { openModal('settings'); $('pwMsg').textContent = 'Passcode updated for this browser.'; });
+        setPasscode(np).then(function () { bumpSessionVersion(); markUnlocked(); openModal('settings'); $('pwMsg').textContent = 'Passcode updated. Other devices must sign in again.'; });
       });
     } else if (act === 'lock-logout') {
+      clearUnlocked();
       removeStore('omni_last_login');
-      try { window.sessionStorage.clear(); } catch (e) { /* ignore */ }
+      window.location.reload();
+    } else if (act === 'logout-all') {
+      if (!window.confirm('Log out every device, including this one? Each device will need the passcode again.')) return;
+      bumpSessionVersion();
+      clearUnlocked();
+      removeStore('omni_last_login');
       window.location.reload();
     } else if (act === 'kb-add') {
       $('kbForm').innerHTML = kbAddFormHtml(); $('kbForm').hidden = false;
@@ -1517,6 +1528,22 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   var MASTER = 'Major786';
   function lockIsSet() { return true; }
   function setSessionLogin() { store('omni_last_login', new Date().toString()); }
+  function getSessionVersion() { var v = store('omni_session_version'); return v ? v : '1'; }
+  function bumpSessionVersion() { store('omni_session_version', String(parseInt(getSessionVersion(), 10) + 1)); }
+  function isUnlocked() {
+    return store('omni_unlocked') === 'true' && store('omni_unlocked_ver') === getSessionVersion();
+  }
+  function markUnlocked() {
+    store('omni_unlocked', 'true');
+    store('omni_unlocked_ver', getSessionVersion());
+    store('omni_unlock_at', new Date().toISOString());
+    setSessionLogin();
+  }
+  function clearUnlocked() {
+    removeStore('omni_unlocked');
+    removeStore('omni_unlocked_ver');
+    removeStore('omni_unlock_at');
+  }
   function setPasscode(pass) {
     var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
     return sha256hex(salt + ':' + pass).then(function (h) { store('og_lock_salt', salt); store('og_lock_hash', h); });
@@ -1540,7 +1567,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   function submitLock() {
     var p = $('lkIn').value || '';
     checkPasscode(p).then(function (ok) {
-      if (ok) { setSessionLogin(); $('lock').hidden = true; return; }
+      if (ok) { markUnlocked(); $('lock').hidden = true; return; }
       $('lkMsg').textContent = 'Wrong passcode. Try again.';
       $('lkIn').value = ''; $('lkIn').focus();
     });
@@ -1548,7 +1575,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   $('lkBtn').addEventListener('click', submitLock);
   $('lkIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLock(); });
   $('lkIn2').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLock(); });
-  $('lockNow').addEventListener('click', function () { closeDrawer(); showLock('unlock'); });
+  $('lockNow').addEventListener('click', function () { closeDrawer(); clearUnlocked(); showLock('unlock'); });
   function pwBlockHtml() {
     var set = lockIsSet();
     return '<div class="sec">Terminal passcode</div>' +
@@ -1567,7 +1594,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   safe(function () { renderMeters('au', sessionMeters(new Date()), 'Session view', 'Session timing only. Press GOLD ANALYSIS to refresh.'); });
   var last = store('og_view');
   go(VIEWS.indexOf(last) !== -1 ? last : 'forex');
-  showLock('unlock');
+  if (isUnlocked()) { $('lock').hidden = true; } else { clearUnlocked(); showLock('unlock'); }
 })();
 </script>
 </body>
