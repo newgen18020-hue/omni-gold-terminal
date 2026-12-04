@@ -242,6 +242,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .sbadge.ok,.sbadge.warn,.sbadge.bad{letter-spacing:.02em}
 @media(max-width:480px){.srow{align-items:flex-start}.sacts .mini{flex:1 1 auto}.padd .mini{flex:1 1 auto}}
 
+/* v1.1.0 timeframe pills: neon cyan on black when active */
+.mtf-pills .chip.on{color:#00e5ff;background:#000;border-color:#00e5ff;box-shadow:0 0 14px rgba(0,229,255,.7)}
 /* LOCK */
 .lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,rgba(0,229,255,.10),transparent 55%),rgba(8,9,10,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .lock[hidden]{display:none!important}
@@ -275,7 +277,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.9 · Updated 04 Dec 2026, 03:00 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.1.0 · Updated 04 Dec 2026, 03:00 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -432,7 +434,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   function removeStore(k) { try { window.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   function safe(fn) { try { return fn(); } catch (e) { if (window.console) console.error(e); return null; } }
 
-  function getBalance() { var v = parseFloat(store('og_bal')); return isFinite(v) && v > 0 ? v : 10000; }
+  function getBalance() { var v = parseFloat(store('og_bal')); return isFinite(v) && v > 0 ? v : 20; }
   function getRisk() { var v = parseFloat(store('og_risk')); return isFinite(v) && v > 0 ? v : 1; }
 
   var PROVIDERS = [
@@ -665,7 +667,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     if (p === 'XAUUSD' || p === 'BTCUSD' || p === 'ETHUSD') return 2;
     return p.indexOf('JPY') !== -1 ? 3 : 5;
   }
-  var CHART_TF = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H'], ['240', '4H']];
+  var CHART_TF = [['1', '1m'], ['5', '5m'], ['15', '15m'], ['60', '1h'], ['240', '4h']];
   var chartTf = { fx: '15', au: '15' };
   function buildGrid(gridId, symbol) {
     var which = gridId === 'fxGrid' ? 'fx' : 'au';
@@ -758,6 +760,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var w = b.getAttribute('data-cf');
     chartTf[w] = b.getAttribute('data-tf');
     applyToggle(w);
+    if (!$(w === 'au' ? 'auOut' : 'fxOut').hidden) runAnalysis(w === 'au');
   });
   $('auTog').addEventListener('click', function () { toggleCharts('au'); });
 
@@ -1204,6 +1207,68 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     $(which === 'fx' ? 'fxMetaNote' : 'auMetaNote').textContent = note || '';
   }
 
+  /* ---------- v1.1.0: micro account (Octa / Exness), INR / USD, lot presets ---------- */
+  function getCcy() { return store('og_ccy') === 'USD' ? 'USD' : 'INR'; }
+  function getInrRate() { var v = parseFloat(store('og_inr_rate')); return isFinite(v) && v > 0 ? v : 86.5; }
+  function getLot() { return parseFloat(store('og_lot')) === 0.02 ? 0.02 : 0.01; }
+  function getCooldown() { var v = parseInt(store('og_cooldown'), 10); return [0, 10, 20, 30].indexOf(v) !== -1 ? v : 0; }
+  function getStrict() { return store('og_strict') !== '0'; }
+  var SPREAD_PIPS = 1.0;
+  function money(usd) {
+    var inr = Math.abs(usd) * getInrRate();
+    var sign = usd < 0 ? '-' : '+';
+    var u = sign + '$' + Math.abs(usd).toFixed(2);
+    var r = sign + '\u20B9' + inr.toFixed(0);
+    return getCcy() === 'USD' ? u + ' (' + r + ')' : r + ' (' + u + ')';
+  }
+  function microBlock(pair, p, gold) {
+    if (!p || !p.dir || !p.risk) return '';
+    if (!gold) return '<div class="tc-sec">Micro account execution</div><p class="tc-note">Money and pip figures are computed for XAUUSD only (1 lot = 100 oz). Switch to Gold analysis for the micro plan.</p>';
+    var pip = p.pip, oz = getLot() * 100, s = SPREAD_PIPS * pip, d = p.dir;
+    var entry = p.last + (d > 0 ? s : 0);
+    var slAdj = p.sl - d * s;
+    var riskPx = Math.abs(entry - slAdj);
+    var riskPips = riskPx / pip, riskUsd = riskPx * oz;
+    var tpRow = function (label, tp) {
+      var tpAdj = tp - d * s, px = Math.abs(tpAdj - entry);
+      return [label + ' (spread-adjusted)', tp.toFixed(p.dp) + ' · ' + (px / pip).toFixed(1) + ' pips · ' + money(px * oz), 'ok'];
+    };
+    var inBand = riskPips >= 15 && riskPips <= 25;
+    var dist = p.last < p.aoiLo ? p.aoiLo - p.last : (p.last > p.aoiHi ? p.last - p.aoiHi : 0);
+    var near = dist <= 0.25 * p.atr;
+    var cool = getCooldown(), cdText = 'Off';
+    if (cool) {
+      var prev = getJournal().filter(function (x) { return x.pair === pair && x.dir; })[0];
+      var elapsed = prev ? (Date.now() - Date.parse(prev.t)) / 60000 : Infinity;
+      cdText = elapsed < cool ? 'Active, ' + Math.ceil(cool - elapsed) + ' min left' : 'Clear';
+    }
+    var rr2 = (Math.abs(p.tp2 - d * s - entry) / riskPx) || 0;
+    return '<div class="tc-sec">Micro account execution · ' + getLot().toFixed(2) + ' lot · ' + getCcy() + '</div>' + rowsHtml([
+      ['Entry (ask incl. ' + SPREAD_PIPS.toFixed(1) + ' pip spread)', entry.toFixed(p.dp), ''],
+      ['Stop loss (spread-adjusted)', slAdj.toFixed(p.dp) + ' · ' + riskPips.toFixed(1) + ' pips · ' + money(-riskUsd), 'bad'],
+      tpRow('Target TP1', p.tp1),
+      tpRow('Target TP2', p.tp2),
+      ['Risk to reward (TP2)', '1:' + rr2.toFixed(2), rr2 >= 2 ? 'ok' : 'warn'],
+      ['Stop band 15 to 25 pips', inBand ? 'In band' : 'Outside band, skip or reduce size', inBand ? 'ok' : 'bad'],
+      ['Trigger', near ? 'At or near price (within 0.25 ATR of AOI)' : 'Wait for price to reach the AOI', near ? 'ok' : 'warn'],
+      ['Cooldown (' + (cool ? cool + ' min' : 'off') + ')', cdText, cdText.indexOf('Active') === 0 ? 'bad' : ''],
+      ['Strict SMC mode', getStrict() ? 'On (stored, BOS/CHoCH body-close check not built yet)' : 'Off', '']
+    ]);
+  }
+  function microSettingsHtml() {
+    var sel = function (id, opts, cur) {
+      return '<select id="' + id + '">' + opts.map(function (o) {
+        return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select>';
+    };
+    return '<div class="sec" style="margin-top:0">Micro account (Octa / Exness preset)</div>' +
+      '<div class="set-row"><span>Currency display</span>' + sel('sCcy', [['INR', 'INR (\u20B9)'], ['USD', 'USD ($)']], getCcy()) + '</div>' +
+      '<div class="set-row"><span>INR per 1 USD</span><input id="sInr" type="number" min="1" step="0.01" value="' + esc(getInrRate()) + '"></div>' +
+      '<div class="set-row"><span>Lot size per position</span>' + sel('sLot', [['0.01', '0.01 lot'], ['0.02', '0.02 lot']], getLot().toFixed(2)) + '</div>' +
+      '<div class="set-row"><span>Cooldown between setups</span>' + sel('sCool', [['0', 'Off'], ['10', '10 min'], ['20', '20 min'], ['30', '30 min']], getCooldown()) + '</div>' +
+      '<div class="set-row"><span>Strict SMC mode (body-close BOS/CHoCH, wicks = sweeps)</span><input id="sStrict" type="checkbox"' + (getStrict() ? ' checked' : '') + '></div>' +
+      '<p class="mut">Preset: $20 account, 1:500 leverage, XAUUSD 0.01 lot, 1.0 pip spread buffer. Saved on this device. Strict mode is stored but not yet enforced by the engine.</p>';
+  }
   /* ---------- Lot plans ---------- */
   function forexLots(bal, rp) {
     var risk = bal * rp / 100;
@@ -1426,6 +1491,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         ['Lot size', lots, 'ok']
       ]);
     }
+    html += microBlock(pair, p, gold);
     html += '<div class="tc-sec">Verdict</div><p class="tc-note"><b>' + (dir
       ? (p.confPct >= 70 ? 'Take the setup at the AOI after confirmation.' : (p.confPct >= 50 ? 'Moderate. Take only with full chart confirmation.' : 'Low confluence. Stand aside.'))
       : 'Skip. No trade until the timeframes align.') + '</b> Rule-based alignment plus AI votes, not a backtested win rate. Confirm the final entry on your own chart.</p></div>';
@@ -1794,7 +1860,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '';
   }
   function settingsBase() {
-    return '<div class="set-row"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
+    return microSettingsHtml() + '<div class="set-row"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
       '<div class="set-row"><span>Risk per idea (%)</span><input id="sRisk" type="number" min="0" step="0.1" value="' + esc(getRisk()) + '"></div>' +
       '<div class="set-row"><span>Clear analysis history</span><button class="mini" type="button" data-act="set-hist">Clear</button></div>' +
       '<div style="margin-top:12px"><button class="mini" type="button" data-act="set-save">Save</button> <span id="sMsg" class="mut"></span></div>' +
@@ -2082,6 +2148,12 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.1.0 · Micro account build', items: [
+        'Timeframe pills 1m, 5m, 15m, 1h, 4h above the charts (neon cyan on black). Switching a timeframe re-runs the analysis.',
+        'Micro account preset: $20 balance, 0.01 or 0.02 lot, INR display by default with a USD toggle and an INR per USD rate setting.',
+        'Micro trade card: entry with a 1.0 pip spread, spread-adjusted stop and TP1 and TP2 in pips and money, stop band check (15 to 25 pips), trigger check and cooldown status.',
+        'Settings: currency, INR rate, lot size, cooldown (Off, 10, 20, 30 min) and strict SMC mode toggle.'
+      ] },
       { d: 'Last Updated: 04 Dec 2026, 03:00 PM IST · v1.0.9', items: [
         'Removed the Lock Terminal button and the Pair Watchlist section.',
         'Support and resistance never show blank: if live candles fail, S/R falls back to a price-based estimate (1.5 ATR bands around the last price) and is labelled ESTIMATE. Refresh loads it immediately.',
@@ -2227,6 +2299,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       var b = parseFloat($('sBal').value), r = parseFloat($('sRisk').value);
       if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
       store('og_bal', String(b)); store('og_risk', String(r));
+      if ($('sCcy')) { store('og_ccy', $('sCcy').value); store('og_inr_rate', String($('sInr').value)); store('og_lot', $('sLot').value); store('og_cooldown', $('sCool').value); store('og_strict', $('sStrict').checked ? '1' : '0'); }
       $('sMsg').textContent = 'Saved.';
     } else if (act === 'pw-change') {
       var cur = $('pwCur') ? ($('pwCur').value || '') : '';
