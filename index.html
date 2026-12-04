@@ -143,6 +143,17 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .jsub{font-size:11px;color:#8b9096;margin:4px 0 6px}
 .jacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .mtf-pills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.sess-hud{border:1px solid rgba(0,229,255,.35);background:#0d1013;border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 0 22px rgba(0,229,255,.1)}
+.sess-hud .sh-now{font:800 13px ui-monospace,Menlo,monospace;color:#00e5ff;letter-spacing:.04em}
+.sess-hud .sh-cd{font:900 20px ui-monospace,Menlo,monospace;color:#fff;margin:4px 0}
+.sess-hud .sh-sub{font-size:11px;color:#8b9096;line-height:1.5}
+.sess-hud .sh-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.sess-hud .sh-tbl td{padding:4px 2px;border-bottom:1px solid #20252a;color:#c4c6c8}
+.sess-hud .sh-tbl td:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace;color:#e4e4e7}
+.sess-hud .sh-on{color:#2dd4bf}
+.refresh-btn{width:100%;margin:0 0 10px;padding:12px;border-radius:12px;border:1px solid rgba(0,229,255,.55);background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(0,229,255,.03));color:#00e5ff;font:800 13px ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;box-shadow:0 0 18px rgba(0,229,255,.15)}
+.refresh-btn[disabled]{opacity:.6}
+.refresh-msg{font-size:11px;color:#8b9096;margin:0 0 10px}
 .mtf-pills .chip{padding:6px 11px;font-size:11px}
 .master-chart{position:relative;width:100%;height:min(62vh,460px);min-height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
 .master-chart iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -264,7 +275,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.7 · Updated 04 Dec 2026, 02:48 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.8 · Updated 04 Dec 2026, 02:50 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -330,6 +341,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         <small>TAP TO HIDE</small>
       </button>
 
+      <div id='fxSessHud'></div>
+      <button class='refresh-btn' id='fxRefresh' type='button'>🔄 Refresh Terminal / Sync Data</button>
+      <p class='refresh-msg' id='fxRefreshMsg'></p>
       <div id='fxChartWrap'>
         <div class='grid2' id='fxGrid'></div>
       </div>
@@ -354,6 +368,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         <span style='display:flex;align-items:center;gap:10px'><span class='dot'></span>📊 LIVE CHARTS: ON</span>
         <small>TAP TO HIDE</small>
       </button>
+      <div id='auSessHud'></div>
+      <button class='refresh-btn' id='auRefresh' type='button'>🔄 Refresh Terminal / Sync Data</button>
+      <p class='refresh-msg' id='auRefreshMsg'></p>
       <div id='auChartWrap'>
         <div class='grid2' id='auGrid'></div>
       </div>
@@ -544,11 +561,73 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var left = 15 * 60 - secInBar;
     return Math.floor(left / 60) + ':' + pad(left % 60);
   }
+  // Session times in IST (UTC+5:30). Asia/Kolkata has no daylight saving, so these are fixed.
+  var IST_SESSIONS = [
+    { key: 'asia', name: 'Asian (Tokyo/Sydney)', start: 4.5, end: 13.5, note: 'Low volatility, liquidity buildup' },
+    { key: 'london', name: 'London', start: 13.5, end: 22.5, note: 'High volatility, gold manipulation and trend' },
+    { key: 'ny', name: 'New York (US)', start: 18.5, end: 27.5, note: 'Massive gold volume, CPI and NFP overlap' }
+  ];
+  var IST_OVERLAP = { name: 'London / NY Overlap (Prime Kill Zone)', start: 18.5, end: 22.5, note: 'Highest gold sniper liquidity' };
+  function istHour(d) {
+    var p = istParts(d);
+    var h = parseInt(p.hour, 10) % 12 + (String(p.dayPeriod).toUpperCase() === 'PM' ? 12 : 0);
+    return h + parseInt(p.minute, 10) / 60 + parseInt(p.second, 10) / 3600;
+  }
+  function hhmm(h) {
+    var hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+    var suf = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12 === 0 ? 12 : hh % 12;
+    return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + suf;
+  }
+  function inWin(h, a, b) {
+    var x = h;
+    if (b > 24) { if (x < a) x += 24; return x >= a && x < b; }
+    return x >= a && x < b;
+  }
+  function sessionHudInfo(d) {
+    var h = istHour(d);
+    var wd = istParts(d); // weekday check via IST date
+    var dayIdx = new Date(new Date(d || Date.now()).getTime() + 5.5 * 3600 * 1000).getUTCDay(); // 0 Sun ... 6 Sat
+    var weekend = dayIdx === 6 || (dayIdx === 0 && h < 3.5) || (dayIdx === 5 && h >= 3.5);
+    var active = [];
+    IST_SESSIONS.forEach(function (ss) { if (inWin(h, ss.start, ss.end)) active.push(ss); });
+    var overlap = inWin(h, IST_OVERLAP.start, IST_OVERLAP.end);
+    var now = weekend ? 'Market closed for the weekend' : (overlap ? IST_OVERLAP.name : (active.length ? active.map(function (a) { return a.name; }).join(' + ') + ' session active' : 'Between sessions, low liquidity'));
+    var closeAt = null;
+    if (!weekend) {
+      var ends = [];
+      IST_SESSIONS.concat([IST_OVERLAP]).forEach(function (ss) { if (inWin(h, ss.start, ss.end)) ends.push(ss.end); });
+      if (ends.length) closeAt = Math.min.apply(null, ends.map(function (e) { return e; }));
+    }
+    var leftMin = null;
+    if (closeAt !== null) {
+      var target = closeAt % 24;
+      var diff = target - (h % 24);
+      if (diff <= 0) diff += 24;
+      leftMin = Math.round(diff * 60);
+    }
+    return { now: now, weekend: weekend, overlap: overlap, active: active, leftMin: leftMin, h: h };
+  }
+  function sessionHudHtml(which) {
+    var info = sessionHudInfo(new Date());
+    var cd = info.weekend ? 'Opens Monday 3:30 AM IST' : (info.leftMin !== null ? 'Closes in ' + Math.floor(info.leftMin / 60) + 'h ' + pad(info.leftMin % 60) + 'm' : 'Between sessions');
+    var rows = IST_SESSIONS.map(function (ss) {
+      var on = inWin(info.h, ss.start, ss.end) && !info.weekend;
+      return '<tr><td>' + esc(ss.name) + '<br><span class="sh-sub">' + esc(ss.note) + '</span></td><td class="' + (on ? 'sh-on' : '') + '">' + hhmm(ss.start) + ' to ' + hhmm(ss.end) + (on ? ' · OPEN' : '') + '</td></tr>';
+    }).join('') + '<tr><td>' + esc(IST_OVERLAP.name) + '<br><span class="sh-sub">' + esc(IST_OVERLAP.note) + '</span></td><td class="' + (info.overlap && !info.weekend ? 'sh-on' : '') + '">' + hhmm(IST_OVERLAP.start) + ' to ' + hhmm(IST_OVERLAP.end) + (info.overlap && !info.weekend ? ' · OPEN' : '') + '</td></tr>';
+    return '<div class="sess-hud"><div class="sh-now">' + esc(info.now) + '</div><div class="sh-cd">' + esc(cd) + '</div>' +
+      '<div class="sh-sub">Daily market open and close: Monday 3:30 AM IST open, daily close 2:30 to 3:30 AM IST. Current time ' + esc(fmtISTClock(new Date())) + '.</div>' +
+      '<table class="sh-tbl">' + rows + '</table></div>';
+  }
+  function renderSessHuds() {
+    if ($('fxSessHud')) $('fxSessHud').innerHTML = sessionHudHtml('fx');
+    if ($('auSessHud')) $('auSessHud').innerHTML = sessionHudHtml('au');
+  }
   function tickClock() {
     var d = new Date();
     $('clkLocal').textContent = fmtISTClock(d);
     $('clkTz').textContent = 'Asia/Kolkata · UTC+5:30 · ' + fmtISTDate(d);
     var s = sessionState(d);
+    if (!tickClock.n || tickClock.n++ % 5 === 0) renderSessHuds();
     var el = $('sess');
     el.textContent = s.label + ' · Candle closes: ' + candleCountdown(d);
     el.className = 'sess' + (s.ovl ? '' : ' warn');
@@ -615,6 +694,55 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     applyToggle(which);
   }
   $('fxTog').addEventListener('click', function () { toggleCharts('fx'); });
+  function refreshSection(gold) {
+    var which = gold ? 'au' : 'fx';
+    var pair = gold ? 'XAUUSD' : fxPair;
+    var btn = $(which + 'Refresh');
+    var msg = $(which + 'RefreshMsg');
+    btn.disabled = true;
+    msg.textContent = 'Syncing live candles, ATR & S/R...';
+    var started = Date.now();
+    if (chartsOn(which)) applyToggle(which);
+    var tasks = [];
+    tasks.push(refreshMeters(which, pair));
+    if (getKey('twelve')) {
+      tasks.push(fetchCandlesTs(tdSymbol(pair), '1min', 60).then(function (c) { return { label: '1M', c: c }; }, function (e) { return { label: '1M', err: e && e.message }; }));
+      tasks.push(fetchCandlesTs(tdSymbol(pair), '1day', 2).then(function (c) { return { label: 'daily', c: c }; }, function (e) { return { label: 'daily', err: e && e.message }; }));
+      tasks.push(fetchCandlesTs(tdSymbol(pair), '1h', 24).then(function (c) { return { label: '24h', c: c }; }, function (e) { return { label: '24h', err: e && e.message }; }));
+    }
+    return Promise.all(tasks).then(function (res) {
+      var m = res[0];
+      var live = res.slice(1);
+      var parts = [];
+      var dp = decimalsFor(pair);
+      var f = function (n) { return (typeof n === 'number' && isFinite(n)) ? n.toFixed(dp) : '-'; };
+      var q1 = live.filter(function (r) { return r.label === '1M' && r.c && r.c.length; })[0];
+      var dy = live.filter(function (r) { return r.label === 'daily' && r.c && r.c.length; })[0];
+      var h24 = live.filter(function (r) { return r.label === '24h' && r.c && r.c.length; })[0];
+      if (q1) parts.push('Last ' + f(q1.c[q1.c.length - 1].c));
+      if (h24) {
+        var hi = Math.max.apply(null, h24.c.map(function (x) { return x.h; })), lo = Math.min.apply(null, h24.c.map(function (x) { return x.l; }));
+        parts.push('24h high ' + f(hi) + ' · low ' + f(lo));
+      }
+      if (dy) {
+        var today = dy.c[dy.c.length - 1];
+        parts.push('Daily open ' + f(today.o) + ' · close ' + f(today.c));
+      }
+      if (m && !m.error && m.sr) parts.push('S/R ' + f(m.sr.support) + ' / ' + f(m.sr.resistance) + ' · ATR ' + f(m.atr));
+      var fails = live.filter(function (r) { return r.err; }).map(function (r) { return r.label; });
+      renderSessHuds();
+      msg.textContent = (parts.length ? parts.join(' · ') : 'No live quote data. Add a Twelve Data key.') +
+        (fails.length ? ' · failed: ' + fails.join(', ') : '') + ' · synced ' + fmtISTClock(new Date());
+      return m;
+    }).catch(function (e) {
+      msg.textContent = 'Refresh failed: ' + ((e && e.message) || 'unknown error');
+    }).then(function (m) {
+      btn.disabled = false;
+      return m;
+    });
+  }
+  $('fxRefresh').addEventListener('click', function () { refreshSection(false); });
+  $('auRefresh').addEventListener('click', function () { refreshSection(true); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-cf]') : null;
     if (!b) return;
@@ -1901,6 +2029,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Last Updated: 04 Dec 2026, 02:50 PM IST · v1.0.8', items: [
+        'Session HUD in IST: Gold and Forex sections show the current session, time to close, and IST open and close hours for Asian, London, New York and the London/NY overlap. Daily open is Monday 3:30 AM IST, daily close 2:30 to 3:30 AM IST.',
+        'Refresh Terminal / Sync Data button in both sections re-syncs the chart, live quotes, 24h high and low, daily open and close, ATR, and support and resistance without a full AI scan.'
+      ] },
       { d: 'Last Updated: 04 Dec 2026, 02:48 PM IST · v1.0.7', items: [
         'All times are now permanently IST (UTC+5:30). The header clock, trade cards, journal entries, history and changelog use one IST formatter and never fall back to device time.',
         'Trade Journal auto-resolver: each open trade is checked against the latest candles. A stop hit marks LOSS with pips lost. TP1, TP2 or TP3 hits mark WIN with pips gained (TP1 hit, TP2 hit or full TP hit). Otherwise the trade stays OPEN with unrealized P&L and distance to stop and target.',
