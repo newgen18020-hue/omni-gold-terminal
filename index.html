@@ -192,6 +192,33 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .link{background:none;border:0;color:var(--cyan);font-size:12px;font-weight:700;padding:0;text-decoration:underline}
 .sbadge.ok,.sbadge.warn,.sbadge.bad{letter-spacing:.02em}
 @media(max-width:480px){.srow{align-items:flex-start}.sacts .mini{flex:1 1 auto}.padd .mini{flex:1 1 auto}}
+
+/* LOCK */
+.lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,rgba(0,229,255,.10),transparent 55%),rgba(8,9,10,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lock[hidden]{display:none!important}
+.lockcard{width:min(380px,100%);background:linear-gradient(160deg,rgba(24,28,32,.85),rgba(12,14,17,.92));border:1px solid rgba(0,229,255,.25);border-radius:20px;padding:24px 20px;box-shadow:0 0 40px rgba(0,229,255,.12);text-align:center}
+.lkbrand{font-weight:800;letter-spacing:.06em;color:#fff;font-size:15px}
+.lkbrand em{font-style:normal;color:var(--gold)}
+.lockcard h2{font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--cyan);margin:12px 0 8px}
+.lockcard p{font-size:12px;color:var(--mut);margin:0 0 14px}
+.lockcard input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1013;outline:none;margin-bottom:10px;text-align:center;letter-spacing:.2em}
+.lockcard input:focus{border-color:var(--cyan)}
+.lkmsg{min-height:18px;margin-top:10px;font-size:12px;color:var(--red)}
+/* TRADE CARD */
+.tcard{background:radial-gradient(circle at 50% 0%,rgba(0,229,255,.06),transparent 60%),var(--card2);border:1px solid rgba(0,229,255,.25);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 0 22px rgba(0,229,255,.08)}
+.tcard .sec{color:var(--cyan)}
+/* KNOWLEDGE BASE */
+.kcat{margin-bottom:16px}
+.kcathead{font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);border-bottom:1px solid var(--line);padding:0 0 6px;margin:0 0 10px}
+.kmod{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px;border-left:3px solid var(--cyan)}
+.kmod.core{border-left-color:var(--gold)}
+.kmod .khead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.kmod .khead h4{margin:0;font-size:13px;color:#fff}
+.kdo,.kdont{margin-top:8px;font-size:12px}
+.kdo b{color:var(--grn)}
+.kdont b{color:var(--red)}
+.kmod ul{padding-left:18px;margin:4px 0 0}
+.kmod li{margin:3px 0;color:#c4c6c8;font-size:12px}
 </style>
 </head>
 <body>
@@ -233,6 +260,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   <div class='grp'>
     <h4>Setup</h4>
     <div class='pills'>
+      <button class='pill' type='button' id='lockNow'><span class='ic'>LK</span>Lock Terminal</button>
       <button class='pill' type='button' data-modal='kb'><span class='ic'>KB</span>SMC / PA Knowledge Base</button>
       <button class='pill' type='button' data-modal='settings'><span class='ic'>ST</span>Terminal Settings</button>
       <button class='pill' type='button' data-modal='apikeys'><span class='ic'>AK</span>API Keys</button>
@@ -259,7 +287,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         <button class='chip gold' type='button' data-v='XAUUSD'>XAUUSD</button>
       </div>
 
-      <button class='livebtn' id='fxTog' type='button' aria-pressed='true'>
+      <div class='chips' id='fxMode' style='margin-bottom:10px'><button class='chip' type='button' data-m='scalp'>Scalp (M5/M15)</button><button class='chip on' type='button' data-m='intraday'>Intraday (M15/H1)</button><button class='chip' type='button' data-m='swing'>Swing (H4/D1)</button></div><button class='livebtn' id='fxTog' type='button' aria-pressed='true'>
         <span style='display:flex;align-items:center;gap:10px'><span class='dot'></span>📊 LIVE CHARTS: ON</span>
         <small>TAP TO HIDE</small>
       </button>
@@ -284,7 +312,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   <!-- GOLD -->
   <section class='view' id='v-gold'>
     <div class='card'>
-      <button class='livebtn' id='auTog' type='button' aria-pressed='true'>
+      <div class='chips' id='auMode' style='margin-bottom:10px'><button class='chip' type='button' data-m='scalp'>Scalp (M5/M15)</button><button class='chip on' type='button' data-m='intraday'>Intraday (M15/H1)</button><button class='chip' type='button' data-m='swing'>Swing (H4/D1)</button></div><button class='livebtn' id='auTog' type='button' aria-pressed='true'>
         <span style='display:flex;align-items:center;gap:10px'><span class='dot'></span>📊 LIVE CHARTS: ON</span>
         <small>TAP TO HIDE</small>
       </button>
@@ -329,6 +357,17 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   </div>
 </div>
 
+<div class='lock' id='lock' hidden>
+  <div class='lockcard' role='dialog' aria-modal='true' aria-labelledby='lkTitle'>
+    <div class='lkbrand'>OMNI<em>-GOLD</em> FX</div>
+    <h2 id='lkTitle'>OMNI-GOLD TERMINAL SECURE ACCESS</h2>
+    <p id='lkSub'></p>
+    <input type='password' id='lkIn' placeholder='Passcode' autocomplete='current-password' spellcheck='false'>
+    <input type='password' id='lkIn2' placeholder='Confirm passcode' autocomplete='new-password' spellcheck='false' hidden>
+    <button class='big gold' id='lkBtn' type='button'>Unlock</button>
+    <div class='lkmsg' id='lkMsg' aria-live='polite'></div>
+  </div>
+</div>
 <script>
 (function () {
   'use strict';
@@ -679,7 +718,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var range = res - sup;
     var posPct = range > 0 ? Math.round(clamp((last - sup) / range * 100, 0, 100)) : 50;
     return {
-      source: 'live', pair: pair, sess: s,
+      source: 'live', atr: atr, pair: pair, sess: s,
       vol: { pct: volPct, lv: levelFor(volPct), note: 'ATR(14) vs average true range over ' + c.length + ' candles. Current ATR ' + atr.toFixed(dp) + '.' },
       sig: { pct: sigPct, label: sigPct >= 75 ? 'HIGH CONFLUENCE' : sigPct >= 50 ? 'MODERATE' : 'LOW', bias: biasFrom(score), note: 'EMA9 vs EMA21 trend and close vs EMA21 on ' + pair + ' candles. Not a backtested win rate.' },
       sr: { support: sup, resistance: res, last: last, pos: posPct, dp: dp }
@@ -746,7 +785,112 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   }
 
   /* ---------- Analysis report ---------- */
+
+  var tradeMode = 'intraday';
+  var MODES = {
+    scalp: { label: 'Scalp (M5/M15)', k: 0.8, tf: 'M5 entry, M15 structure' },
+    intraday: { label: 'Intraday (M15/H1)', k: 1.2, tf: 'M15 entry, H1 structure' },
+    swing: { label: 'Swing (H4/D1)', k: 2, tf: 'H4 entry, D1 structure' }
+  };
+  function volStatus(p) {
+    if (p < 35) return { name: 'LOW', col: '#2dd4bf' };
+    if (p < 55) return { name: 'NORMAL', col: '#00e5ff' };
+    if (p < 75) return { name: 'HIGH', col: '#fbbf24' };
+    return { name: 'EXTREME', col: '#ff4d5e' };
+  }
+  function tradeCardHtml(pair, gold, m) {
+    var mode = MODES[tradeMode] || MODES.intraday;
+    var dp = decimalsFor(pair);
+    var f = function (n) { return n.toFixed(dp); };
+    var s = sessionState(new Date());
+    var bal = getBalance();
+    var vs = volStatus(m.vol.pct);
+    var bias = m.sig.bias.label;
+    var dir = bias.indexOf('BULL') !== -1 ? 1 : (bias.indexOf('BEAR') !== -1 ? -1 : 0);
+    var head = function (tag) { return '<div class="tcard"><div class="sig"><b>' + esc(pair) + ' · Institutional trade card</b>' + tag + '</div>'; };
+    var modeRows = rowsHtml([
+      ['Trading mode', mode.label, 'ok'],
+      ['Timeframes', mode.tf, ''],
+      ['Volatility status', vs.name + ' (' + m.vol.pct + '%)', ''],
+      ['Session', s.label, '']
+    ]);
+    if (m.source !== 'live' || !m.sr || !m.atr) {
+      return head('<span class="tg wait">LIVE DATA NEEDED</span>') + modeRows +
+        '<p class="note" style="color:#c4c6c8">Entry, stop and target levels need live candles. Connect a Twelve Data key in API Keys, then press ANALYSIS.</p></div>';
+    }
+    var last = m.sr.last, atr = m.atr;
+    if (!dir) {
+      return head('<span class="tg wait">NO TRADE</span>') + modeRows +
+        rowsHtml([
+          ['Direction', 'Neutral trend, no edge', 'warn'],
+          ['Action', 'Wait for BOS or CHoCH with a body close on the mode timeframe', 'warn'],
+          ['Support', f(m.sr.support), 'ok'],
+          ['Resistance', f(m.sr.resistance), 'bad']
+        ]) + '</div>';
+    }
+    var pip = gold ? 0.1 : (pair.indexOf('JPY') !== -1 ? 0.01 : (dp >= 2 ? 1 : 0.0001));
+    var pipsOf = function (x) { return (Math.abs(x - last) / pip).toFixed(1); };
+    var stop = mode.k * atr;
+    var sl = last - dir * stop;
+    var safe = last - dir * 0.5 * atr;
+    var tp1 = last + dir * stop;
+    var near = dir > 0 ? m.sr.resistance : m.sr.support;
+    var tp2 = ((dir > 0 && near > tp1) || (dir < 0 && near < tp1)) ? near : last + dir * 2 * stop;
+    var tp3 = last + dir * 3 * stop;
+    var rr2 = Math.abs(tp2 - last) / stop;
+    var rrSafe = Math.abs(tp1 - safe) / Math.abs(safe - sl);
+    var slPips = stop / pip;
+    var riskUsd = bal * 0.02;
+    var isFx = pair.length === 6 && pair.indexOf('BTC') === -1 && pair.indexOf('ETH') === -1;
+    var lotLine = gold ? (riskUsd / (slPips * 10)).toFixed(2) + ' lots (1 lot = 100 oz, $10 per 0.10 pip)'
+      : (isFx ? (riskUsd / (slPips * 10)).toFixed(2) + ' standard lots (approx, $10 per pip)'
+      : (riskUsd / stop).toFixed(4) + ' units (risk divided by stop distance)');
+    var nearLvl = Math.abs(dir > 0 ? last - m.sr.support : m.sr.resistance - last);
+    var checks = [
+      ['Trend: EMA9 and EMA21 aligned ' + (dir > 0 ? 'bullish' : 'bearish'), true, 30],
+      ['Session liquidity window', !!(s.ovl || s.key === 'london' || s.key === 'ny'), 15],
+      ['AOI proximity to ' + (dir > 0 ? 'support' : 'resistance'), nearLvl < atr, 25],
+      ['Volatility tradeable (not extreme)', m.vol.pct < 75, 15],
+      ['Structure signal strength', m.sig.pct >= 50, 15]
+    ];
+    var conf = checks.reduce(function (a, c) { return a + (c[1] ? c[2] : 0); }, 0);
+    var confRows = checks.map(function (c) { return [c[0], c[1] ? 'Confirmed (+' + c[2] + '%)' : 'Not confirmed', c[1] ? 'ok' : 'warn']; });
+    confRows.push(['VSA confirmation (volume)', 'Visual check on chart, not in score', 'warn']);
+    var verdict = conf >= 70 ? 'High confluence' : (conf >= 50 ? 'Moderate confluence' : 'Low confluence: stand aside');
+    return head(dir > 0 ? '<span class="tg go">LONG</span>' : '<span class="tg stop">SHORT</span>') + modeRows +
+      '<div class="sec">Entry</div>' +
+      rowsHtml([
+        ['Exact entry AOI (sniper zone)', f(last - 0.25 * atr) + ' to ' + f(last + 0.25 * atr), 'ok'],
+        ['Market reference', f(last), ''],
+        ['Safe entry (retest zone)', f(safe - 0.15 * atr) + ' to ' + f(safe + 0.15 * atr), 'ok']
+      ]) +
+      '<div class="sec">Stop loss and targets</div>' +
+      rowsHtml([
+        ['Stop loss', f(sl) + ' · ' + slPips.toFixed(1) + ' pips', 'bad'],
+        ['TP1 (1:1, close 80% volume)', f(tp1) + ' · ' + pipsOf(tp1) + ' pips', 'ok'],
+        ['TP2 (structure ' + (dir > 0 ? 'high' : 'low') + ')', f(tp2) + ' · ' + pipsOf(tp2) + ' pips · 1:' + rr2.toFixed(2), 'ok'],
+        ['TP3 (runner / trend)', f(tp3) + ' · ' + pipsOf(tp3) + ' pips · 1:3', 'ok'],
+        ['Risk / reward', '1:' + rr2.toFixed(2) + ' to TP2 · safe entry 1:' + rrSafe.toFixed(2), ''],
+        ['Management', 'At TP1 close 80%, move stop to breakeven plus 1 pip, trail final 20% to TP3', '']
+      ]) +
+      '<div class="sec">Key levels (M15 swings)</div>' +
+      rowsHtml([
+        ['Nearest support', f(m.sr.support), 'ok'],
+        ['Nearest resistance', f(m.sr.resistance), 'bad']
+      ]) +
+      '<div class="sec">Confluence and pip math</div>' +
+      rowsHtml(confRows.concat([
+        ['Confluence score', conf + '% · ' + verdict, conf >= 70 ? 'ok' : (conf >= 50 ? 'warn' : 'bad')],
+        ['Pip math (2% risk)', '$' + riskUsd.toFixed(2) + ' of $' + bal.toLocaleString('en-US') + ' · stop ' + slPips.toFixed(1) + ' pips', ''],
+        ['Lot size suggestion', lotLine, 'ok']
+      ])) +
+      '<p class="note">Levels are built from the last 30 M15 candles, so support and resistance are short-term. Confluence is a rule-based estimate, not a backtested win rate. Confirm VSA and the final entry on your own chart before execution.</p></div>';
+  }
   function buildReport(pair, gold, m) {
+    return tradeCardHtml(pair, gold, m) + buildReportBase(pair, gold, m);
+  }
+  function buildReportBase(pair, gold, m) {
+
     var d = new Date(), s = sessionState(d);
     var bal = getBalance(), rp = getRisk();
     var state = s.ovl ? 'go' : (s.key === 'london' || s.key === 'ny' ? 'wait' : 'stop');
@@ -829,6 +973,18 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   $('fxClr').addEventListener('click', function () { hideOut($('fxOut')); });
   $('auClr').addEventListener('click', function () { hideOut($('auOut')); });
 
+
+  function bindMode(id, gold) {
+    $(id).addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null;
+      if (!b || !$(id).contains(b)) return;
+      tradeMode = b.getAttribute('data-m');
+      $$('#fxMode .chip, #auMode .chip').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-m') === tradeMode); });
+      if (!$(gold ? 'auOut' : 'fxOut').hidden) runAnalysis(gold);
+    });
+  }
+  bindMode('fxMode', false);
+  bindMode('auMode', true);
   /* ---------- Screenshot scanner ---------- */
   var drop = $('drop'), file = $('file'), ssRun = $('ssRun');
   function showFile(f) {
@@ -864,43 +1020,95 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '<ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       (extra ? '<div class="ex2">' + esc(extra) + '</div>' : '') + '</div>';
   }
+  var KB_CATS = [
+    { t: 'Category A: Kill Zones and Session Timings', mods: [
+      { t: 'London Kill Zone (07:00 to 10:00 UTC)', pr: 'CORE', fq: 'Every session',
+        rules: ['Mark the Asia range (00:00 to 07:00 UTC) high and low before London opens.', 'Expect the first liquidity sweep of the Asia range at London open.', 'After the sweep, look for a CHoCH on M5 and trade the return.'],
+        dos: ['Pre-mark Asia highs, lows and any equal highs or lows.', 'Wait for the sweep and a body close back inside the range.'],
+        donts: ['Do not trade the middle of the Asia range.', 'Do not enter before the sweep is complete.'],
+        tip: 'The sweep is the signal, not the first breakout. London often reverses the Asia move.' },
+      { t: 'New York Kill Zone and London/NY Overlap (12:00 to 16:00 UTC)', pr: 'HIGH', fq: 'Every session',
+        rules: ['The overlap is the highest liquidity window of the day.', 'Use the NY open to confirm or reject the London direction.', 'Avoid new entries within 30 minutes of high-impact news.'],
+        dos: ['Check the economic calendar before the window opens.', 'Prefer setups where London already printed a sweep.'],
+        donts: ['Do not chase a move that has already run the day range.', 'Do not trade the lunch lull after the overlap.'],
+        tip: 'Overlap moves are fast. Set the AOI first, then let price come to you.' }
+    ] },
+    { t: 'Category B: Order Flow and Dealing Ranges', mods: [
+      { t: 'Dealing Range and Premium / Discount', pr: 'CORE', fq: 'Per setup',
+        rules: ['Dealing range runs from the last swing low to the last swing high.', 'Equilibrium is the 50 percent level of that range.', 'Buy in discount (below 50 percent) in a bullish structure. Sell in premium (above 50 percent) in a bearish structure.'],
+        dos: ['Draw the range on the timeframe that produced the last BOS.', 'Use the 62 to 79 percent zone as the optimal entry area.'],
+        donts: ['Do not buy in premium or sell in discount without a CHoCH.', 'Do not redraw the range after price has already reacted.'],
+        tip: 'A range is only useful if it is drawn from a confirmed swing with a body close.' },
+      { t: 'Order Flow: Displacement and Body Closes', pr: 'HIGH', fq: 'Per setup',
+        rules: ['Displacement is a strong impulsive move that leaves imbalance behind.', 'A valid structure break needs a body close, not a wick.', 'Fair value gaps left by displacement are the preferred retest zones.'],
+        dos: ['Confirm the impulse on the same timeframe as the zone.', 'Note where the order flow first changed direction.'],
+        donts: ['Do not treat a single wick as a shift in order flow.', 'Do not enter on weak, overlapping candles.'],
+        tip: 'Clean displacement with a body close is the institutional footprint to look for.' }
+    ] },
+    { t: 'Category C: Retail Traps and Liquidity Sweeps', mods: [
+      { t: 'Retail Traps: Equal Highs and Lows', pr: 'CORE', fq: 'Per setup',
+        rules: ['Equal highs and equal lows attract stop orders.', 'Round numbers and obvious breakouts are common trap points.', 'After a sweep, wait for price to close back inside the range.'],
+        dos: ['Mark equal highs and lows as liquidity pools.', 'Wait for a CHoCH after the sweep before entering.'],
+        donts: ['Do not buy the first breakout above equal highs.', 'Do not place a stop at the obvious level.'],
+        tip: 'Retail traps are where stops are. Let the market take them first.' },
+      { t: 'Liquidity Sweeps and Stop Hunts', pr: 'HIGH', fq: 'Per setup',
+        rules: ['A sweep is a wick through a key level that closes back inside.', 'Sweeps of Asia or prior day highs and lows are high-probability reversal points.', 'Confirm the sweep on M1 or M5 before acting.'],
+        dos: ['Look for the sweep before the reversal.', 'Use the sweep extreme to place the stop.'],
+        donts: ['Do not enter while the sweep is still in progress.', 'Do not treat a sweep without a return as a signal.'],
+        tip: 'A sweep with a fast return into the range is the cleanest trap signal.' }
+    ] },
+    { t: 'Category D: Break and Retest (BOS)', mods: [
+      { t: 'Break of Structure and Retest', pr: 'CORE', fq: 'Per setup',
+        rules: ['BOS continues the trend in its direction.', 'Enter on the retest of the broken level, not on the break itself.', 'Confirm the retest with a lower timeframe CHoCH.'],
+        dos: ['Confirm the body close beyond the level.', 'Set the stop beyond the retest swing.'],
+        donts: ['Do not chase the break candle.', 'Do not trade a retest that has already failed with a body close.'],
+        tip: 'Break, retest, confirmation. Skip any setup missing one of the three.' }
+    ] },
+    { t: 'Category E: VSA and Volume Absorption', mods: [
+      { t: 'VSA: Effort vs Result and Absorption', pr: 'HIGH', fq: 'Per setup',
+        rules: ['High volume with a small price move means absorption by large players.', 'No demand on an up bar and no supply on a down bar signal weakness.', 'Stopping volume at a level suggests a reversal attempt.'],
+        dos: ['Compare the volume of the reaction bar to the bars around it.', 'Check volume on the chart before confirming an entry.'],
+        donts: ['Do not trade low-volume breakouts.', 'Do not rely on FX tick volume as if it were exchange volume.'],
+        tip: 'Volume tells you whether the move has real participation. Use it as confirmation, not as a signal on its own.' }
+    ] },
+    { t: 'Category F: Snake Trick and Sniper Entries', mods: [
+      { t: 'The Snake Trick', pr: 'CORE', fq: 'Per setup',
+        rules: ['Find the extreme body: the strongest candle in the impulse.', 'Wait for price to return to the elbow of a 3 to 5 candle structure.', 'Enter on the return to the elbow with the stop beyond the extreme.'],
+        dos: ['Mark the elbow before price arrives.', 'Confirm with a lower timeframe CHoCH.'],
+        donts: ['Do not enter on the first touch of the extreme body.', 'Do not widen the stop to avoid a loss.'],
+        tip: 'The probe beyond the level and the close back inside is the trigger.' },
+      { t: 'Sniper Entry at the AOI (3-Touch Rule)', pr: 'HIGH', fq: 'Per setup',
+        rules: ['An AOI is a clean range zone that price has respected.', 'A zone tested three times is weaker. Prefer a fresh zone.', 'For Gold, use a 20 to 35 pip zone.'],
+        dos: ['Enter only inside the AOI after confirmation.', 'Use the safe entry (retest) when the exact entry is missed.'],
+        donts: ['Do not enter in the middle of a wide zone.', 'Do not add to a losing sniper entry.'],
+        tip: 'Exact entry for full size, safe entry for a smaller, lower-risk retest.' }
+    ] },
+    { t: 'Category G: Risk Management (20-30-50 Framework)', mods: [
+      { t: 'Risk Rules Enforced by the Terminal', pr: 'CORE', fq: 'Every trade',
+        rules: ['Maximum risk is 2 percent of the account per trade. Set your own percentage in Terminal Settings.', '80/20 exit: take 80 percent at 1:1, move the stop to breakeven plus 1 pip, trail the last 20 percent.', 'Minimum TP2 reward is 1:2 before taking the trade.', 'Circuit breaker: stop trading after 2 consecutive losing trades.'],
+        dos: ['Size every position from the stop distance.', 'Log every trade in the Trade Journal.'],
+        donts: ['Do not move a stop further away.', 'Do not risk more after a loss to recover.'],
+        tip: 'The 20-30-50 split is applied through the rules above. Your manual definition should override this list if it differs.' }
+    ] }
+  ];
+  function kbLi(t) { return '<li>' + esc(t) + '</li>'; }
+  function kbModHtml(x) {
+    return '<div class="kmod' + (x.pr === 'CORE' ? ' core' : '') + '"><div class="khead"><h4>' + esc(x.t) + '</h4><span><span class="kbadge' + (x.pr === 'CORE' ? ' g' : '') + '">' + esc(x.pr) + '</span> <span class="kbadge">' + esc(x.fq) + '</span></span></div>' +
+      '<div class="sec" style="margin-top:6px">Strategy rules</div><ul>' + x.rules.map(kbLi).join('') + '</ul>' +
+      '<div class="kdo"><b>Do</b><ul>' + x.dos.map(kbLi).join('') + '</ul></div>' +
+      '<div class="kdont"><b>Do not</b><ul>' + x.donts.map(kbLi).join('') + '</ul></div>' +
+      '<div class="ex2">Institutional tip: ' + esc(x.tip) + '</div></div>';
+  }
   function kbHtml() {
-    return '<div class="kbgrid">' +
-      kcard('', 'CORE', '', '1. Market Structure and Candle Bodies', [
-        'BOS (break of structure) continues the trend in its direction.',
-        'CHoCH (change of character) is the first break against the prior trend, a possible reversal.',
-        'A valid break needs a BODY CLOSE beyond the level. A wick alone is only a liquidity grab.'
-      ], 'Check: on 5M and 15M, look for a body close, not a wick, before marking a BOS or CHoCH.') +
-      kcard('g', 'SNIPER', 'g', '2. The Snake Trick', [
-        'Find the extreme body: the strongest candle in the impulse move.',
-        'Wait for price to return to the elbow of a 3 to 5 candle structure.',
-        'Enter on the return to that elbow, with the stop beyond the extreme.'
-      ], 'Pattern is a probe beyond a level, a close back inside, then entry on confirmation.') +
-      kcard('pu', 'ANATOMY', 'pu', '3. Candle Body and Wick Anatomy', [
-        'Strong candle: body is 70% or more of the full range.',
-        'Weak candle: body is 40% or less of the full range.',
-        'Doji: body is 10% or less of the full range, showing indecision.',
-        'Wick rejection: a long wick against the move signals a reversal attempt.',
-        'Momentum: a large body in the direction of the move signals continuation.'
-      ]) +
-      kcard('gr', 'VOLUME', 'gr', '4. VSA (Volume Spread Analysis)', [
-        'Effort vs result: high volume with a small move means big players are absorbing.',
-        'Institutional brick wall: heavy volume that stops price dead at a level.',
-        'Accumulation: buying on down bars. Distribution: selling on up bars.'
-      ]) +
-      kcard('', 'ZONES', '', '5. Area of Interest (AOI)', [
-        '3-touch history rule: a zone tested three times is weaker. Prefer a fresh zone.',
-        'Clean range principle: the zone should come from a clear range with few overlapping wicks.',
-        'For Gold, use a 20 to 35 pip zone.'
-      ]) +
-      kcard('rd', 'RISK', 'rd', '6. Risk and Execution', [
-        '80/20 exit: take 80% profit at 1:1, move the stop to break even plus 1 pip, trail the last 20%.',
-        'Max risk: 2% of the account per trade.',
-        'Circuit breaker: stop trading after 2 consecutive losing trades.'
-      ], 'Lot size is calculated in Terminal Settings from balance and risk percentage.') +
-      '</div>';
+    return '<p class="mut" style="margin:0 0 12px">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. The frequency tag shows when each rule applies.</p>' +
+      KB_CATS.map(function (c) {
+        return '<div class="kcat"><div class="kcathead">' + esc(c.t) + '</div>' + c.mods.map(kbModHtml).join('') + '</div>';
+      }).join('');
   }
   function settingsHtml() {
+    return settingsBase() + pwBlockHtml();
+  }
+  function settingsBase() {
     return '<div class="set-row"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
       '<div class="set-row"><span>Risk per idea (%)</span><input id="sRisk" type="number" min="0" step="0.1" value="' + esc(getRisk()) + '"></div>' +
       '<div class="set-row"><span>Clear analysis history</span><button class="mini" type="button" data-act="set-hist">Clear</button></div>' +
@@ -1039,6 +1247,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Friday, December 4, 2026 · 12:24 PM IST (06:54 UTC)', items: [
+        'Institutional trade card: Scalp, Intraday and Swing mode chips, volatility status, exact AOI entry, safe entry retest zone, stop loss in price and pips, TP1 (1:1, close 80%), TP2 (structure) and TP3 (runner).',
+        'Trade card also shows nearest support and resistance, reward to risk, confluence score from trend, session, AOI, volatility and structure checks, and pip math with lot size at 2 percent risk.',
+        'Knowledge Base rebuilt into categories A to G: Kill Zones, Order Flow and Dealing Ranges, Retail Traps, Break and Retest, VSA, Snake Trick and Sniper Entries, and Risk Management.',
+        'Each Knowledge Base module shows priority and frequency tags, strategy rules, do and do-not lists, and an institutional tip.',
+        'Passcode lock: the terminal opens behind a secure access screen. Set your passcode on first launch, unlock with it on each load, and change it in Terminal Settings. Use Lock Terminal in the menu to lock immediately.'
+      ] },
       { d: 'Friday, December 4, 2026 · 9:35 AM IST (04:05 UTC)', items: [
         'Pair-specific live meters: volatility, support and resistance, and signal strength are now calculated from each pair\'s own last 30 fifteen-minute candles.',
         'Volatility now uses ATR(14) against the average true range, so each pair shows its own value.',
@@ -1119,6 +1334,17 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
       store('og_bal', String(b)); store('og_risk', String(r));
       $('sMsg').textContent = 'Saved.';
+    } else if (act === 'pw-change') {
+      var cur = $('pwCur') ? ($('pwCur').value || '') : '';
+      var np = $('pwNew').value || '', nc = $('pwNew2').value || '';
+      $('pwMsg').textContent = '';
+      if (np.length < 4) { $('pwMsg').textContent = 'New passcode needs at least 4 characters.'; return; }
+      if (np !== nc) { $('pwMsg').textContent = 'New passcodes do not match.'; return; }
+      var doSet = function () {
+        setPasscode(np).then(function () { openModal('settings'); $('pwMsg').textContent = 'Passcode updated.'; });
+      };
+      if (lockIsSet()) checkPasscode(cur).then(function (ok) { if (!ok) { $('pwMsg').textContent = 'Current passcode is wrong.'; return; } doSet(); });
+      else doSet();
     } else if (act === 'set-hist') {
       store('og_hist', '[]');
       $('sMsg').textContent = 'History cleared.';
@@ -1156,6 +1382,66 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     }
   });
 
+
+  /* ---------- Passcode lock ---------- */
+  function sha256hex(txt) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var h1 = 5381;
+    for (var i = 0; i < txt.length; i++) h1 = ((h1 << 5) + h1 + txt.charCodeAt(i)) | 0;
+    return Promise.resolve('fallback-' + (h1 >>> 0).toString(16));
+  }
+  function lockIsSet() { return !!store('og_lock_hash'); }
+  function setPasscode(pass) {
+    var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    return sha256hex(salt + ':' + pass).then(function (h) { store('og_lock_salt', salt); store('og_lock_hash', h); });
+  }
+  function checkPasscode(pass) {
+    var salt = store('og_lock_salt') || '';
+    return sha256hex(salt + ':' + pass).then(function (h) { return h === store('og_lock_hash'); });
+  }
+  function showLock(mode) {
+    LOCK_MODE = mode;
+    $('lkSub').textContent = mode === 'set'
+      ? 'No passcode is set yet. Create your private terminal passcode (minimum 4 characters). It is stored only in this browser.'
+      : 'Enter your terminal passcode to unlock.';
+    $('lkIn2').hidden = mode !== 'set';
+    $('lkIn').value = ''; $('lkIn2').value = ''; $('lkMsg').textContent = '';
+    $('lkBtn').textContent = mode === 'set' ? 'Set passcode and unlock' : 'Unlock';
+    $('lock').hidden = false;
+    setTimeout(function () { $('lkIn').focus(); }, 50);
+  }
+  var LOCK_MODE = 'unlock';
+  function submitLock() {
+    var p = $('lkIn').value || '';
+    if (LOCK_MODE === 'set') {
+      if (p.length < 4) { $('lkMsg').textContent = 'Use at least 4 characters.'; return; }
+      if (p !== ($('lkIn2').value || '')) { $('lkMsg').textContent = 'Passcodes do not match.'; return; }
+      setPasscode(p).then(function () { $('lock').hidden = true; }, function () { $('lkMsg').textContent = 'Could not save passcode.'; });
+      return;
+    }
+    checkPasscode(p).then(function (ok) {
+      if (ok) { $('lock').hidden = true; return; }
+      $('lkMsg').textContent = 'Wrong passcode. Try again.';
+      $('lkIn').value = ''; $('lkIn').focus();
+    });
+  }
+  $('lkBtn').addEventListener('click', submitLock);
+  $('lkIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLock(); });
+  $('lkIn2').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLock(); });
+  $('lockNow').addEventListener('click', function () { closeDrawer(); showLock(lockIsSet() ? 'unlock' : 'set'); });
+  function pwBlockHtml() {
+    var set = lockIsSet();
+    return '<div class="sec">Terminal passcode</div>' +
+      '<p class="mut" style="margin:0 0 8px">' + (set ? 'A passcode is set. Enter the current one to change it.' : 'No passcode set yet. Create one below.') + '</p>' +
+      (set ? '<div class="set-row"><span>Current passcode</span><input id="pwCur" type="password" autocomplete="off"></div>' : '') +
+      '<div class="set-row"><span>New passcode</span><input id="pwNew" type="password" autocomplete="new-password"></div>' +
+      '<div class="set-row"><span>Confirm new</span><input id="pwNew2" type="password" autocomplete="new-password"></div>' +
+      '<div style="margin-top:8px"><button class="mini acc" type="button" data-act="pw-change">' + (set ? 'Change passcode' : 'Set passcode') + '</button> <span id="pwMsg" class="mut"></span></div>';
+  }
   /* ---------- Startup ---------- */
   seedKeys();
   autoConnect('twelve');
@@ -1165,6 +1451,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   safe(function () { renderMeters('au', sessionMeters(new Date()), 'Session view', 'Session timing only. Press GOLD ANALYSIS to refresh.'); });
   var last = store('og_view');
   go(VIEWS.indexOf(last) !== -1 ? last : 'forex');
+  if (lockIsSet()) showLock('unlock'); else showLock('set');
 })();
 </script>
 </body>
