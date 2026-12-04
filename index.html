@@ -226,7 +226,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v2026.12</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.1</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:--</div>
@@ -1089,6 +1089,30 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         dos: ['Size every position from the stop distance.', 'Log every trade in the Trade Journal.'],
         donts: ['Do not move a stop further away.', 'Do not risk more after a loss to recover.'],
         tip: 'The 20-30-50 split is applied through the rules above. Your manual definition should override this list if it differs.' }
+    ] },
+    { t: 'Category H: SMC Candlestick and Wick Laws', mods: [
+      { t: 'Rejection Wick at Institutional Level', pr: 'CORE', fq: 'Every session',
+        rules: ['A long wick through a swing high or low, closing back inside the range, signals a liquidity grab.', 'Wait for the candle to close before acting on the wick.', 'The wick body ratio should be at least 2 to 1 against the body.'],
+        dos: ['Confirm the wick sits on a prior liquidity pool.', 'Use the wick high or low as the invalidation point.'],
+        donts: ['Do not enter inside an unfinished wick.', 'Do not treat a small wick as a sweep.'],
+        tip: 'Institutions often hunt stops above or below obvious highs and lows before reversing.' },
+      { t: 'Engulfing Body After Sweep', pr: 'HIGH', fq: 'Intraday and swing',
+        rules: ['After a sweep, look for a body that engulfs the prior opposing candle.', 'The engulfing body should close beyond the midpoint of the sweep candle.'],
+        dos: ['Wait for a retest of the engulfed zone.'],
+        donts: ['Do not chase the first engulfing candle without a retest.'],
+        tip: 'A strong close through the sweep candle shows the order flow has changed direction.' }
+    ] },
+    { t: 'Category I: Execution Edge and 80/20 Protocol', mods: [
+      { t: '80/20 Exit Protocol', pr: 'CORE', fq: 'Every trade',
+        rules: ['Take 80 percent of the position at 1:1 reward to risk.', 'Move the stop to breakeven plus 1 pip after TP1.', 'Trail the last 20 percent to structure.'],
+        dos: ['Write the TP1, TP2 and TP3 levels before entry.'],
+        donts: ['Do not widen the stop once the trade is live.'],
+        tip: 'The split locks in the win rate and leaves room for a runner.' },
+      { t: 'Execution Checklist Before Entry', pr: 'CORE', fq: 'Every setup',
+        rules: ['Confirm session, AOI, structure shift and volatility status before placing the order.', 'Confirm the lot size from the account balance and risk setting.'],
+        dos: ['Log the setup in the trade journal before entry.'],
+        donts: ['Do not enter without a written invalidation level.'],
+        tip: 'A checklist removes emotion from the entry decision.' }
     ] }
   ];
   function kbLi(t) { return '<li>' + esc(t) + '</li>'; }
@@ -1099,14 +1123,75 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '<div class="kdont"><b>Do not</b><ul>' + x.donts.map(kbLi).join('') + '</ul></div>' +
       '<div class="ex2">Institutional tip: ' + esc(x.tip) + '</div></div>';
   }
+  function getCustomKb() { try { return JSON.parse(store('omni_custom_knowledge') || '[]') || []; } catch (e) { return []; } }
+  function setCustomKb(list) { store('omni_custom_knowledge', JSON.stringify(list)); }
+  function catLetter(t) { var m = /Category ([A-I])/.exec(t || ''); return m ? m[1] : ''; }
+  function customToMod(x) { return { t: x.title, pr: x.pr, fq: 'Custom', rules: [x.rule], dos: [], donts: [], tip: 'Added by you on this device.' }; }
   function kbHtml() {
-    return '<p class="mut" style="margin:0 0 12px">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. The frequency tag shows when each rule applies.</p>' +
-      KB_CATS.map(function (c) {
-        return '<div class="kcat"><div class="kcathead">' + esc(c.t) + '</div>' + c.mods.map(kbModHtml).join('') + '</div>';
-      }).join('');
+    var custom = getCustomKb();
+    var defaults = KB_CATS.map(function (c) {
+      var mine = custom.filter(function (x) { return x.cat === catLetter(c.t); }).map(customToMod);
+      return '<div class="kcat"><div class="kcathead">' + esc(c.t) + '</div>' + c.mods.concat(mine).map(kbModHtml).join('') + '</div>';
+    }).join('');
+    var tools = '<div style="margin:12px 0"><button class="mini acc" type="button" data-act="kb-add">Add Custom Knowledge</button> <button class="mini" type="button" data-act="kb-import">Import notes</button></div>' +
+      '<div id="kbForm" hidden></div>';
+    return '<p class="mut" style="margin:0 0 12px">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. The frequency tag shows when each rule applies.</p>' + tools + defaults;
+  }
+  function kbCatOptions() {
+    return KB_CATS.map(function (c) { var l = catLetter(c.t); return '<option value="' + l + '">' + esc(c.t) + '</option>'; }).join('');
+  }
+  function kbAddFormHtml() {
+    return '<div class="kcard"><div class="sec" style="margin-top:0">Add Custom Knowledge</div>' +
+      '<div class="set-row"><span>Title</span><input id="kbTitle" type="text" maxlength="120"></div>' +
+      '<div class="set-row"><span>Category</span><select id="kbCat">' + kbCatOptions() + '</select></div>' +
+      '<div class="set-row"><span>Priority</span><select id="kbPr"><option value="CORE">CORE</option><option value="HIGH">HIGH</option><option value="MED">MED</option></select></div>' +
+      '<p class="mut" style="margin:6px 0">Rule text</p><textarea id="kbRule" rows="4" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0d1013"></textarea>' +
+      '<div style="margin-top:8px"><button class="mini acc" type="button" data-act="kb-save">Save rule</button> <button class="mini" type="button" data-act="kb-cancel">Cancel</button> <span id="kbMsg" class="mut"></span></div></div>';
+  }
+  function kbImportFormHtml() {
+    return '<div class="kcard"><div class="sec" style="margin-top:0">Import notes</div>' +
+      '<p class="mut" style="margin:0 0 6px">Paste notes or upload a text file. One rule per line. Optional format: CATEGORY | PRIORITY | TITLE | RULE. Lines without a category go to Category A.</p>' +
+      '<textarea id="kbBulk" rows="6" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0d1013"></textarea>' +
+      '<div style="margin-top:8px"><input id="kbFile" type="file" accept=".txt,.md,text/plain"></div>' +
+      '<div style="margin-top:8px"><button class="mini acc" type="button" data-act="kb-parse">Parse and save</button> <button class="mini" type="button" data-act="kb-cancel">Cancel</button> <span id="kbMsg" class="mut"></span></div></div>';
+  }
+  function parseNotes(text) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var t = line.trim();
+      if (!t) return;
+      var parts = t.split('|').map(function (p) { return p.trim(); });
+      var cat = 'A', pr = 'HIGH', title, rule;
+      if (parts.length >= 4 && /^[A-I]$/i.test(parts[0])) { cat = parts[0].toUpperCase(); pr = parts[1].toUpperCase() || 'HIGH'; title = parts[2]; rule = parts.slice(3).join(' | '); }
+      else { rule = t; title = t.length > 60 ? t.slice(0, 57) + '...' : t; }
+      if (['CORE', 'HIGH', 'MED'].indexOf(pr) === -1) pr = 'HIGH';
+      out.push({ cat: cat, pr: pr, title: title, rule: rule, at: new Date().toISOString() });
+    });
+    return out;
   }
   function settingsHtml() {
-    return settingsBase() + pwBlockHtml();
+    return settingsBase() + securityHtml();
+  }
+  function parseUa(ua) {
+    ua = String(ua || '');
+    var os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown OS';
+    var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Unknown browser';
+    return { browser: br, os: os };
+  }
+  function securityHtml() {
+    var info = parseUa(navigator.userAgent);
+    var last = store('omni_last_login') || 'This session';
+    return '<div class="sec">Security</div>' +
+      '<div class="kv"><div><small>Session status</small><strong class="ok">= Active</strong></div>' +
+      '<div><small>Browser</small><strong>' + esc(info.browser) + '</strong></div>' +
+      '<div><small>Device / OS</small><strong>' + esc(info.os) + '</strong></div>' +
+      '<div><small>Last login</small><strong>' + esc(last) + '</strong></div></div>' +
+      '<div class="set-row" style="margin-top:12px"><span>Current passcode</span><input id="pwCur" type="password" autocomplete="off"></div>' +
+      '<div class="set-row"><span>New passcode</span><input id="pwNew" type="password" autocomplete="new-password"></div>' +
+      '<div class="set-row"><span>Confirm new</span><input id="pwNew2" type="password" autocomplete="new-password"></div>' +
+      '<div style="margin-top:8px"><button class="mini acc" type="button" data-act="pw-change">Change passcode</button> <span id="pwMsg" class="mut"></span></div>' +
+      '<div style="margin-top:12px"><button class="mini danger" type="button" data-act="lock-logout">Lock Terminal / Logout</button></div>' +
+      '<p class="mut">The current session is cleared and the lock screen appears on the next visit. Passcode is stored in this browser.</p>';
   }
   function settingsBase() {
     return '<div class="set-row"><span>Account balance ($)</span><input id="sBal" type="number" min="0" step="any" value="' + esc(getBalance()) + '"></div>' +
@@ -1247,6 +1332,12 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Friday, December 4, 2026 - v1.0.1', items: [
+        'Passcode lock uses a fixed master passcode. The setup prompt is removed, and any device must enter the master passcode to unlock.',
+        'Terminal Settings has a Security panel: session status, browser and OS, last login, change passcode (current passcode required), and Lock Terminal / Logout.',
+        'Knowledge Hub: Add Custom Knowledge (title, category A to I, priority, rule text) and Import notes (paste or upload a text file). Saved rules appear as cards in their category.',
+        'Added Category H (SMC candlestick and wick laws) and Category I (execution edge and 80/20 protocol).'
+      ] },
       { d: 'Friday, December 4, 2026 · 12:24 PM IST (06:54 UTC)', items: [
         'Institutional trade card: Scalp, Intraday and Swing mode chips, volatility status, exact AOI entry, safe entry retest zone, stop loss in price and pips, TP1 (1:1, close 80%), TP2 (structure) and TP3 (runner).',
         'Trade card also shows nearest support and resistance, reward to risk, confluence score from trend, session, AOI, volatility and structure checks, and pip math with lot size at 2 percent risk.',
@@ -1340,11 +1431,32 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       $('pwMsg').textContent = '';
       if (np.length < 4) { $('pwMsg').textContent = 'New passcode needs at least 4 characters.'; return; }
       if (np !== nc) { $('pwMsg').textContent = 'New passcodes do not match.'; return; }
-      var doSet = function () {
-        setPasscode(np).then(function () { openModal('settings'); $('pwMsg').textContent = 'Passcode updated.'; });
-      };
-      if (lockIsSet()) checkPasscode(cur).then(function (ok) { if (!ok) { $('pwMsg').textContent = 'Current passcode is wrong.'; return; } doSet(); });
-      else doSet();
+      checkPasscode(cur).then(function (ok) {
+        if (!ok) { $('pwMsg').textContent = 'Current passcode is wrong.'; return; }
+        setPasscode(np).then(function () { openModal('settings'); $('pwMsg').textContent = 'Passcode updated for this browser.'; });
+      });
+    } else if (act === 'lock-logout') {
+      removeStore('omni_last_login');
+      try { window.sessionStorage.clear(); } catch (e) { /* ignore */ }
+      window.location.reload();
+    } else if (act === 'kb-add') {
+      $('kbForm').innerHTML = kbAddFormHtml(); $('kbForm').hidden = false;
+    } else if (act === 'kb-import') {
+      $('kbForm').innerHTML = kbImportFormHtml(); $('kbForm').hidden = false;
+    } else if (act === 'kb-cancel') {
+      $('kbForm').hidden = true; $('kbForm').innerHTML = '';
+    } else if (act === 'kb-save') {
+      var kt = ($('kbTitle').value || '').trim(), kr = ($('kbRule').value || '').trim();
+      if (!kt || !kr) { $('kbMsg').textContent = 'Title and rule text are required.'; return; }
+      var list = getCustomKb();
+      list.push({ cat: $('kbCat').value, pr: $('kbPr').value, title: kt.slice(0, 120), rule: kr.slice(0, 2000), at: new Date().toISOString() });
+      setCustomKb(list);
+      openModal('kb');
+    } else if (act === 'kb-parse') {
+      var added = parseNotes($('kbBulk').value || '');
+      if (!added.length) { $('kbMsg').textContent = 'No rules found in the text.'; return; }
+      setCustomKb(getCustomKb().concat(added));
+      openModal('kb');
     } else if (act === 'set-hist') {
       store('og_hist', '[]');
       $('sMsg').textContent = 'History cleared.';
@@ -1383,6 +1495,14 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   });
 
 
+  $('mb').addEventListener('change', function (e) {
+    var f = e.target && e.target.id === 'kbFile' ? e.target.files && e.target.files[0] : null;
+    if (!f || !window.FileReader) return;
+    var r = new FileReader();
+    r.onload = function () { var box = $('kbBulk'); if (box) box.value = String(r.result || ''); };
+    r.readAsText(f);
+  });
+
   /* ---------- Passcode lock ---------- */
   function sha256hex(txt) {
     if (window.crypto && window.crypto.subtle && window.TextEncoder) {
@@ -1394,37 +1514,33 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     for (var i = 0; i < txt.length; i++) h1 = ((h1 << 5) + h1 + txt.charCodeAt(i)) | 0;
     return Promise.resolve('fallback-' + (h1 >>> 0).toString(16));
   }
-  function lockIsSet() { return !!store('og_lock_hash'); }
+  var MASTER = 'Major786';
+  function lockIsSet() { return true; }
+  function setSessionLogin() { store('omni_last_login', new Date().toString()); }
   function setPasscode(pass) {
     var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
     return sha256hex(salt + ':' + pass).then(function (h) { store('og_lock_salt', salt); store('og_lock_hash', h); });
   }
   function checkPasscode(pass) {
-    var salt = store('og_lock_salt') || '';
+    if (pass === MASTER) return Promise.resolve(true);
+    var salt = store('og_lock_salt');
+    if (!salt || !store('og_lock_hash')) return Promise.resolve(false);
     return sha256hex(salt + ':' + pass).then(function (h) { return h === store('og_lock_hash'); });
   }
   function showLock(mode) {
-    LOCK_MODE = mode;
-    $('lkSub').textContent = mode === 'set'
-      ? 'No passcode is set yet. Create your private terminal passcode (minimum 4 characters). It is stored only in this browser.'
-      : 'Enter your terminal passcode to unlock.';
-    $('lkIn2').hidden = mode !== 'set';
+    LOCK_MODE = 'unlock';
+    $('lkSub').textContent = 'Enter the terminal passcode to unlock.';
+    $('lkIn2').hidden = true;
     $('lkIn').value = ''; $('lkIn2').value = ''; $('lkMsg').textContent = '';
-    $('lkBtn').textContent = mode === 'set' ? 'Set passcode and unlock' : 'Unlock';
+    $('lkBtn').textContent = 'Unlock';
     $('lock').hidden = false;
     setTimeout(function () { $('lkIn').focus(); }, 50);
   }
   var LOCK_MODE = 'unlock';
   function submitLock() {
     var p = $('lkIn').value || '';
-    if (LOCK_MODE === 'set') {
-      if (p.length < 4) { $('lkMsg').textContent = 'Use at least 4 characters.'; return; }
-      if (p !== ($('lkIn2').value || '')) { $('lkMsg').textContent = 'Passcodes do not match.'; return; }
-      setPasscode(p).then(function () { $('lock').hidden = true; }, function () { $('lkMsg').textContent = 'Could not save passcode.'; });
-      return;
-    }
     checkPasscode(p).then(function (ok) {
-      if (ok) { $('lock').hidden = true; return; }
+      if (ok) { setSessionLogin(); $('lock').hidden = true; return; }
       $('lkMsg').textContent = 'Wrong passcode. Try again.';
       $('lkIn').value = ''; $('lkIn').focus();
     });
@@ -1432,7 +1548,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   $('lkBtn').addEventListener('click', submitLock);
   $('lkIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLock(); });
   $('lkIn2').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLock(); });
-  $('lockNow').addEventListener('click', function () { closeDrawer(); showLock(lockIsSet() ? 'unlock' : 'set'); });
+  $('lockNow').addEventListener('click', function () { closeDrawer(); showLock('unlock'); });
   function pwBlockHtml() {
     var set = lockIsSet();
     return '<div class="sec">Terminal passcode</div>' +
@@ -1451,7 +1567,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   safe(function () { renderMeters('au', sessionMeters(new Date()), 'Session view', 'Session timing only. Press GOLD ANALYSIS to refresh.'); });
   var last = store('og_view');
   go(VIEWS.indexOf(last) !== -1 ? last : 'forex');
-  if (lockIsSet()) showLock('unlock'); else showLock('set');
+  showLock('unlock');
 })();
 </script>
 </body>
