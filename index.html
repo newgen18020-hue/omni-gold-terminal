@@ -226,7 +226,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.2</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.4 · Updated 04 Dec 2026, 01:52 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:--</div>
@@ -400,7 +400,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     { id: 'cloudflare', name: 'Cloudflare AI', ph: 'Cloudflare API token' },
     { id: 'groq', name: 'Groq', ph: 'Groq API key (gsk_...)' },
     { id: 'openai', name: 'OpenAI', ph: 'OpenAI API key (sk-...)' },
-    { id: 'gemini', name: 'Google Gemini', ph: 'Gemini API key' }
+    { id: 'gemini', name: 'Google Gemini', ph: 'Gemini API key' },
+    { id: 'openrouter', name: 'OpenRouter', ph: 'OpenRouter API key (sk-or-...)' }
   ];
   var DEFAULT_KEYS = { twelve: '79cefc96e8914479895e5eae0cf2dbeb' };
   var USE_NOTE = {
@@ -410,7 +411,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     cloudflare: 'AI scan keys. Add several and swap between them.',
     groq: 'AI scan keys. Add several and swap between them.',
     openai: 'AI scan keys. Add several and swap between them.',
-    gemini: 'AI scan keys. Add several and swap between them.'
+    gemini: 'AI scan keys. Add several and swap between them.',
+    openrouter: 'AI scan keys. Add several and swap between them.'
   };
   var repIdx = {};
   function keysObj() {
@@ -715,13 +717,19 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var belowL = sLow.filter(function (v) { return v < last; });
     var res = aboveH.length ? Math.min.apply(null, aboveH) : hi;
     var sup = belowL.length ? Math.max.apply(null, belowL) : lo;
+    /* v1.0.4 fix: price above every swing high (or below every swing low) made res < last or sup > last,
+       which broke the range and hid valid levels. Project the missing level from ATR instead. */
+    var srNote = '';
+    if (res <= last) { res = last + atr * 1.5; srNote = 'No swing high above price in the last 30 candles, so resistance is projected at 1.5 ATR. '; }
+    if (sup >= last) { sup = last - atr * 1.5; srNote += 'No swing low below price in the last 30 candles, so support is projected at 1.5 ATR. '; }
+    var srPip = pair === 'XAUUSD' ? 0.1 : (pair.indexOf('JPY') !== -1 ? 0.01 : (dp >= 2 ? 1 : 0.0001));
     var range = res - sup;
     var posPct = range > 0 ? Math.round(clamp((last - sup) / range * 100, 0, 100)) : 50;
     return {
       source: 'live', atr: atr, pair: pair, sess: s,
       vol: { pct: volPct, lv: levelFor(volPct), note: 'ATR(14) vs average true range over ' + c.length + ' candles. Current ATR ' + atr.toFixed(dp) + '.' },
       sig: { pct: sigPct, label: sigPct >= 75 ? 'HIGH CONFLUENCE' : sigPct >= 50 ? 'MODERATE' : 'LOW', bias: biasFrom(score), note: 'EMA9 vs EMA21 trend and close vs EMA21 on ' + pair + ' candles. Not a backtested win rate.' },
-      sr: { support: sup, resistance: res, last: last, pos: posPct, dp: dp }
+      sr: { support: sup, resistance: res, last: last, pos: posPct, dp: dp, pip: srPip, supPips: (last - sup) / srPip, resPips: (res - last) / srPip, note: srNote, candles: c.length, at: new Date() }
     };
   }
 
@@ -757,11 +765,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     }
     var f = function (n) { return n.toFixed(sr.dp); };
     return '<div class="mc"><h5>Support &amp; resistance</h5><div class="sr">' +
-      '<div class="pr sup"><span>Support <span class="tag2">DEMAND</span></span><b>' + f(sr.support) + '</b></div>' +
+      '<div class="pr sup"><span>Support <span class="tag2">DEMAND</span></span><b>' + f(sr.support) + ' · ' + sr.supPips.toFixed(1) + ' pips</b></div>' +
       '<div class="srbar"><i style="left:' + sr.pos + '%"></i></div>' +
-      '<div class="pr res"><span>Resistance <span class="tag2">SUPPLY</span></span><b>' + f(sr.resistance) + '</b></div>' +
+      '<div class="pr res"><span>Resistance <span class="tag2">SUPPLY</span></span><b>' + f(sr.resistance) + ' · ' + sr.resPips.toFixed(1) + ' pips</b></div>' +
       '<div class="srpct">' + sr.pos + '% toward resistance</div>' +
-      '<div class="srnote">Price ' + f(sr.last) + '. Nearest swing low and swing high in the last 30 fifteen-minute candles for this pair.</div></div></div>';
+      '<div class="srnote">Price ' + f(sr.last) + '. Nearest swing low and swing high in the last ' + sr.candles + ' fifteen-minute candles. ' + esc(sr.note || '') + 'Updated ' + fmtIST(sr.at) + '</div></div></div>';
   }
   function renderMeters(which, m, label, note) {
     var box = $(which === 'fx' ? 'fxMeters' : 'auMeters');
@@ -792,6 +800,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     intraday: { label: 'Intraday (M15/H1)', k: 1.2, tf: 'M15 entry, H1 structure' },
     swing: { label: 'Swing (H4/D1)', k: 2, tf: 'H4 entry, D1 structure' }
   };
+  function fmtIST(d) {
+    var x = new Date(d || Date.now());
+    var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(x);
+    return parts.replace(',', '') + ' IST';
+  }
   function volStatus(p) {
     if (p < 35) return { name: 'LOW', col: '#2dd4bf' };
     if (p < 55) return { name: 'NORMAL', col: '#00e5ff' };
@@ -875,8 +888,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       ]) +
       '<div class="sec">Key levels (M15 swings)</div>' +
       rowsHtml([
-        ['Nearest support', f(m.sr.support), 'ok'],
-        ['Nearest resistance', f(m.sr.resistance), 'bad']
+        ['Nearest support', f(m.sr.support) + ' · ' + m.sr.supPips.toFixed(1) + ' pips below', 'ok'],
+        ['Nearest resistance', f(m.sr.resistance) + ' · ' + m.sr.resPips.toFixed(1) + ' pips above', 'bad']
       ]) +
       '<div class="sec">Confluence and pip math</div>' +
       rowsHtml(confRows.concat([
@@ -965,7 +978,26 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     refreshMeters(which, pair).then(function (m) {
       if (!m) return;
       showOut(out, buildReport(pair, gold, m));
+      runAIRead(gold, pair, m);
       addHist(gold ? 'Gold' : 'Forex', pair + ' ' + m.sig.bias.label);
+    });
+  }
+  // v1.0.3: AI read of the current setup through the 4-slot provider pool
+  function runAIRead(gold, pair, m) {
+    var box = $(gold ? 'auOut' : 'fxOut');
+    if (!box || !window.OG_AI) return;
+    var prompt = 'You are a trading analyst. Give a short read (max 6 lines) on ' + pair + ' using only these figures. ' +
+      'Mode: ' + (MODES[tradeMode] || MODES.intraday).label + '. Bias: ' + m.sig.bias.label + '. ' +
+      'Support ' + m.sr.support + ', resistance ' + m.sr.resistance + ', ATR ' + m.atr + ', volatility ' + m.vol.pct + '%. ' +
+      'Say whether to wait or trade and name the key risk. This is not financial advice.';
+    var hold = document.createElement('div');
+    hold.className = 'note'; hold.id = (gold ? 'au' : 'fx') + 'AIRead';
+    hold.textContent = 'AI read: asking the key pool...';
+    box.appendChild(hold);
+    window.OG_AI.ask(prompt).then(function (r) {
+      hold.innerHTML = '<b>AI read (' + esc(r.provider) + ', scan key ' + r.slot + ')</b><br>' + esc(r.text);
+    }).catch(function (err) {
+      hold.textContent = 'AI read unavailable: ' + (err && err.message ? err.message : 'unknown error');
     });
   }
   $('fxRun').addEventListener('click', function () { runAnalysis(false); });
@@ -1250,14 +1282,125 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         (USE_NOTE[p.id] ? '<div class="pnote">' + esc(USE_NOTE[p.id]) + '</div>' : '') +
         '<div class="slots">' + slots + '</div>' +
         (rep !== undefined ? '<div class="pnote">Replacing scan key ' + (rep + 1) + '. <button class="link" type="button" data-act="key-cancel" data-id="' + p.id + '">Cancel</button></div>' : '') +
+        (p.id === 'cloudflare' ? '<div class="padd"><input type="text" id="cf-acct" placeholder="Cloudflare account ID" value="' + esc(store('og_cf_acct') || '') + '" autocomplete="off" spellcheck="false"><button class="mini acc" type="button" data-act="cf-acct-save">Save account ID</button></div>' : '') +
         '<div class="padd"><input type="password" id="in-' + p.id + '" placeholder="' + esc(rep !== undefined ? 'New key for scan key ' + (rep + 1) : p.ph) + '" autocomplete="off" spellcheck="false">' +
           '<button class="mini" type="button" data-act="key-eye" data-id="' + p.id + '">Show</button>' +
           '<button class="mini acc" type="button" data-act="key-add" data-id="' + p.id + '">' + (rep !== undefined ? 'Save replace' : '+ scan key') + '</button></div>' +
         '</div>';
     });
-    return '<p class="mut" style="margin:0 0 12px">Keys are stored only in this browser. Test sends one request directly from this page.</p>' +
+    return meterHtml() + '<p class="mut" style="margin:0 0 12px">Keys are stored only in this browser. Test sends one request directly from this page.</p>' +
       '<div class="pgrid">' + cards.join('') + '</div><p id="kMsg" class="mut"></p>';
   }
+  /* ---------- v1.0.3: 4-slot key rotation engine, HUD toast, health meter ---------- */
+  var AI_ORDER = ['gemini', 'groq', 'openrouter', 'mistral', 'cloudflare'];
+  var AI_MODELS = {
+    gemini: 'gemini-1.5-flash',
+    groq: 'llama-3.3-70b-versatile',
+    openrouter: 'meta-llama/llama-3.3-70b-instruct',
+    mistral: 'mistral-small-latest',
+    cloudflare: '@cf/meta/llama-3.1-8b-instruct'
+  };
+  var AI_URL = {
+    gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    groq: 'https://api.groq.com/openai/v1/chat/completions',
+    openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+    mistral: 'https://api.mistral.ai/v1/chat/completions'
+  };
+  var MAX_SLOTS = 4;
+  function errsObj() { try { return JSON.parse(store('og_errs') || '{}') || {}; } catch (e) { return {}; } }
+  function bumpErr(id) { var o = errsObj(); o[id] = (o[id] || 0) + 1; store('og_errs', JSON.stringify(o)); }
+  function ogToast(msg) {
+    var t = document.getElementById('ogToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'ogToast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:90;max-width:90vw;background:#121518;border:1px solid rgba(0,229,255,.4);color:#e4e4e7;padding:8px 14px;border-radius:12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.style.display = 'none'; }, 3200);
+  }
+  function aiRequest(id, k, prompt) {
+    var url = AI_URL[id];
+    if (id === 'cloudflare') {
+      var acct = store('og_cf_acct') || '';
+      if (!acct) return Promise.resolve({ status: 0, text: null, raw: 'Cloudflare account ID missing' });
+      url = 'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(acct) + '/ai/v1/chat/completions';
+    }
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k },
+      body: JSON.stringify({ model: AI_MODELS[id], messages: [{ role: 'user', content: prompt }] })
+    }).then(function (res) {
+      return res.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : null;
+        return { status: res.status, text: txt, raw: t };
+      });
+    });
+  }
+  function isRetryable(r) {
+    return r.status === 0 || r.status === 401 || r.status === 429 || r.status >= 500 || /quota|rate.?limit|exceed/i.test(r.raw || '');
+  }
+  // Tries the active slot of each provider in order. On 429 / quota / 401 / 5xx / network error it moves
+  // to the next slot (0 -> 1 -> 2 -> 3), saves the new active index, shows a toast and retries.
+  function askAI(prompt) {
+    function tryProvider(pi) {
+      if (pi >= AI_ORDER.length) return Promise.reject(new Error('All AI providers and key slots are exhausted'));
+      var id = AI_ORDER[pi];
+      function attempt() {
+        var cur = entryOf(id);
+        var idx = cur.active;
+        var slot = cur.keys[idx];
+        if (!slot || !slot.k || idx >= MAX_SLOTS) return tryProvider(pi + 1);
+        bumpUsage(id);
+        return aiRequest(id, slot.k, prompt).catch(function (err) {
+          return { status: 0, text: null, raw: String(err) };
+        }).then(function (r) {
+          if (r.status === 200 && r.text !== null) return { provider: id, slot: idx + 1, text: r.text };
+          if (!isRetryable(r)) return tryProvider(pi + 1);
+          bumpErr(id);
+          setSlotStatus(id, idx, { state: 'bad', text: r.status ? 'HTTP ' + r.status : 'network error' });
+          if (idx + 1 >= cur.keys.length || idx + 1 >= MAX_SLOTS) return tryProvider(pi + 1);
+          var e2 = entryOf(id);
+          e2.active = idx + 1;
+          writeEntry(id, e2);
+          ogToast(id + ': slot ' + (idx + 1) + ' failed, switched to slot ' + (idx + 2));
+          return attempt();
+        });
+      }
+      return attempt();
+    }
+    return tryProvider(0);
+  }
+  window.OG_AI = { ask: askAI, providers: AI_ORDER };
+  // Quota and health meter: health = share of slot states that are not bad (ok 100, warn 50, untested 50, bad 0)
+  function meterHtml() {
+    var errs = errsObj();
+    var rows = AI_ORDER.map(function (id) {
+      var prov = PROVIDERS.filter(function (p) { return p.id === id; })[0];
+      var e = entryOf(id), n = e.keys.length;
+      var score = 0;
+      e.keys.forEach(function (s) { score += s.s === 'ok' ? 100 : (s.s === 'bad' ? 0 : 50); });
+      var health = n ? Math.round(score / n) : 0;
+      var col = health >= 70 ? '#2dd4bf' : (health >= 40 ? '#fbbf24' : '#ff4d5e');
+      var active = e.keys[e.active] ? 'Slot ' + (e.active + 1) + ' of ' + n : 'No active slot';
+      return '<div style="margin:8px 0">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap">' +
+          '<b>' + esc(prov ? prov.name : id) + '</b>' +
+          '<span style="font:700 11px ui-monospace,Menlo,monospace;color:' + col + '">' + health + '% health</span></div>' +
+        '<div style="height:8px;border-radius:999px;background:#0d1013;border:1px solid #20252a;overflow:hidden;margin:4px 0">' +
+          '<div style="height:100%;width:' + health + '%;background:' + col + '"></div></div>' +
+        '<div class="mut">' + esc(active) + ' · Calls today: ' + usageToday(id) + ' · Errors: ' + (errs[id] || 0) + '</div>' +
+      '</div>';
+    }).join('');
+    return '<div class="card" style="margin:0 0 12px;padding:12px"><div class="lbl">Quota &amp; Health Meter</div>' + rows +
+      '<p class="mut" style="margin:6px 0 0">Health comes from key test results. Usage and errors count requests made from this browser today.</p></div>';
+  }
+
   var TESTS = {
     twelve: function (k) {
       return fetchJSON('https://api.twelvedata.com/time_series?symbol=EUR/USD&interval=1h&outputsize=1&apikey=' + encodeURIComponent(k)).then(function (r) {
@@ -1304,6 +1447,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         if (r.status === 400 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
         return { state: 'warn', text: 'HTTP ' + r.status };
       });
+    },
+    openrouter: function (k) {
+      return fetchJSON('https://openrouter.ai/api/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
+        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
+        if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
+        return { state: 'warn', text: 'HTTP ' + r.status };
+      });
     }
   };
   function runSlotTest(id, idx, btn) {
@@ -1332,6 +1482,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Last Updated: 04 Dec 2026, 01:52 PM IST · v1.0.4', items: [
+        'Gold support and resistance fixed: when price broke above the last 30 M15 swing high or below the swing low, the fallback put resistance under price (or support above it), so the levels were invalid. The missing side is now projected at 1.5 ATR and labeled.',
+        'Support and resistance now show pip distance from price on the meter card and in the trade card Key levels section (gold uses 0.10 pip).',
+        'Update timestamp shown in the header badge and in this changelog, in IST.'
+      ] },
       { d: 'Friday, December 4, 2026 - v1.0.2', items: [
         'Unlock now persists across page refreshes. The lock screen only appears after Lock Terminal / Logout, or when the session is invalidated.',
         'Settings > Security: Logout All Devices invalidates the unlock on every browser, including this one. Changing the passcode also invalidates other sessions.',
@@ -1342,6 +1497,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         'Terminal Settings has a Security panel: session status, browser and OS, last login, change passcode (current passcode required), and Lock Terminal / Logout.',
         'Knowledge Hub: Add Custom Knowledge (title, category A to I, priority, rule text) and Import notes (paste or upload a text file). Saved rules appear as cards in their category.',
         'Added Category H (SMC candlestick and wick laws) and Category I (execution edge and 80/20 protocol).'
+      ] },
+      { d: 'Friday, December 4, 2026 · v1.0.3', items: [
+        'Four-key rotation for AI providers (Gemini, Groq, OpenRouter, Mistral, Cloudflare): on 429, quota, 401 or 5xx the active slot moves 0 to 1 to 2 to 3 and the request is retried, with a toast.',
+        'API Keys now starts with a Quota and Health Meter showing health, active slot, calls today and error count for each provider.',
+        'OpenRouter added as a provider.'
       ] },
       { d: 'Friday, December 4, 2026 · 12:24 PM IST (06:54 UTC)', items: [
         'Institutional trade card: Scalp, Intraday and Swing mode chips, volatility status, exact AOI entry, safe entry retest zone, stop loss in price and pips, TP1 (1:1, close 80%), TP2 (structure) and TP3 (runner).',
@@ -1499,6 +1659,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       runSlotTest(id, parseInt(t.getAttribute('data-idx'), 10), t);
     } else if (act === 'key-focus') {
       var fi = $('in-' + id); if (fi) fi.focus();
+    } else if (act === 'cf-acct-save') {
+      var cfi = $('cf-acct'); var cfv = cfi ? cfi.value.trim() : '';
+      store('og_cf_acct', cfv);
+      var km = $('kMsg'); if (km) km.textContent = cfv ? 'Cloudflare account ID saved on this device.' : 'Cloudflare account ID cleared.';
     } else if (act === 'key-eye') {
       var ei = $('in-' + id);
       if (ei) { ei.type = ei.type === 'password' ? 'text' : 'password'; t.textContent = ei.type === 'password' ? 'Show' : 'Hide'; }
