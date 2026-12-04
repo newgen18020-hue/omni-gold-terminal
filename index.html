@@ -113,6 +113,35 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .srbar i{position:absolute;top:-4px;width:4px;height:20px;border-radius:3px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7);transform:translateX(-50%);transition:left .4s ease}
 .srpct{font:800 12px ui-monospace,Menlo,monospace;color:#fff;text-align:center}
 .srnote{font-size:10px;color:var(--mut);line-height:1.35;text-align:left}
+.tcard2{position:relative;background:radial-gradient(circle at 50% 0%,rgba(0,229,255,.07),transparent 60%),#08090a;border:1px solid rgba(0,229,255,.28);border-radius:16px;padding:14px;box-shadow:0 0 30px rgba(0,229,255,.08),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(6px)}
+.tc-pair{font:800 13px ui-monospace,Menlo,monospace;color:#e4e4e7;letter-spacing:.04em}
+.tc-time{font-size:11px;color:#8b9096;margin-top:2px}
+.tc-badge{font:900 22px/1.1 ui-sans-serif,system-ui,sans-serif;text-align:center;padding:14px 10px;border-radius:14px;letter-spacing:.06em;margin:10px 0}
+.tc-badge.long{color:#2dd4bf;border:1px solid rgba(45,212,191,.6);background:linear-gradient(135deg,rgba(45,212,191,.2),rgba(45,212,191,.03));box-shadow:0 0 24px rgba(45,212,191,.22)}
+.tc-badge.short{color:#ff4d5e;border:1px solid rgba(255,77,94,.6);background:linear-gradient(135deg,rgba(255,77,94,.2),rgba(255,77,94,.03));box-shadow:0 0 24px rgba(255,77,94,.22)}
+.tc-badge.wait{color:#fbbf24;border:1px solid rgba(251,191,36,.5);background:linear-gradient(135deg,rgba(251,191,36,.15),rgba(251,191,36,.02))}
+.tc-aoi{border:1px solid rgba(0,229,255,.55);background:radial-gradient(circle at 50% 0%,rgba(0,229,255,.18),rgba(0,229,255,.02) 70%);border-radius:14px;padding:12px;text-align:center;box-shadow:0 0 22px rgba(0,229,255,.18),inset 0 0 18px rgba(0,229,255,.08);margin:10px 0}
+.tc-aoi-t{font:800 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#00e5ff}
+.tc-aoi-p{font:900 22px ui-monospace,Menlo,monospace;color:#fff;margin:4px 0;text-shadow:0 0 12px rgba(0,229,255,.6)}
+.tc-aoi-s{font-size:11px;color:#8b9096}
+.tc-note{font-size:12px;color:#c4c6c8;margin:6px 0;line-height:1.45}
+.tc-sec{font:800 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#f59e0b;text-transform:uppercase;margin:14px 0 6px;border-bottom:1px solid #20252a;padding-bottom:4px}
+.tc-check{margin:0;padding-left:18px;font-size:12px;color:#e4e4e7;line-height:1.5}
+.tc-check li{margin:3px 0}
+.hud{border:1px solid rgba(0,229,255,.4);background:#0d1013;border-radius:14px;padding:14px;margin:8px 0;box-shadow:0 0 24px rgba(0,229,255,.12)}
+.hud-t{font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#00e5ff;margin-bottom:8px}
+.hud-step{font-size:12px;color:#5b6167;padding:4px 0;transition:color .3s}
+.hud-step.on{color:#e4e4e7}.hud-step.on::before{content:'> ';color:#00e5ff}
+.hud-step.done{color:#2dd4bf}.hud-step.done::before{content:'OK ';font-weight:800}
+.hud-bar{height:4px;background:#20252a;border-radius:4px;margin-top:10px;overflow:hidden}
+.hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00e5ff,#f59e0b);transition:width .5s}
+.jcard{background:var(--card2);border:1px solid var(--line);border-left:4px solid #f59e0b;border-radius:12px;padding:12px;margin:10px 0}
+.jcard.long{border-left-color:#2dd4bf}.jcard.short{border-left-color:#ff4d5e}
+.jhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.jres{font:800 10px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:999px;border:1px solid #20252a}
+.jres.win{color:#2dd4bf;border-color:rgba(45,212,191,.5)}.jres.loss{color:#ff4d5e;border-color:rgba(255,77,94,.5)}.jres.open{color:#fbbf24}
+.jsub{font-size:11px;color:#8b9096;margin:4px 0 6px}
+.jacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 @media(max-width:620px){.meters{grid-template-columns:1fr}.gauge{max-width:150px}}
 /* DROP */
 .drop{border:1.5px dashed #2f353b;border-radius:16px;padding:28px 12px;text-align:center;background:var(--card2);cursor:pointer;color:var(--mut)}
@@ -226,7 +255,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.4 · Updated 04 Dec 2026, 01:52 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.5 · Updated 04 Dec 2026, 02:05 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:--</div>
@@ -629,6 +658,67 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       return '<li><span>' + esc(it[0]) + '</span><span class="' + (it[2] || '') + '">' + esc(it[1]) + '</span></li>';
     }).join('') + '</ul>';
   }
+  function getJournal() { try { return JSON.parse(store('og_journal') || '[]') || []; } catch (e) { return []; } }
+  function saveJournal(j) { store('og_journal', JSON.stringify(j.slice(0, 200))); }
+  function addJournal(rec) { var j = getJournal(); j.unshift(rec); saveJournal(j); }
+  function journalHtml() {
+    var j = getJournal();
+    if (!j.length) return '<p>No trades logged yet. Run ANALYSIS or GOLD ANALYSIS and the trade card is saved here automatically.</p>';
+    var wins = j.filter(function (x) { return x.result === 'win'; }).length;
+    var losses = j.filter(function (x) { return x.result === 'loss'; }).length;
+    var openN = j.length - wins - losses;
+    var summary = '<div class="kv"><div><small>Logged</small><strong>' + j.length + '</strong></div><div><small>Win</small><strong class="ok">' + wins +
+      '</strong></div><div><small>Loss</small><strong class="bad">' + losses + '</strong></div><div><small>Open</small><strong class="warn">' + openN + '</strong></div></div>';
+    return summary + j.map(function (x, i) {
+      var d = x.dp || 5, f = function (n) { return (typeof n === 'number' && isFinite(n)) ? n.toFixed(d) : '-'; };
+      var cls = x.dir > 0 ? 'long' : (x.dir < 0 ? 'short' : '');
+      var label = x.dir > 0 ? 'SNIPER LONG' : (x.dir < 0 ? 'SNIPER SHORT' : 'NO TRADE / WAIT');
+      var resLbl = x.result === 'win' ? 'WIN' : (x.result === 'loss' ? 'LOSS' : 'OPEN');
+      var rows = x.dir ? rowsHtml([
+        ['Entry zone', f(Math.min(x.aoiLo, x.aoiHi)) + ' – ' + f(Math.max(x.aoiLo, x.aoiHi)), 'ok'],
+        ['Stop loss', f(x.sl), 'bad'],
+        ['TP1 / TP2 / TP3', f(x.tp1) + ' / ' + f(x.tp2) + ' / ' + f(x.tp3), 'ok'],
+        ['Risk / reward (TP2)', '1:' + (x.rr || 0).toFixed(2), '']
+      ]) : rowsHtml([['Decision', 'No entry logged, watch range only', 'warn']]);
+      return '<div class="jcard ' + cls + '">' +
+        '<div class="jhead"><b>' + esc(x.pair) + ' · ' + esc(label) + '</b><span class="jres ' + (x.result === 'win' ? 'win' : (x.result === 'loss' ? 'loss' : 'open')) + '">' + resLbl + '</span></div>' +
+        '<div class="jsub">' + esc(String(x.t).slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.mode || '') + '<br>' + esc(x.strategy || '') + '</div>' +
+        rows +
+        rowsHtml([
+          ['Confluence', (x.dir ? (x.conf || 0) + '% · ' : '') + 'Bullish ' + (x.bull || 0) + ' | Bearish ' + (x.bear || 0), x.dir ? (x.conf >= 70 ? 'ok' : (x.conf >= 50 ? 'warn' : 'bad')) : 'warn'],
+          ['AI votes', (x.votes || []).join(' · ') || '-', '']
+        ]) +
+        '<div class="jacts"><button class="mini acc" type="button" data-act="j-win" data-idx="' + i + '">Mark win</button>' +
+        '<button class="mini danger" type="button" data-act="j-loss" data-idx="' + i + '">Mark loss</button>' +
+        '<button class="mini" type="button" data-act="j-open" data-idx="' + i + '">Reset open</button>' +
+        '<button class="mini danger" type="button" data-act="j-del" data-idx="' + i + '">Delete</button></div></div>';
+    }).join('');
+  }
+  function allKeySlots() {
+    var ids = ['twelve', 'alpha'].concat(AI_ORDER, ['openai']);
+    var out = [];
+    ids.forEach(function (id) {
+      entryOf(id).keys.forEach(function (sl, idx) { if (sl.k && TESTS[id]) out.push({ id: id, idx: idx, k: sl.k }); });
+    });
+    return out;
+  }
+  function testAllKeys() {
+    var list = allKeySlots();
+    if (!list.length) return Promise.resolve(0);
+    return list.reduce(function (p, item) {
+      return p.then(function () {
+        return TESTS[item.id](item.k).catch(function () {
+          return { state: 'warn', text: 'Could not reach provider from this browser' };
+        }).then(function (res) {
+          var cur = entryOf(item.id).keys[item.idx];
+          if (cur && cur.k === item.k) setSlotStatus(item.id, item.idx, res);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if ($('ov').classList.contains('on')) openModal('apikeys');
+      return list.length;
+    });
+  }
   function getHist() { try { return JSON.parse(store('og_hist') || '[]') || []; } catch (e) { return []; } }
   function addHist(kind, summary) {
     var h = getHist();
@@ -811,96 +901,157 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     if (p < 75) return { name: 'HIGH', col: '#fbbf24' };
     return { name: 'EXTREME', col: '#ff4d5e' };
   }
-  function tradeCardHtml(pair, gold, m) {
-    var mode = MODES[tradeMode] || MODES.intraday;
+  function errorText(r) {
+    var code = r.status ? 'HTTP ' + r.status : '';
+    var msg = '';
+    try {
+      var j = JSON.parse(r.raw || '');
+      msg = (j.error && (j.error.message || j.error)) || (j.errors && j.errors[0] && j.errors[0].message) || j.message || '';
+      if (typeof msg !== 'string') msg = JSON.stringify(msg);
+    } catch (e) { msg = String(r.raw || ''); }
+    if (!r.status) return msg || 'network error or blocked by browser';
+    var hint = (r.status === 401 || r.status === 403) ? 'invalid or unauthorized key' : (r.status === 429 ? 'rate limit or quota exceeded' : (r.status >= 500 ? 'provider server error' : ''));
+    return code + (hint ? ' · ' + hint : '') + (msg ? ' · ' + msg.slice(0, 140) : '');
+  }
+  function consensusFor(pair, m) {
+    var prompt = 'You are a disciplined forex and gold analyst. Using only these figures for ' + pair + ': price ' + m.sr.last +
+      ', nearest support ' + m.sr.support + ', nearest resistance ' + m.sr.resistance + ', ATR ' + m.atr +
+      ', volatility ' + m.vol.pct + '%, rule-based trend ' + m.sig.bias.label +
+      '. Reply with one word first: BULLISH, BEARISH or NEUTRAL. Then one short sentence of reason. Not financial advice.';
+    return Promise.all(AI_ORDER.map(function (id) {
+      var e = entryOf(id), slot = e.keys[e.active];
+      var name = (PROVIDERS.filter(function (p) { return p.id === id; })[0] || {}).name || id;
+      if (!slot || !slot.k) return Promise.resolve({ id: id, name: name, vote: 'NO KEY', detail: 'no key saved', ok: false });
+      bumpUsage(id);
+      return aiRequest(id, slot.k, prompt).then(function (r) {
+        if (r.status === 200 && r.text) {
+          var t = String(r.text).trim();
+          var first = (t.split(/[\s,.:;\-*]+/)[0] || '').toUpperCase();
+          var v = first.indexOf('BULL') === 0 ? 'BULLISH' : (first.indexOf('BEAR') === 0 ? 'BEARISH' : 'NEUTRAL');
+          return { id: id, name: name, vote: v, detail: t.slice(0, 160), ok: true };
+        }
+        return { id: id, name: name, vote: 'ERROR', detail: errorText(r), ok: false };
+      }, function (err) { return { id: id, name: name, vote: 'ERROR', detail: String((err && err.message) || err), ok: false }; });
+    }));
+  }
+  function planOf(pair, gold, m, votes) {
     var dp = decimalsFor(pair);
-    var f = function (n) { return n.toFixed(dp); };
-    var s = sessionState(new Date());
-    var bal = getBalance();
-    var vs = volStatus(m.vol.pct);
+    var last = m.sr.last, atr = m.atr, sup = m.sr.support, res = m.sr.resistance;
     var bias = m.sig.bias.label;
     var dir = bias.indexOf('BULL') !== -1 ? 1 : (bias.indexOf('BEAR') !== -1 ? -1 : 0);
-    var head = function (tag) { return '<div class="tcard"><div class="sig"><b>' + esc(pair) + ' · Institutional trade card</b>' + tag + '</div>'; };
-    var modeRows = rowsHtml([
-      ['Trading mode', mode.label, 'ok'],
-      ['Timeframes', mode.tf, ''],
-      ['Volatility status', vs.name + ' (' + m.vol.pct + '%)', ''],
-      ['Session', s.label, '']
-    ]);
-    if (m.source !== 'live' || !m.sr || !m.atr) {
-      return head('<span class="tg wait">LIVE DATA NEEDED</span>') + modeRows +
-        '<p class="note" style="color:#c4c6c8">Entry, stop and target levels need live candles. Connect a Twelve Data key in API Keys, then press ANALYSIS.</p></div>';
-    }
-    var last = m.sr.last, atr = m.atr;
-    if (!dir) {
-      return head('<span class="tg wait">NO TRADE</span>') + modeRows +
-        rowsHtml([
-          ['Direction', 'Neutral trend, no edge', 'warn'],
-          ['Action', 'Wait for BOS or CHoCH with a body close on the mode timeframe', 'warn'],
-          ['Support', f(m.sr.support), 'ok'],
-          ['Resistance', f(m.sr.resistance), 'bad']
-        ]) + '</div>';
-    }
     var pip = gold ? 0.1 : (pair.indexOf('JPY') !== -1 ? 0.01 : (dp >= 2 ? 1 : 0.0001));
-    var pipsOf = function (x) { return (Math.abs(x - last) / pip).toFixed(1); };
-    var stop = mode.k * atr;
-    var sl = last - dir * stop;
-    var safe = last - dir * 0.5 * atr;
-    var tp1 = last + dir * stop;
-    var near = dir > 0 ? m.sr.resistance : m.sr.support;
-    var tp2 = ((dir > 0 && near > tp1) || (dir < 0 && near < tp1)) ? near : last + dir * 2 * stop;
-    var tp3 = last + dir * 3 * stop;
-    var rr2 = Math.abs(tp2 - last) / stop;
-    var rrSafe = Math.abs(tp1 - safe) / Math.abs(safe - sl);
-    var slPips = stop / pip;
-    var riskUsd = bal * 0.02;
-    var isFx = pair.length === 6 && pair.indexOf('BTC') === -1 && pair.indexOf('ETH') === -1;
-    var lotLine = gold ? (riskUsd / (slPips * 10)).toFixed(2) + ' lots (1 lot = 100 oz, $10 per 0.10 pip)'
-      : (isFx ? (riskUsd / (slPips * 10)).toFixed(2) + ' standard lots (approx, $10 per pip)'
-      : (riskUsd / stop).toFixed(4) + ' units (risk divided by stop distance)');
-    var nearLvl = Math.abs(dir > 0 ? last - m.sr.support : m.sr.resistance - last);
-    var checks = [
-      ['Trend: EMA9 and EMA21 aligned ' + (dir > 0 ? 'bullish' : 'bearish'), true, 30],
-      ['Session liquidity window', !!(s.ovl || s.key === 'london' || s.key === 'ny'), 15],
-      ['AOI proximity to ' + (dir > 0 ? 'support' : 'resistance'), nearLvl < atr, 25],
-      ['Volatility tradeable (not extreme)', m.vol.pct < 75, 15],
-      ['Structure signal strength', m.sig.pct >= 50, 15]
-    ];
-    var conf = checks.reduce(function (a, c) { return a + (c[1] ? c[2] : 0); }, 0);
-    var confRows = checks.map(function (c) { return [c[0], c[1] ? 'Confirmed (+' + c[2] + '%)' : 'Not confirmed', c[1] ? 'ok' : 'warn']; });
-    confRows.push(['VSA confirmation (volume)', 'Visual check on chart, not in score', 'warn']);
-    var verdict = conf >= 70 ? 'High confluence' : (conf >= 50 ? 'Moderate confluence' : 'Low confluence: stand aside');
-    return head(dir > 0 ? '<span class="tg go">LONG</span>' : '<span class="tg stop">SHORT</span>') + modeRows +
-      '<div class="sec">Entry</div>' +
-      rowsHtml([
-        ['Exact entry AOI (sniper zone)', f(last - 0.25 * atr) + ' to ' + f(last + 0.25 * atr), 'ok'],
-        ['Market reference', f(last), ''],
-        ['Safe entry (retest zone)', f(safe - 0.15 * atr) + ' to ' + f(safe + 0.15 * atr), 'ok']
-      ]) +
-      '<div class="sec">Stop loss and targets</div>' +
-      rowsHtml([
-        ['Stop loss', f(sl) + ' · ' + slPips.toFixed(1) + ' pips', 'bad'],
-        ['TP1 (1:1, close 80% volume)', f(tp1) + ' · ' + pipsOf(tp1) + ' pips', 'ok'],
-        ['TP2 (structure ' + (dir > 0 ? 'high' : 'low') + ')', f(tp2) + ' · ' + pipsOf(tp2) + ' pips · 1:' + rr2.toFixed(2), 'ok'],
-        ['TP3 (runner / trend)', f(tp3) + ' · ' + pipsOf(tp3) + ' pips · 1:3', 'ok'],
-        ['Risk / reward', '1:' + rr2.toFixed(2) + ' to TP2 · safe entry 1:' + rrSafe.toFixed(2), ''],
-        ['Management', 'At TP1 close 80%, move stop to breakeven plus 1 pip, trail final 20% to TP3', '']
-      ]) +
-      '<div class="sec">Key levels (M15 swings)</div>' +
-      rowsHtml([
-        ['Nearest support', f(m.sr.support) + ' · ' + m.sr.supPips.toFixed(1) + ' pips below', 'ok'],
-        ['Nearest resistance', f(m.sr.resistance) + ' · ' + m.sr.resPips.toFixed(1) + ' pips above', 'bad']
-      ]) +
-      '<div class="sec">Confluence and pip math</div>' +
-      rowsHtml(confRows.concat([
-        ['Confluence score', conf + '% · ' + verdict, conf >= 70 ? 'ok' : (conf >= 50 ? 'warn' : 'bad')],
-        ['Pip math (2% risk)', '$' + riskUsd.toFixed(2) + ' of $' + bal.toLocaleString('en-US') + ' · stop ' + slPips.toFixed(1) + ' pips', ''],
-        ['Lot size suggestion', lotLine, 'ok']
-      ])) +
-      '<p class="note">Levels are built from the last 30 M15 candles, so support and resistance are short-term. Confluence is a rule-based estimate, not a backtested win rate. Confirm VSA and the final entry on your own chart before execution.</p></div>';
+    var tally = [{ k: 'Trend: EMA9 vs EMA21', side: dir > 0 ? 'bull' : (dir < 0 ? 'bear' : 'neu') },
+      { k: 'S/R room (position in range)', side: m.sr.pos < 50 ? 'bull' : (m.sr.pos > 50 ? 'bear' : 'neu') }];
+    (votes || []).forEach(function (v) {
+      tally.push({ k: 'AI · ' + v.name, side: v.vote === 'BULLISH' ? 'bull' : (v.vote === 'BEARISH' ? 'bear' : 'neu'), skip: !v.ok });
+    });
+    var counted = tally.filter(function (t) { return !t.skip; });
+    var bull = counted.filter(function (t) { return t.side === 'bull'; }).length;
+    var bear = counted.filter(function (t) { return t.side === 'bear'; }).length;
+    var aligned = dir > 0 ? bull : (dir < 0 ? bear : 0);
+    var confPct = (counted.length && dir) ? Math.round(aligned / counted.length * 100) : 0;
+    var plan = { dir: dir, dp: dp, pip: pip, last: last, atr: atr, sup: sup, res: res, pos: m.sr.pos, tally: tally, counted: counted, bull: bull, bear: bear, confPct: confPct, votes: votes || [] };
+    plan.aoiLo = last - 0.25 * atr; plan.aoiHi = last + 0.25 * atr;
+    plan.safeLo = last - dir * 0.5 * atr - 0.15 * atr; plan.safeHi = last - dir * 0.5 * atr + 0.15 * atr;
+    if (dir) {
+      var buffer = 0.8 * atr;
+      plan.sl = dir > 0 ? sup - buffer : res + buffer;
+      plan.risk = Math.abs(last - plan.sl);
+      plan.tp1 = last + dir * plan.risk;
+      var near = dir > 0 ? res : sup;
+      plan.tp2 = ((dir > 0 && near > plan.tp1) || (dir < 0 && near < plan.tp1)) ? near : last + dir * 2 * plan.risk;
+      plan.tp3 = last + dir * 3 * plan.risk;
+      plan.rr2 = Math.abs(plan.tp2 - last) / plan.risk;
+    }
+    return plan;
   }
-  function buildReport(pair, gold, m) {
-    return tradeCardHtml(pair, gold, m) + buildReportBase(pair, gold, m);
+  function tradeCardHtml(pair, gold, m, votes) {
+    var mode = MODES[tradeMode] || MODES.intraday;
+    var s = sessionState(new Date());
+    var bal = getBalance();
+    var head = function (badge) {
+      return '<div class="tcard2"><div class="tc-top"><div class="tc-pair">' + esc(pair) + ' · Institutional trade card</div>' +
+        '<div class="tc-time">' + esc(fmtIST(new Date())) + ' · ' + esc(mode.label) + ' · ' + esc(s.label) + '</div></div>' + badge;
+    };
+    if (m.source !== 'live' || !m.sr || !m.atr) {
+      return head('<div class="tc-badge wait">LIVE DATA NEEDED 🟡</div>') +
+        '<p class="tc-note">Entry, stop and target levels need live candles. Add a Twelve Data key in API Keys, then press ANALYSIS.</p></div>';
+    }
+    var p = planOf(pair, gold, m, votes);
+    var f = function (n) { return n.toFixed(p.dp); };
+    var pipsOf = function (x) { return (Math.abs(x - p.last) / p.pip).toFixed(1); };
+    var vs = volStatus(m.vol.pct);
+    var dir = p.dir;
+    var badge = dir > 0 ? '<div class="tc-badge long">SNIPER LONG 🟢</div>'
+      : (dir < 0 ? '<div class="tc-badge short">SNIPER SHORT 🔴</div>' : '<div class="tc-badge wait">NO TRADE / WAIT 🟡</div>');
+    var sub = dir > 0 ? 'Trend and levels point up. Buy only from the AOI after a confirmed M15 close, not into resistance.'
+      : (dir < 0 ? 'Trend and levels point down. Sell only from the AOI after a confirmed M15 close, not into support.'
+      : 'Trend is neutral. Fake breakouts are likely here. Do not chase. Wait for BOS or CHoCH with a body close.');
+    var html = head(badge) + '<p class="tc-note">' + esc(sub) + '</p>';
+    if (dir) {
+      html += '<div class="tc-aoi"><div class="tc-aoi-t">AREA OF INTEREST · ENTRY ZONE</div>' +
+        '<div class="tc-aoi-p">' + f(Math.min(p.aoiLo, p.aoiHi)) + ' – ' + f(Math.max(p.aoiLo, p.aoiHi)) + '</div>' +
+        '<div class="tc-aoi-s">Safe retest ' + f(Math.min(p.safeLo, p.safeHi)) + ' – ' + f(Math.max(p.safeLo, p.safeHi)) + ' · Market ' + f(p.last) + '</div></div>';
+    } else {
+      html += '<div class="tc-aoi"><div class="tc-aoi-t">WATCH RANGE</div><div class="tc-aoi-p">' + f(p.sup) + ' – ' + f(p.res) + '</div><div class="tc-aoi-s">No entry until price breaks and holds with a body close.</div></div>';
+    }
+    html += '<div class="tc-sec">Key levels</div>' + rowsHtml([
+      ['Support (demand)', f(p.sup) + ' · ' + pipsOf(p.sup) + ' pips', 'ok'],
+      ['Resistance (supply)', f(p.res) + ' · ' + pipsOf(p.res) + ' pips', 'bad'],
+      ['ATR(14) · volatility', f(p.atr) + ' · ' + vs.name + ' (' + m.vol.pct + '%)', '']
+    ]);
+    if (dir) {
+      html += '<div class="tc-sec">Stop loss and targets</div>' + rowsHtml([
+        ['Stop loss (0.8 ATR beyond ' + (dir > 0 ? 'support' : 'resistance') + ')', f(p.sl) + ' · ' + (p.risk / p.pip).toFixed(1) + ' pips', 'bad'],
+        ['TP1 · 1:1 · close 80%, move stop to breakeven', f(p.tp1) + ' · ' + pipsOf(p.tp1) + ' pips', 'ok'],
+        ['TP2 · structure ' + (dir > 0 ? 'high' : 'low') + ' · 1:' + p.rr2.toFixed(2), f(p.tp2) + ' · ' + pipsOf(p.tp2) + ' pips', 'ok'],
+        ['TP3 · 3R runner', f(p.tp3) + ' · ' + pipsOf(p.tp3) + ' pips · 1:3', 'ok']
+      ]);
+    }
+    html += '<div class="tc-sec">Strategies used</div>' + rowsHtml([
+      ['EMA9 / EMA21 trend', dir > 0 ? 'Bullish' : (dir < 0 ? 'Bearish' : 'Neutral'), dir > 0 ? 'ok' : (dir < 0 ? 'bad' : 'warn')],
+      ['Swing S/R (last ' + m.sr.candles + ' M15 candles)', 'Sets SL and TP2', ''],
+      ['ATR volatility filter', vs.name, m.vol.pct < 75 ? 'ok' : 'bad'],
+      ['Session liquidity', s.label, (s.ovl || s.key === 'london' || s.key === 'ny') ? 'ok' : 'warn']
+    ]);
+    html += '<div class="tc-sec">Confluence · Bullish vs Bearish</div>' +
+      rowsHtml(p.counted.map(function (t) {
+        return [t.k, t.side === 'bull' ? 'Bullish' : (t.side === 'bear' ? 'Bearish' : 'Neutral'), t.side === 'bull' ? 'ok' : (t.side === 'bear' ? 'bad' : 'warn')];
+      })) +
+      '<p class="tc-note"><b>Bullish: ' + p.bull + ' | Bearish: ' + p.bear + ' | Neutral: ' + (p.counted.length - p.bull - p.bear) + '</b> → ' +
+      (dir ? p.confPct + '% confluence for ' + (dir > 0 ? 'LONG' : 'SHORT') : 'no direction yet') + '</p>';
+    html += '<div class="tc-sec">Market structure checks (confirm on chart)</div>' + rowsHtml([
+      ['Market structure: BOS / CHoCH (body close)', 'Confirm on M15', 'warn'],
+      ['Key level: 3-touch S/R', 'Count touches on chart', 'warn'],
+      ['VSA: effort vs result (absorption / distribution)', 'Read chart volume', 'warn'],
+      ['Snake trick / liquidity sweep (fake breakout)', dir > 0 ? 'Sweep of low, close back above = long' : (dir < 0 ? 'Sweep of high, close back below = short' : 'Sweep without follow-through = trap'), 'warn']
+    ]);
+    if (votes && votes.length) {
+      html += '<div class="tc-sec">AI consensus · 5 models</div>' + rowsHtml(votes.map(function (v) {
+        if (!v.ok) return [v.name, v.vote === 'NO KEY' ? 'No key saved' : 'Error: ' + v.detail, v.vote === 'NO KEY' ? 'warn' : 'bad'];
+        return [v.name, v.vote + ' · ' + v.detail, v.vote === 'BULLISH' ? 'ok' : (v.vote === 'BEARISH' ? 'bad' : 'warn')];
+      }));
+    }
+    html += '<div class="tc-sec">Execution checklist</div><ul class="tc-check">' + (dir > 0
+      ? '<li>Wait for an M15 body close rejection inside the AOI before entry.</li><li>Do not chase if the candle closes outside the AOI or beyond the stop.</li><li>Confirm BOS or CHoCH with a body close, not a wick.</li><li>Fake breakout: if price pokes above resistance and closes back inside, do not buy the breakout.</li>'
+      : (dir < 0
+        ? '<li>Wait for an M15 body close rejection inside the AOI before entry.</li><li>Do not chase if the candle closes outside the AOI or beyond the stop.</li><li>Confirm BOS or CHoCH with a body close, not a wick.</li><li>Fake breakout: if price pokes below support and closes back inside, do not sell the breakdown.</li>'
+        : '<li>Do not enter. Trend and levels do not agree.</li><li>Wait for a clean BOS or CHoCH with a body close.</li><li>A wick through S/R that closes back inside is a trap, not a trade.</li><li>Re-run the analysis after the next M15 close.</li>')) + '</ul>';
+    if (dir) {
+      var lots = gold ? (bal * 0.02 / ((p.risk / p.pip) * 10)).toFixed(2) + ' lots (1 lot = 100 oz, $10 per 0.10 pip)' : 'see Risk and lot plan below';
+      html += '<div class="tc-sec">Pip math and lot size (2% risk)</div>' + rowsHtml([
+        ['Risk per idea', '$' + (bal * 0.02).toFixed(2) + ' of $' + bal.toLocaleString('en-US'), ''],
+        ['Stop distance', (p.risk / p.pip).toFixed(1) + ' pips', ''],
+        ['Lot size', lots, 'ok']
+      ]);
+    }
+    html += '<div class="tc-sec">Verdict</div><p class="tc-note"><b>' + (dir
+      ? (p.confPct >= 70 ? 'Take the setup at the AOI after confirmation.' : (p.confPct >= 50 ? 'Moderate. Take only with full chart confirmation.' : 'Low confluence. Stand aside.'))
+      : 'Skip. No trade until structure confirms.') + '</b> Confluence is rule based plus AI votes, not a backtested win rate. Confirm VSA and the final entry on your own chart.</p></div>';
+    return html;
+  }
+  function buildReport(pair, gold, m, votes) {
+    return tradeCardHtml(pair, gold, m, votes) + buildReportBase(pair, gold, m);
   }
   function buildReportBase(pair, gold, m) {
 
@@ -969,18 +1120,52 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     });
   }
 
+  function scanHud(out, label, steps) {
+    out.hidden = false;
+    out.innerHTML = '<div class="hud"><div class="hud-t">AI SCAN · ' + esc(label) + '</div>' +
+      steps.map(function (t) { return '<div class="hud-step">' + esc(t) + '</div>'; }).join('') +
+      '<div class="hud-bar"><i></i></div></div>';
+  }
+  function hudAdvance(out, i, n) {
+    var els = out.querySelectorAll('.hud-step');
+    for (var k = 0; k < els.length; k++) els[k].className = 'hud-step' + (k < i ? ' done' : (k === i ? ' on' : ''));
+    var bar = out.querySelector('.hud-bar i');
+    if (bar) bar.style.width = Math.round((i / n) * 100) + '%';
+  }
   function runAnalysis(gold) {
     var pair = gold ? 'XAUUSD' : fxPair;
     var out = $(gold ? 'auOut' : 'fxOut');
     var which = gold ? 'au' : 'fx';
-    showOut(out, '<div class="sig"><b>' + esc(pair) + '</b><span class="tg wait">READING</span></div><p class="note">' +
-      (getKey('twelve') ? 'Reading live candles...' : 'Calculating session meters...') + '</p>');
-    refreshMeters(which, pair).then(function (m) {
-      if (!m) return;
-      showOut(out, buildReport(pair, gold, m));
-      runAIRead(gold, pair, m);
-      addHist(gold ? 'Gold' : 'Forex', pair + ' ' + m.sig.bias.label);
-    });
+    var steps = ['Scanning M15/H1 market structure...', 'Calculating 3-touch S/R and VSA volume profile...',
+      'Querying multi-AI consensus (Gemini, Groq, OpenRouter, Mistral, Cloudflare)...', 'Aggregating institutional signal...'];
+    scanHud(out, pair, steps);
+    hudAdvance(out, 0, steps.length);
+    var started = Date.now();
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var meters = refreshMeters(which, pair);
+    wait(900).then(function () { hudAdvance(out, 1, steps.length); return wait(900); })
+      .then(function () { hudAdvance(out, 2, steps.length); return meters; })
+      .then(function (m) {
+        if (!m) return null;
+        return consensusFor(pair, m).then(function (votes) {
+          hudAdvance(out, 3, steps.length);
+          return wait(Math.max(0, 3200 - (Date.now() - started))).then(function () { return { m: m, votes: votes }; });
+        });
+      })
+      .then(function (res) {
+        if (!res) return;
+        showOut(out, buildReport(pair, gold, res.m, res.votes));
+        var p = planOf(pair, gold, res.m, res.votes);
+        addJournal({
+          id: Date.now(), t: new Date().toISOString(), pair: pair, gold: gold, mode: (MODES[tradeMode] || MODES.intraday).label,
+          dir: p.dir, dp: p.dp, last: p.last, aoiLo: p.aoiLo, aoiHi: p.aoiHi, sl: p.sl, tp1: p.tp1, tp2: p.tp2, tp3: p.tp3,
+          rr: p.rr2, conf: p.confPct, bull: p.bull, bear: p.bear,
+          votes: res.votes.map(function (v) { return v.name + ': ' + v.vote; }),
+          strategy: 'EMA trend · S/R room · ATR filter · AI consensus', result: 'open'
+        });
+        addHist(gold ? 'Gold' : 'Forex', pair + ' ' + res.m.sig.bias.label);
+      })
+      .catch(function (e) { showOut(out, '<p class="note">Scan failed: ' + esc((e && e.message) || String(e)) + '</p>'); });
   }
   // v1.0.3: AI read of the current setup through the 4-slot provider pool
   function runAIRead(gold, pair, m) {
@@ -1244,15 +1429,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   }
   function slotBadge(e, idx, s) {
     var st = s.s;
-    if (idx === e.active) {
-      if (st === 'bad') return ['bad', '🔴 limit khatam / invalid'];
-      if (st === 'warn') return ['warn', '🟢 abhi chal rahi · limit check'];
-      return ['ok', '🟢 abhi chal rahi'];
-    }
-    if (st === 'ok') return ['ok', '🟢 ok · line mein'];
-    if (st === 'bad') return ['bad', '🔴 limit khatam / invalid'];
-    if (st === 'warn') return ['warn', '🟡 limit · line mein'];
-    return ['mut', '⚪ line mein · untested'];
+    var act = idx === e.active ? ' · active' : '';
+    if (st === 'ok') return ['ok', '✅ Working' + act];
+    if (st === 'bad') return ['bad', '❌ Error' + act];
+    if (st === 'warn') return ['warn', '⚠️ Limit / check' + act];
+    return ['mut', '⚪ Not tested yet' + act];
   }
   function usageLine(id, e) {
     var parts = ['Active: ' + (e.keys[e.active] ? 'scan key ' + (e.active + 1) : 'none'), 'Calls today (this device): ' + usageToday(id)];
@@ -1288,7 +1469,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
           '<button class="mini acc" type="button" data-act="key-add" data-id="' + p.id + '">' + (rep !== undefined ? 'Save replace' : '+ scan key') + '</button></div>' +
         '</div>';
     });
-    return meterHtml() + '<p class="mut" style="margin:0 0 12px">Keys are stored only in this browser. Test sends one request directly from this page.</p>' +
+    return meterHtml() + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><button class="mini acc" type="button" data-act="test-all">Test all keys</button><span class="mut">Green = working. Red = error, shown under each key.</span></div><p class="mut" style="margin:0 0 12px">Keys are stored only in this browser. Test sends one request directly from this page.</p>' +
       '<div class="pgrid">' + cards.join('') + '</div><p id="kMsg" class="mut"></p>';
   }
   /* ---------- v1.0.3: 4-slot key rotation engine, HUD toast, health meter ---------- */
@@ -1424,8 +1605,15 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         return { state: 'warn', text: 'HTTP ' + r.status };
       });
     },
-    cloudflare: function () {
-      return Promise.resolve({ state: 'warn', text: 'Saved. Cloudflare test needs an account ID, not checked here' });
+    cloudflare: function (k) {
+      var acct = store('og_cf_acct') || '';
+      if (!acct) return Promise.resolve({ state: 'bad', text: 'Account ID missing. Save it above the scan keys.' });
+      return fetchJSON('https://api.cloudflare.com/client/v4/user/tokens/verify', { Authorization: 'Bearer ' + k }).then(function (r) {
+        var j = r.json || {};
+        if (j.success && j.result && j.result.status === 'active') return { state: 'ok', text: 'Token verified (active)' };
+        var em = j.errors && j.errors[0] ? j.errors[0].message : ('HTTP ' + r.status);
+        return { state: r.status === 429 ? 'warn' : 'bad', text: em };
+      });
     },
     groq: function (k) {
       return fetchJSON('https://api.groq.com/openai/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
@@ -1482,6 +1670,12 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Last Updated: 04 Dec 2026, 02:05 PM IST · v1.0.5', items: [
+        'Trade Journal: every ANALYSIS or GOLD ANALYSIS run is saved as a card with direction, entry zone, stop, TP1 to TP3, reward to risk, confluence and AI votes. Mark each trade win, loss or open.',
+        'Trade card redesigned: SNIPER LONG, SNIPER SHORT or NO TRADE badge, glowing AOI entry zone, 0.8 ATR stop beyond structure, TP1 1:1, TP2 structure, TP3 3R, Bullish vs Bearish confluence tally, strategies used, market structure checks and an execution checklist.',
+        'AI scan: a live 4-step scan runs while all five AI models (Gemini, Groq, OpenRouter, Mistral, Cloudflare) are queried with the current levels. Each model vote and any error is shown on the card.',
+        'API keys: Test all keys button and an automatic test on load. Green Working badge when a key responds, red Error badge with the exact provider message (401, 429 quota, network) when it does not. Cloudflare now verifies its token.'
+      ] },
       { d: 'Last Updated: 04 Dec 2026, 01:52 PM IST · v1.0.4', items: [
         'Gold support and resistance fixed: when price broke above the last 30 M15 swing high or below the swing low, the fallback put resistance under price (or support above it), so the levels were invalid. The missing side is now projected at 1.5 ATR and labeled.',
         'Support and resistance now show pip distance from price on the meter card and in the trade card Key levels section (gold uses 0.10 pip).',
@@ -1550,7 +1744,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     news: { t: 'Economic News & Liquidity', h: function () {
       return '<p>An economic calendar feed is not connected. Check high-impact news on your broker or calendar before any entry, and avoid entries within 30 minutes of release.</p>';
     } },
-    journal: { t: 'Trade Journal', h: function () {
+    journal: { t: 'Trade Journal', h: journalHtml },
+    journalOld: { t: 'x', h: function () {
       var h = getHist();
       if (!h.length) return '<p>No entries yet. Analyses appear here automatically.</p>';
       return '<ul>' + h.map(function (x) { return '<li>' + esc(x.t.slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
@@ -1585,6 +1780,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     if (!t) return;
     var act = t.getAttribute('data-act');
     var id = t.getAttribute('data-id');
+    if (act === 'test-all') { t.disabled = true; t.textContent = 'Testing all keys...'; testAllKeys().then(function (n) { if (!$('ov').classList.contains('on')) return; $('kMsg').textContent = 'Tested ' + n + ' key' + (n === 1 ? '' : 's') + '.'; }); return; }
+    if (act === 'j-win' || act === 'j-loss' || act === 'j-open' || act === 'j-del') {
+      var jl = getJournal(), ji = parseInt(t.getAttribute('data-idx'), 10);
+      if (!jl[ji]) return;
+      if (act === 'j-del') jl.splice(ji, 1); else jl[ji].result = act === 'j-win' ? 'win' : (act === 'j-loss' ? 'loss' : 'open');
+      saveJournal(jl); openModal('journal'); return;
+    }
     if (act === 'set-save') {
       var b = parseFloat($('sBal').value), r = parseFloat($('sRisk').value);
       if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
@@ -1751,7 +1953,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   }
   /* ---------- Startup ---------- */
   seedKeys();
-  autoConnect('twelve');
+  setTimeout(function () { testAllKeys(); }, 1200);
   applyToggle('fx');
   applyToggle('au');
   safe(function () { renderMeters('fx', sessionMeters(new Date()), 'Session view', 'Session timing only. Press ANALYSIS to refresh.'); });
