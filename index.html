@@ -264,11 +264,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.6 · Updated 04 Dec 2026, 02:30 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.7 · Updated 04 Dec 2026, 02:48 PM IST</span></div>
   </div>
   <div class='hr'>
-    <div class='clk' id='clkLocal'>--:--:--</div>
-    <div class='tz' id='clkTz'>EST --:--:-- · UTC --:--:--</div>
+    <div class='clk' id='clkLocal'>--:--:-- IST</div>
+    <div class='tz' id='clkTz'>Asia/Kolkata · UTC+5:30</div>
     <div class='sess' id='sess'>Loading session</div>
   </div>
 </header>
@@ -546,8 +546,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   }
   function tickClock() {
     var d = new Date();
-    $('clkLocal').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    $('clkTz').textContent = 'EST ' + fmtTz('America/New_York', d) + ' · UTC ' + fmtTz('UTC', d);
+    $('clkLocal').textContent = fmtISTClock(d);
+    $('clkTz').textContent = 'Asia/Kolkata · UTC+5:30 · ' + fmtISTDate(d);
     var s = sessionState(d);
     var el = $('sess');
     el.textContent = s.label + ' · Candle closes: ' + candleCountdown(d);
@@ -673,16 +673,27 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   function journalHtml() {
     var j = getJournal();
     if (!j.length) return '<p>No trades logged yet. Run ANALYSIS or GOLD ANALYSIS and the trade card is saved here automatically.</p>';
-    var wins = j.filter(function (x) { return x.result === 'win'; }).length;
+    var wins = j.filter(function (x) { return x.result === 'win' || x.result === 'tp1' || x.result === 'tp2' || x.result === 'tp3'; }).length;
     var losses = j.filter(function (x) { return x.result === 'loss'; }).length;
     var openN = j.length - wins - losses;
-    var summary = '<div class="kv"><div><small>Logged</small><strong>' + j.length + '</strong></div><div><small>Win</small><strong class="ok">' + wins +
-      '</strong></div><div><small>Loss</small><strong class="bad">' + losses + '</strong></div><div><small>Open</small><strong class="warn">' + openN + '</strong></div></div>';
+    var closed = wins + losses;
+    var wr = closed ? Math.round(wins / closed * 100) : null;
+    var wrTxt = wr === null ? '-' : wr + '%';
+    var wrCls = wr === null ? 'warn' : (wr >= 50 ? 'ok' : 'bad');
+    var summary = '<div class="kv"><div><small>Total trades</small><strong>' + j.length + '</strong></div><div><small>Wins</small><strong class="ok">' + wins +
+      '</strong></div><div><small>Losses</small><strong class="bad">' + losses + '</strong></div><div><small>Open</small><strong class="warn">' + openN +
+      '</strong></div><div><small>Winrate</small><strong class="' + wrCls + '">' + wrTxt + '</strong></div></div>' +
+      '<div class="jacts"><button class="mini acc" type="button" data-act="j-check">Check Outcomes</button><span class="mut" id="jChkMsg" style="font-size:11px"></span></div>';
     return summary + j.map(function (x, i) {
       var d = x.dp || 5, f = function (n) { return (typeof n === 'number' && isFinite(n)) ? n.toFixed(d) : '-'; };
       var cls = x.dir > 0 ? 'long' : (x.dir < 0 ? 'short' : '');
-      var label = x.dir > 0 ? 'SNIPER LONG' : (x.dir < 0 ? 'SNIPER SHORT' : 'NO TRADE / WAIT');
-      var resLbl = x.result === 'win' ? 'WIN' : (x.result === 'loss' ? 'LOSS' : 'OPEN');
+      var label = x.dir > 0 ? 'SNIPER BUY' : (x.dir < 0 ? 'SNIPER SELL' : 'NO TRADE / WAIT');
+      var r = x.result || 'open';
+      var resMap = { win: ['WIN 🟢', 'win'], tp1: ['TP1 HIT 🟢', 'win'], tp2: ['TP2 HIT 🟢', 'win'], tp3: ['FULL TP HIT 🟢', 'win'], loss: ['LOSS 🔴', 'loss'], open: ['OPEN 🟡', 'open'] };
+      var rl = resMap[r] || resMap.open;
+      var outcome = '';
+      if (x.resolved) outcome = '<br>Closed ' + esc(fmtIST(x.resolved)) + (typeof x.pips === 'number' ? ' · ' + (x.pips >= 0 ? '+' : '') + x.pips.toFixed(1) + ' pips' : '');
+      if (r === 'open' && x.live) outcome = '<br>Price ' + f(x.live.price) + ' · unrealized ' + (x.live.pips >= 0 ? '+' : '') + x.live.pips.toFixed(1) + ' pips · to SL ' + x.live.toSl.toFixed(1) + ' pips · to TP2 ' + x.live.toTp2.toFixed(1) + ' pips' + (x.live.checked ? '<br>Checked ' + esc(fmtIST(x.live.checked)) : '');
       var rows = x.dir ? rowsHtml([
         ['Entry zone', f(Math.min(x.aoiLo, x.aoiHi)) + ' – ' + f(Math.max(x.aoiLo, x.aoiHi)), 'ok'],
         ['Stop loss', f(x.sl), 'bad'],
@@ -690,8 +701,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         ['Risk / reward (TP2)', '1:' + (x.rr || 0).toFixed(2), '']
       ]) : rowsHtml([['Decision', 'No entry logged, watch range only', 'warn']]);
       return '<div class="jcard ' + cls + '">' +
-        '<div class="jhead"><b>' + esc(x.pair) + ' · ' + esc(label) + '</b><span class="jres ' + (x.result === 'win' ? 'win' : (x.result === 'loss' ? 'loss' : 'open')) + '">' + resLbl + '</span></div>' +
-        '<div class="jsub">' + esc(String(x.t).slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.mode || '') + '<br>' + esc(x.strategy || '') + (x.mtfLine ? '<br>MTF: ' + esc(x.mtfLine) : '') + (x.mtfReason && !x.dir ? '<br>Reason: ' + esc(x.mtfReason) : '') + '</div>' +
+        '<div class="jhead"><b>' + esc(x.pair) + ' · ' + esc(label) + '</b><span class="jres ' + rl[1] + '">' + rl[0] + '</span></div>' +
+        '<div class="jsub">' + esc(fmtIST(x.t)) + ' · ' + esc(x.mode || '') + '<br>' + esc(x.strategy || '') + (x.mtfLine ? '<br>MTF: ' + esc(x.mtfLine) : '') + (x.mtfReason && !x.dir ? '<br>Reason: ' + esc(x.mtfReason) : '') + outcome + '</div>' +
         rows +
         rowsHtml([
           ['Confluence', (x.dir ? (x.conf || 0) + '% · ' : '') + 'Bullish ' + (x.bull || 0) + ' | Bearish ' + (x.bear || 0), x.dir ? (x.conf >= 70 ? 'ok' : (x.conf >= 50 ? 'warn' : 'bad')) : 'warn'],
@@ -728,6 +739,96 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       return list.length;
     });
   }
+  // Outcome resolver: pulls the 5-minute candles and checks each open trade. SL is checked before TP inside a candle.
+  function resolveTrade(x, candles) {
+    if (!x.dir || (x.result && x.result !== 'open')) return null;
+    if (typeof x.last !== 'number' || typeof x.sl !== 'number' || typeof x.tp1 !== 'number' || typeof x.tp2 !== 'number' || typeof x.tp3 !== 'number') return null;
+    var t0 = new Date(x.t).getTime();
+    var seq = candles.filter(function (c) { return c.ts >= t0; });
+    var pip = x.gold ? 0.1 : (x.pair.indexOf('JPY') !== -1 ? 0.01 : (x.dp >= 2 ? 1 : 0.0001));
+    var sign = x.dir > 0 ? 1 : -1;
+    var risk = Math.abs(x.last - x.sl);
+    var hit = null, result = null;
+    for (var i = 0; i < seq.length; i++) {
+      var c = seq[i];
+      var slHit = sign > 0 ? c.l <= x.sl : c.h >= x.sl;
+      var tp3Hit = sign > 0 ? c.h >= x.tp3 : c.l <= x.tp3;
+      var tp2Hit = sign > 0 ? c.h >= x.tp2 : c.l <= x.tp2;
+      var tp1Hit = sign > 0 ? c.h >= x.tp1 : c.l <= x.tp1;
+      if (slHit) { result = 'loss'; hit = { ts: c.ts, px: x.sl }; break; }
+      if (tp3Hit) { result = 'tp3'; hit = { ts: c.ts, px: x.tp3 }; break; }
+      if (tp2Hit) { result = 'tp2'; hit = { ts: c.ts, px: x.tp2 }; break; }
+      if (tp1Hit) { result = 'tp1'; hit = { ts: c.ts, px: x.tp1 }; break; }
+    }
+    var last = seq.length ? seq[seq.length - 1].c : x.last;
+    var checked = Date.now();
+    if (result) {
+      var pips = (hit.px - x.last) * sign / pip;
+      return { result: result, resolved: new Date(hit.ts).toISOString(), pips: pips, live: null, checked: checked };
+    }
+    var unreal = (last - x.last) * sign / pip;
+    return { result: 'open', resolved: null, pips: null, checked: checked,
+      live: { price: last, pips: unreal, toSl: Math.abs(last - x.sl) / pip, toTp2: Math.abs(x.tp2 - last) / pip, checked: checked } };
+  }
+  function fetchCandlesTs(symbol, interval, n) {
+    var key = getKey('twelve');
+    if (!key) return Promise.reject(new Error('No Twelve Data key saved'));
+    var url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) +
+      '&interval=' + encodeURIComponent(interval) + '&apikey=' + encodeURIComponent(key) + '&outputsize=' + n;
+    bumpUsage('twelve');
+    return fetchJSON(url).then(function (r) {
+      var j = r.json;
+      if (!j || !j.values || !j.values.length) throw new Error(j && j.message ? j.message : 'No candle data returned');
+      return j.values.slice().reverse().map(function (v) {
+        return { ts: new Date(v.datetime.replace(' ', 'T') + 'Z').getTime(), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close) };
+      }).filter(function (x) { return isFinite(x.h) && isFinite(x.l) && isFinite(x.c) && isFinite(x.ts); });
+    });
+  }
+  var resolving = false;
+  function checkOutcomes(manual) {
+    if (resolving) return Promise.resolve(0);
+    var j = getJournal();
+    var open = j.filter(function (x) { return x.dir && (!x.result || x.result === 'open'); });
+    var msg = $('jChkMsg');
+    if (!open.length) { if (msg) msg.textContent = 'No open trades to check.'; return Promise.resolve(0); }
+    if (!getKey('twelve')) { if (msg) msg.textContent = 'Add a Twelve Data key to check outcomes.'; return Promise.resolve(0); }
+    resolving = true;
+    if (msg) msg.textContent = 'Checking ' + open.length + ' open trade' + (open.length === 1 ? '' : 's') + '...';
+    var pairs = {};
+    open.forEach(function (x) { pairs[x.pair] = true; });
+    var keys = Object.keys(pairs);
+    return keys.reduce(function (p, pair) {
+      return p.then(function (acc) {
+        return fetchCandlesTs(tdSymbol(pair), '5min', 300).then(function (c) { acc[pair] = c; return acc; }, function () { return acc; });
+      });
+    }, Promise.resolve({})).then(function (candlesByPair) {
+      var changed = 0;
+      var j2 = getJournal();
+      j2.forEach(function (x) {
+        if (!x.dir || (x.result && x.result !== 'open')) return;
+        var c = candlesByPair[x.pair];
+        if (!c || !c.length) return;
+        var r = resolveTrade(x, c);
+        if (!r) return;
+        x.result = r.result; x.resolved = r.resolved; x.pips = r.pips; x.live = r.live; x.checked = r.checked;
+        changed++;
+      });
+      saveJournal(j2);
+      resolving = false;
+      if ($('ov').classList.contains('on') && P.journal) { /* refresh view */ }
+      var done = j2.filter(function (x) { return x.result && x.result !== 'open'; }).length;
+      if ($('ov').classList.contains('on') && $('mt').textContent === 'Trade Journal') $('mb').innerHTML = journalHtml();
+      var msg2 = $('jChkMsg');
+      if (msg2) msg2.textContent = 'Checked at ' + fmtIST(new Date()) + '. ' + changed + ' updated, ' + done + ' closed in total.';
+      return changed;
+    }).catch(function (e) {
+      resolving = false;
+      var msg3 = $('jChkMsg');
+      if (msg3) msg3.textContent = 'Check failed: ' + ((e && e.message) || 'unknown error');
+      return 0;
+    });
+  }
+  setInterval(function () { checkOutcomes(false); }, 60 * 60 * 1000);
   function getHist() { try { return JSON.parse(store('og_hist') || '[]') || []; } catch (e) { return []; } }
   function addHist(kind, summary) {
     var h = getHist();
@@ -973,10 +1074,25 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     intraday: { label: 'Intraday (M15/H1)', k: 1.2, tf: 'M15 entry, H1 structure' },
     swing: { label: 'Swing (H4/D1)', k: 2, tf: 'H4 entry, D1 structure' }
   };
-  function fmtIST(d) {
+  var IST_TZ = 'Asia/Kolkata';
+  function istParts(d) {
     var x = new Date(d || Date.now());
-    var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(x);
-    return parts.replace(',', '') + ' IST';
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: IST_TZ, year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
+      .formatToParts(x).forEach(function (q) { p[q.type] = q.value; });
+    return p;
+  }
+  function fmtIST(d) {
+    var p = istParts(d);
+    return p.day + ' ' + p.month + ' ' + p.year + ', ' + p.hour + ':' + p.minute + ' ' + String(p.dayPeriod || '').toUpperCase() + ' IST';
+  }
+  function fmtISTClock(d) {
+    var p = istParts(d);
+    return p.hour + ':' + p.minute + ':' + p.second + ' ' + String(p.dayPeriod || '').toUpperCase() + ' IST';
+  }
+  function fmtISTDate(d) {
+    var p = istParts(d);
+    return p.day + ' ' + p.month + ' ' + p.year;
   }
   function volStatus(p) {
     if (p < 35) return { name: 'LOW', col: '#2dd4bf' };
@@ -1272,7 +1388,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         showOut(out, buildReport(pair, gold, res.m, res.votes, res.mtf));
         var p = planOf(pair, gold, res.m, res.votes, res.mtf);
         addJournal({
-          id: Date.now(), t: new Date().toISOString(), pair: pair, gold: gold, mode: (MODES[tradeMode] || MODES.intraday).label,
+          id: Date.now(), t: new Date().toISOString(), pair: pair, gold: gold, mode: (MODES[tradeMode] || MODES.intraday).label, last: p.last,
           dir: p.dir, dp: p.dp, last: p.last, aoiLo: p.aoiLo, aoiHi: p.aoiHi, sl: p.sl, tp1: p.tp1, tp2: p.tp2, tp3: p.tp3,
           rr: p.rr2, conf: p.confPct, bull: p.bull, bear: p.bear, mtfLine: res.mtf.line, mtfReason: res.mtf.reason,
           votes: res.votes.map(function (v) { return v.name + ': ' + (v.ok ? v.vote : 'error'); }),
@@ -1785,6 +1901,12 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Last Updated: 04 Dec 2026, 02:48 PM IST · v1.0.7', items: [
+        'All times are now permanently IST (UTC+5:30). The header clock, trade cards, journal entries, history and changelog use one IST formatter and never fall back to device time.',
+        'Trade Journal auto-resolver: each open trade is checked against the latest candles. A stop hit marks LOSS with pips lost. TP1, TP2 or TP3 hits mark WIN with pips gained (TP1 hit, TP2 hit or full TP hit). Otherwise the trade stays OPEN with unrealized P&L and distance to stop and target.',
+        'Check Outcomes button in the Journal runs the resolver on demand. The resolver also runs in the background every hour while the terminal is open.',
+        'Journal header shows total trades, wins, losses and winrate percentage.'
+      ] },
       { d: 'Last Updated: 04 Dec 2026, 02:30 PM IST · v1.0.6', items: [
         'One master chart per section: Forex and Gold each show a single chart that follows the selected pair, with 1M, 5M, 15M, 1H and 4H pills. The four-chart grid was removed.',
         'Multi-timeframe engine: ANALYSIS and GOLD ANALYSIS now fetch 1M, 5M, 15M, 1H and 4H candles and read trend, structure and order-block zones on each.',
@@ -1850,7 +1972,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         'SMC and price action knowledge base, trade journal, and pair watchlist.'
       ] }
     ];
-    return '<p class="mut" style="margin:0 0 12px">Every update to this terminal, newest first. Times are shown in your local clock and UTC.</p>' +
+    return '<p class="mut" style="margin:0 0 12px">Every update to this terminal, newest first. All times are shown in IST (UTC+5:30).</p>' +
       log.map(function (g) {
         return '<div class="kcard"><div class="khead"><h4>' + esc(g.d) + '</h4></div><ul>' +
           g.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
@@ -1870,7 +1992,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     journalOld: { t: 'x', h: function () {
       var h = getHist();
       if (!h.length) return '<p>No entries yet. Analyses appear here automatically.</p>';
-      return '<ul>' + h.map(function (x) { return '<li>' + esc(x.t.slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
+      return '<ul>' + h.map(function (x) { return '<li>' + esc(fmtIST(x.t)) + ' · ' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
     } },
     watch: { t: 'Pair Watchlist', h: function () {
       return '<p>Pairs: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, NZDUSD, USDCAD, XAUUSD. Pick a pair on the Forex Scan tab to load its charts and meters.</p>';
@@ -1903,6 +2025,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var act = t.getAttribute('data-act');
     var id = t.getAttribute('data-id');
     if (act === 'test-all') { t.disabled = true; t.textContent = 'Testing all keys...'; testAllKeys().then(function (n) { if (!$('ov').classList.contains('on')) return; $('kMsg').textContent = 'Tested ' + n + ' key' + (n === 1 ? '' : 's') + '.'; }); return; }
+    if (act === 'j-check') { t.disabled = true; checkOutcomes(true).then(function () { t.disabled = false; }); return; }
     if (act === 'j-win' || act === 'j-loss' || act === 'j-open' || act === 'j-del') {
       var jl = getJournal(), ji = parseInt(t.getAttribute('data-idx'), 10);
       if (!jl[ji]) return;
