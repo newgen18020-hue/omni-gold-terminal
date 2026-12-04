@@ -142,6 +142,15 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .jres.win{color:#2dd4bf;border-color:rgba(45,212,191,.5)}.jres.loss{color:#ff4d5e;border-color:rgba(255,77,94,.5)}.jres.open{color:#fbbf24}
 .jsub{font-size:11px;color:#8b9096;margin:4px 0 6px}
 .jacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mtf-pills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.mtf-pills .chip{padding:6px 11px;font-size:11px}
+.master-chart{position:relative;width:100%;height:min(62vh,460px);min-height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.master-chart iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.master-chart .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:12px;z-index:1;background:#000}
+.mtf-tbl{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.mtf-tbl td{padding:6px 4px;border-bottom:1px solid #20252a;vertical-align:top}
+.mtf-tbl td:first-child{font:800 11px ui-monospace,Menlo,monospace;color:#8b9096;width:54px}
+.mtf-align{font:800 12px ui-monospace,Menlo,monospace;color:#00e5ff;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.3);border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.5}
 @media(max-width:620px){.meters{grid-template-columns:1fr}.gauge{max-width:150px}}
 /* DROP */
 .drop{border:1.5px dashed #2f353b;border-radius:16px;padding:28px 12px;text-align:center;background:var(--card2);cursor:pointer;color:var(--mut)}
@@ -255,7 +264,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.5 · Updated 04 Dec 2026, 02:05 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.0.6 · Updated 04 Dec 2026, 02:30 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:--</div>
@@ -568,27 +577,20 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     if (p === 'XAUUSD' || p === 'BTCUSD' || p === 'ETHUSD') return 2;
     return p.indexOf('JPY') !== -1 ? 3 : 5;
   }
+  var CHART_TF = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H'], ['240', '4H']];
+  var chartTf = { fx: '15', au: '15' };
   function buildGrid(gridId, symbol) {
+    var which = gridId === 'fxGrid' ? 'fx' : 'au';
     var grid = $(gridId);
-    grid.innerHTML = '';
-    TF.forEach(function (tf) {
-      var tile = document.createElement('div');
-      tile.className = 'tile';
-      var tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = tf[1];
-      var ld = document.createElement('div');
-      ld.className = 'ld';
-      ld.textContent = 'Loading chart';
-      var f = document.createElement('iframe');
-      f.setAttribute('title', tf[1] + ' chart');
-      f.addEventListener('load', function () { ld.hidden = true; });
-      f.src = tvSrc(symbol, tf[0]);
-      tile.appendChild(tag);
-      tile.appendChild(ld);
-      tile.appendChild(f);
-      grid.appendChild(tile);
-    });
+    var pills = CHART_TF.map(function (tf) {
+      return '<button class="chip' + (chartTf[which] === tf[0] ? ' on' : '') + '" type="button" data-cf="' + which + '" data-tf="' + tf[0] + '">' + tf[1] + '</button>';
+    }).join('');
+    grid.innerHTML = '<div class="mtf-pills">' + pills + '</div>' +
+      '<div class="master-chart"><div class="ld">Loading chart</div><iframe title="' + esc(symbol) + ' chart"></iframe></div>';
+    var f = grid.querySelector('iframe');
+    var ld = grid.querySelector('.ld');
+    f.addEventListener('load', function () { ld.hidden = true; });
+    f.src = tvSrc(symbol, chartTf[which]);
   }
   function chartsOn(which) { return store('og_charts_' + which) !== '0'; }
   function applyToggle(which) {
@@ -613,6 +615,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     applyToggle(which);
   }
   $('fxTog').addEventListener('click', function () { toggleCharts('fx'); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cf]') : null;
+    if (!b) return;
+    var w = b.getAttribute('data-cf');
+    chartTf[w] = b.getAttribute('data-tf');
+    applyToggle(w);
+  });
   $('auTog').addEventListener('click', function () { toggleCharts('au'); });
 
   /* ---------- Navigation and drawer ---------- */
@@ -682,7 +691,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       ]) : rowsHtml([['Decision', 'No entry logged, watch range only', 'warn']]);
       return '<div class="jcard ' + cls + '">' +
         '<div class="jhead"><b>' + esc(x.pair) + ' · ' + esc(label) + '</b><span class="jres ' + (x.result === 'win' ? 'win' : (x.result === 'loss' ? 'loss' : 'open')) + '">' + resLbl + '</span></div>' +
-        '<div class="jsub">' + esc(String(x.t).slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.mode || '') + '<br>' + esc(x.strategy || '') + '</div>' +
+        '<div class="jsub">' + esc(String(x.t).slice(0, 16).replace('T', ' ')) + ' UTC · ' + esc(x.mode || '') + '<br>' + esc(x.strategy || '') + (x.mtfLine ? '<br>MTF: ' + esc(x.mtfLine) : '') + (x.mtfReason && !x.dir ? '<br>Reason: ' + esc(x.mtfReason) : '') + '</div>' +
         rows +
         rowsHtml([
           ['Confluence', (x.dir ? (x.conf || 0) + '% · ' : '') + 'Bullish ' + (x.bull || 0) + ' | Bearish ' + (x.bear || 0), x.dir ? (x.conf >= 70 ? 'ok' : (x.conf >= 50 ? 'warn' : 'bad')) : 'warn'],
@@ -737,7 +746,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       var j = r.json;
       if (!j || !j.values || !j.values.length) throw new Error(j && j.message ? j.message : 'No candle data returned');
       return j.values.slice().reverse().map(function (v) {
-        return { h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close) };
+        return { o: parseFloat(v.open), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close) };
       }).filter(function (x) { return isFinite(x.h) && isFinite(x.l) && isFinite(x.c); });
     });
   }
@@ -773,6 +782,80 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var k = 2 / (period + 1), e = vals[0];
     for (var i = 1; i < vals.length; i++) e = vals[i] * k + e * (1 - k);
     return e;
+  }
+  var MTF = [
+    { key: 'm1', iv: '1min', n: 60, label: '1M' },
+    { key: 'm5', iv: '5min', n: 60, label: '5M' },
+    { key: 'm15', iv: '15min', n: 60, label: '15M' },
+    { key: 'h1', iv: '1h', n: 60, label: '1H' },
+    { key: 'h4', iv: '4h', n: 60, label: '4H' }
+  ];
+  function fetchMtf(pair) {
+    return Promise.all(MTF.map(function (t) {
+      return fetchCandles(tdSymbol(pair), t.iv, t.n).then(function (c) { return { tf: t, c: c }; }, function (e) { return { tf: t, err: (e && e.message) || 'failed' }; });
+    }));
+  }
+  // Per-timeframe read: trend (EMA9 vs EMA21), position in the window range, and the last swing structure.
+  function tfRead(c, dp) {
+    var closes = c.map(function (x) { return x.c; });
+    var last = closes[closes.length - 1];
+    var e9 = emaOf(closes, 9), e21 = emaOf(closes, 21);
+    var trend = e9 > e21 && last > e21 ? 'Bullish' : (e9 < e21 && last < e21 ? 'Bearish' : 'Neutral');
+    var hi = Math.max.apply(null, c.map(function (x) { return x.h; }));
+    var lo = Math.min.apply(null, c.map(function (x) { return x.l; }));
+    var pos = hi > lo ? Math.round((last - lo) / (hi - lo) * 100) : 50;
+    var sH = [], sL = [];
+    for (var j = 2; j < c.length - 2; j++) {
+      if (c[j].h > c[j - 1].h && c[j].h > c[j - 2].h && c[j].h >= c[j + 1].h && c[j].h >= c[j + 2].h) sH.push({ i: j, v: c[j].h });
+      if (c[j].l < c[j - 1].l && c[j].l < c[j - 2].l && c[j].l <= c[j + 1].l && c[j].l <= c[j + 2].l) sL.push({ i: j, v: c[j].l });
+    }
+    var lastH = sH.length ? sH[sH.length - 1] : null, lastL = sL.length ? sL[sL.length - 1] : null;
+    var structure = 'Range';
+    if (lastH && last > lastH.v) structure = 'BOS up (body above swing high)';
+    else if (lastL && last < lastL.v) structure = 'BOS down (body below swing low)';
+    else if (trend === 'Bullish' && lastL && last > lastL.v) structure = 'Higher low holding';
+    else if (trend === 'Bearish' && lastH && last < lastH.v) structure = 'Lower high holding';
+    var ob = null;
+    // Order block: last opposite candle before the most recent impulse candle
+    for (var k = c.length - 3; k >= 1 && !ob; k--) {
+      if (!c[k + 1] || !isFinite(c[k + 1].o)) continue;
+      var mv = c[k + 1].c - c[k + 1].o;
+      if (Math.abs(mv) > 0) {
+        var opp = (mv > 0 && c[k].c < c[k].o) ? 'bull' : ((mv < 0 && c[k].c > c[k].o) ? 'bear' : null);
+        if (opp) ob = { side: opp, lo: c[k].l, hi: c[k].h };
+      }
+    }
+    var swingLo = sL.length ? sL[sL.length - 1].v : lo, swingHi = sH.length ? sH[sH.length - 1].v : hi;
+    return { last: last, trend: trend, pos: pos, structure: structure, ob: ob, hi: hi, lo: lo, swingLo: swingLo, swingHi: swingHi, dp: dp };
+  }
+  function mtfAnalysis(pair, rows) {
+    var dp = decimalsFor(pair);
+    var out = {};
+    rows.forEach(function (r) {
+      out[r.tf.key] = r.c ? tfRead(r.c, dp) : null;
+      out[r.tf.key + 'Err'] = r.err || null;
+    });
+    var order = ['h4', 'h1', 'm15', 'm5', 'm1'];
+    var bull = 0, bear = 0, ok = 0;
+    order.forEach(function (k) { var t = out[k]; if (!t) return; ok++; if (t.trend === 'Bullish') bull++; if (t.trend === 'Bearish') bear++; });
+    var htfB = out.h4 && out.h1 && out.h4.trend === 'Bullish' && out.h1.trend === 'Bullish';
+    var htfS = out.h4 && out.h1 && out.h4.trend === 'Bearish' && out.h1.trend === 'Bearish';
+    var ltfB = out.m15 && out.m15.trend === 'Bullish';
+    var ltfS = out.m15 && out.m15.trend === 'Bearish';
+    var dir = 0, reason = '';
+    if (htfB && ltfB) dir = 1; else if (htfS && ltfS) dir = -1;
+    if (!ok) reason = 'No candle data';
+    else if (!dir) {
+      if (out.h4 && out.h1 && out.h4.trend !== out.h1.trend && out.h4.trend !== 'Neutral' && out.h1.trend !== 'Neutral') reason = 'HTF divergence: H4 ' + out.h4.trend + ' vs H1 ' + out.h1.trend;
+      else if (out.h1 && out.m15 && out.h1.trend !== 'Neutral' && out.m15.trend !== 'Neutral' && out.h1.trend !== out.m15.trend) reason = 'HTF/LTF divergence: H1 ' + out.h1.trend + ' vs M15 ' + out.m15.trend;
+      else if (out.h1 && out.h1.trend === 'Neutral') reason = 'Range-bound: H1 neutral, no clear trend';
+      else reason = 'Timeframes not aligned';
+    }
+    var line = order.filter(function (k) { return out[k]; }).map(function (k) {
+      var t = out[k]; return (k === 'h4' ? 'H4' : k === 'h1' ? 'H1' : k === 'm15' ? 'M15' : k === 'm5' ? 'M5' : 'M1') + ': ' + t.trend;
+    }).join(' | ');
+    var status = dir > 0 ? 'High confluence bullish alignment' : (dir < 0 ? 'High confluence bearish alignment' : 'No alignment');
+    return { tf: out, dir: dir, reason: reason, line: line, status: status, ok: ok, bull: bull, bear: bear };
   }
   function liveMeters(c, pair, d) {
     var s = sessionState(d);
@@ -913,11 +996,27 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var hint = (r.status === 401 || r.status === 403) ? 'invalid or unauthorized key' : (r.status === 429 ? 'rate limit or quota exceeded' : (r.status >= 500 ? 'provider server error' : ''));
     return code + (hint ? ' · ' + hint : '') + (msg ? ' · ' + msg.slice(0, 140) : '');
   }
-  function consensusFor(pair, m) {
-    var prompt = 'You are a disciplined forex and gold analyst. Using only these figures for ' + pair + ': price ' + m.sr.last +
-      ', nearest support ' + m.sr.support + ', nearest resistance ' + m.sr.resistance + ', ATR ' + m.atr +
-      ', volatility ' + m.vol.pct + '%, rule-based trend ' + m.sig.bias.label +
-      '. Reply with one word first: BULLISH, BEARISH or NEUTRAL. Then one short sentence of reason. Not financial advice.';
+  function consensusFor(pair, m, mtf) {
+    var t = mtf.tf;
+    function row(k, lbl) {
+      var x = t[k];
+      if (!x) return lbl + ': no data (' + (t[k + 'Err'] || 'unavailable') + ')';
+      return lbl + ': trend ' + x.trend + ', structure ' + x.structure + ', range position ' + x.pos + '% of last ' + '60 candles' +
+        ', swing high ' + x.swingHi.toFixed(x.dp) + ', swing low ' + x.swingLo.toFixed(x.dp) +
+        (x.ob ? ', last opposite candle zone ' + x.ob.lo.toFixed(x.dp) + '-' + x.ob.hi.toFixed(x.dp) + ' (' + x.ob.side + ')' : '');
+    }
+    var data = [row('h4', 'H4 macro/HTF'), row('h1', 'H1 HTF'), row('m15', 'M15 intermediate'), row('m5', 'M5 micro'), row('m1', 'M1 execution')].join('\n');
+    var prompt = 'You are a disciplined institutional forex and gold analyst. Pair: ' + pair + '. Price ' + m.sr.last + '.\n' +
+      'Analyse these timeframes only (1m, 5m, 15m, 1h, 4h):\n' + data + '\n' +
+      'Rules: H4/H1 give macro trend, HTF bias and order blocks. M15 gives BOS/CHoCH with a body close (Two-Timeframe Sync Law). M5/M1 give liquidity sweeps and the entry trigger. ' +
+      'If timeframes contradict or there is no confluence, the verdict must be NO TRADE / WAIT with the exact reason (e.g. HTF/LTF divergence, range-bound). If aligned, the verdict is SNIPER BUY or SNIPER SELL.\n' +
+      'Reply in exactly this format, one item per line:\n' +
+      'VERDICT: SNIPER BUY | SNIPER SELL | NO TRADE / WAIT\n' +
+      'REASON: one short line\n' +
+      'MTF: H4 ... | H1 ... | M15 ... | M5 ... | M1 ... -> alignment status\n' +
+      'SETUP: setup name (e.g. Snake Trick Liquidity Sweep, Order Flow Retest, VSA Absorption Breakout) or none\n' +
+      'AOI: low - high\nSL: price\nTP1: price\nTP2: price\nTP3: price\nRR: 1:x\n' +
+      'Use only these figures. Not financial advice.';
     return Promise.all(AI_ORDER.map(function (id) {
       var e = entryOf(id), slot = e.keys[e.active];
       var name = (PROVIDERS.filter(function (p) { return p.id === id; })[0] || {}).name || id;
@@ -925,32 +1024,39 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       bumpUsage(id);
       return aiRequest(id, slot.k, prompt).then(function (r) {
         if (r.status === 200 && r.text) {
-          var t = String(r.text).trim();
-          var first = (t.split(/[\s,.:;\-*]+/)[0] || '').toUpperCase();
-          var v = first.indexOf('BULL') === 0 ? 'BULLISH' : (first.indexOf('BEAR') === 0 ? 'BEARISH' : 'NEUTRAL');
-          return { id: id, name: name, vote: v, detail: t.slice(0, 160), ok: true };
+          var txt = String(r.text);
+          var mv = txt.match(/VERDICT:\s*([^\n]+)/i);
+          var v = mv ? mv[1].toUpperCase() : '';
+          var vote = v.indexOf('SNIPER BUY') !== -1 ? 'SNIPER BUY' : (v.indexOf('SNIPER SELL') !== -1 ? 'SNIPER SELL' : 'NO TRADE / WAIT');
+          var get = function (lbl) { var mm = txt.match(new RegExp(lbl + ':\\s*([^\\n]+)', 'i')); return mm ? mm[1].trim() : ''; };
+          return { id: id, name: name, vote: vote, ok: true, reason: get('REASON'), mtf: get('MTF'), setup: get('SETUP'), aoi: get('AOI'), sl: get('SL'), tp1: get('TP1'), tp2: get('TP2'), tp3: get('TP3'), rr: get('RR'), detail: txt.slice(0, 220) };
         }
         return { id: id, name: name, vote: 'ERROR', detail: errorText(r), ok: false };
       }, function (err) { return { id: id, name: name, vote: 'ERROR', detail: String((err && err.message) || err), ok: false }; });
     }));
   }
-  function planOf(pair, gold, m, votes) {
+  function planOf(pair, gold, m, votes, mtf) {
     var dp = decimalsFor(pair);
     var last = m.sr.last, atr = m.atr, sup = m.sr.support, res = m.sr.resistance;
-    var bias = m.sig.bias.label;
-    var dir = bias.indexOf('BULL') !== -1 ? 1 : (bias.indexOf('BEAR') !== -1 ? -1 : 0);
+    var dir = mtf && mtf.dir ? mtf.dir : 0;
     var pip = gold ? 0.1 : (pair.indexOf('JPY') !== -1 ? 0.01 : (dp >= 2 ? 1 : 0.0001));
-    var tally = [{ k: 'Trend: EMA9 vs EMA21', side: dir > 0 ? 'bull' : (dir < 0 ? 'bear' : 'neu') },
-      { k: 'S/R room (position in range)', side: m.sr.pos < 50 ? 'bull' : (m.sr.pos > 50 ? 'bear' : 'neu') }];
+    var tally = [];
+    if (mtf && mtf.tf) {
+      ['h4', 'h1', 'm15', 'm5', 'm1'].forEach(function (k) {
+        var x = mtf.tf[k];
+        if (x) tally.push({ k: 'TF ' + k.toUpperCase() + ' trend', side: x.trend === 'Bullish' ? 'bull' : (x.trend === 'Bearish' ? 'bear' : 'neu') });
+      });
+    }
+    tally.push({ k: 'S/R room (position in range)', side: m.sr.pos < 50 ? 'bull' : (m.sr.pos > 50 ? 'bear' : 'neu') });
     (votes || []).forEach(function (v) {
-      tally.push({ k: 'AI · ' + v.name, side: v.vote === 'BULLISH' ? 'bull' : (v.vote === 'BEARISH' ? 'bear' : 'neu'), skip: !v.ok });
+      tally.push({ k: 'AI · ' + v.name, side: v.vote === 'SNIPER BUY' ? 'bull' : (v.vote === 'SNIPER SELL' ? 'bear' : 'neu'), skip: !v.ok });
     });
     var counted = tally.filter(function (t) { return !t.skip; });
     var bull = counted.filter(function (t) { return t.side === 'bull'; }).length;
     var bear = counted.filter(function (t) { return t.side === 'bear'; }).length;
     var aligned = dir > 0 ? bull : (dir < 0 ? bear : 0);
     var confPct = (counted.length && dir) ? Math.round(aligned / counted.length * 100) : 0;
-    var plan = { dir: dir, dp: dp, pip: pip, last: last, atr: atr, sup: sup, res: res, pos: m.sr.pos, tally: tally, counted: counted, bull: bull, bear: bear, confPct: confPct, votes: votes || [] };
+    var plan = { dir: dir, dp: dp, pip: pip, last: last, atr: atr, sup: sup, res: res, pos: m.sr.pos, tally: tally, counted: counted, bull: bull, bear: bear, confPct: confPct, votes: votes || [], mtf: mtf };
     plan.aoiLo = last - 0.25 * atr; plan.aoiHi = last + 0.25 * atr;
     plan.safeLo = last - dir * 0.5 * atr - 0.15 * atr; plan.safeHi = last - dir * 0.5 * atr + 0.15 * atr;
     if (dir) {
@@ -965,7 +1071,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     }
     return plan;
   }
-  function tradeCardHtml(pair, gold, m, votes) {
+  function tradeCardHtml(pair, gold, m, votes, mtf) {
     var mode = MODES[tradeMode] || MODES.intraday;
     var s = sessionState(new Date());
     var bal = getBalance();
@@ -977,17 +1083,28 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       return head('<div class="tc-badge wait">LIVE DATA NEEDED 🟡</div>') +
         '<p class="tc-note">Entry, stop and target levels need live candles. Add a Twelve Data key in API Keys, then press ANALYSIS.</p></div>';
     }
-    var p = planOf(pair, gold, m, votes);
+    var p = planOf(pair, gold, m, votes, mtf);
     var f = function (n) { return n.toFixed(p.dp); };
     var pipsOf = function (x) { return (Math.abs(x - p.last) / p.pip).toFixed(1); };
     var vs = volStatus(m.vol.pct);
     var dir = p.dir;
-    var badge = dir > 0 ? '<div class="tc-badge long">SNIPER LONG 🟢</div>'
-      : (dir < 0 ? '<div class="tc-badge short">SNIPER SHORT 🔴</div>' : '<div class="tc-badge wait">NO TRADE / WAIT 🟡</div>');
-    var sub = dir > 0 ? 'Trend and levels point up. Buy only from the AOI after a confirmed M15 close, not into resistance.'
-      : (dir < 0 ? 'Trend and levels point down. Sell only from the AOI after a confirmed M15 close, not into support.'
-      : 'Trend is neutral. Fake breakouts are likely here. Do not chase. Wait for BOS or CHoCH with a body close.');
-    var html = head(badge) + '<p class="tc-note">' + esc(sub) + '</p>';
+    var badge = dir > 0 ? '<div class="tc-badge long">SNIPER BUY 🟢</div>'
+      : (dir < 0 ? '<div class="tc-badge short">SNIPER SELL 🔴</div>' : '<div class="tc-badge wait">NO TRADE / WAIT 🟡</div>');
+    var html = head(badge);
+    if (mtf) {
+      html += '<div class="mtf-align">MTF ALIGNMENT · ' + esc(mtf.line || 'no data') + ' -> ' + esc(mtf.status) + '</div>';
+      if (!dir) html += '<p class="tc-note"><b>Reason:</b> ' + esc(mtf.reason || 'timeframes not aligned') + '</p>';
+      html += '<div class="tc-sec">Timeframes</div><table class="mtf-tbl">' + ['h4', 'h1', 'm15', 'm5', 'm1'].map(function (k) {
+        var x = mtf.tf[k], lbl = k === 'h4' ? 'H4' : k === 'h1' ? 'H1' : k === 'm15' ? 'M15' : k === 'm5' ? 'M5' : 'M1';
+        if (!x) return '<tr><td>' + lbl + '</td><td>No data (' + esc(mtf.tf[k + 'Err'] || 'unavailable') + ')</td></tr>';
+        var zone = x.ob ? ' · OB ' + x.ob.lo.toFixed(p.dp) + ' to ' + x.ob.hi.toFixed(p.dp) + ' (' + x.ob.side + ')' : '';
+        return '<tr><td>' + lbl + '</td><td><b class="' + (x.trend === 'Bullish' ? 'ok' : (x.trend === 'Bearish' ? 'bad' : 'warn')) + '">' + esc(x.trend) + '</b> · ' + esc(x.structure) + ' · range ' + x.pos + '%' + esc(zone) + '</td></tr>';
+      }).join('') + '</table>';
+    }
+    var sub = dir > 0 ? 'All timeframes support a buy. Enter only from the AOI after a confirmed M5 or M15 body close.'
+      : (dir < 0 ? 'All timeframes support a sell. Enter only from the AOI after a confirmed M5 or M15 body close.'
+      : 'No strict alignment. Do not trade. Wait for the timeframes to agree.');
+    html += '<p class="tc-note">' + esc(sub) + '</p>';
     if (dir) {
       html += '<div class="tc-aoi"><div class="tc-aoi-t">AREA OF INTEREST · ENTRY ZONE</div>' +
         '<div class="tc-aoi-p">' + f(Math.min(p.aoiLo, p.aoiHi)) + ' – ' + f(Math.max(p.aoiLo, p.aoiHi)) + '</div>' +
@@ -1008,8 +1125,18 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         ['TP3 · 3R runner', f(p.tp3) + ' · ' + pipsOf(p.tp3) + ' pips · 1:3', 'ok']
       ]);
     }
+    if (votes && votes.length) {
+      html += '<div class="tc-sec">AI verdicts · 5 models</div>' + votes.map(function (v) {
+        if (!v.ok) return '<div class="jsub"><b>' + esc(v.name) + '</b>: ' + (v.vote === 'NO KEY' ? 'no key saved' : '<span class="bad">Error · ' + esc(v.detail) + '</span>') + '</div>';
+        var cls = v.vote === 'SNIPER BUY' ? 'ok' : (v.vote === 'SNIPER SELL' ? 'bad' : 'warn');
+        var lv = [v.aoi && ('AOI ' + v.aoi), v.sl && ('SL ' + v.sl), v.tp1 && ('TP1 ' + v.tp1), v.tp2 && ('TP2 ' + v.tp2), v.tp3 && ('TP3 ' + v.tp3), v.rr && ('RR ' + v.rr)].filter(Boolean).join(' · ');
+        return '<div class="jsub"><b>' + esc(v.name) + '</b>: <span class="' + cls + '">' + esc(v.vote) + '</span>' +
+          (v.setup ? ' · setup: ' + esc(v.setup) : '') + (v.reason ? '<br>' + esc(v.reason) : '') +
+          (lv ? '<br>' + esc(lv) : '') + (v.mtf ? '<br>' + esc(v.mtf) : '') + '</div>';
+      }).join('');
+    }
     html += '<div class="tc-sec">Strategies used</div>' + rowsHtml([
-      ['EMA9 / EMA21 trend', dir > 0 ? 'Bullish' : (dir < 0 ? 'Bearish' : 'Neutral'), dir > 0 ? 'ok' : (dir < 0 ? 'bad' : 'warn')],
+      ['Multi-timeframe trend (H4, H1, M15, M5, M1)', dir > 0 ? 'Bullish' : (dir < 0 ? 'Bearish' : 'Not aligned'), dir > 0 ? 'ok' : (dir < 0 ? 'bad' : 'warn')],
       ['Swing S/R (last ' + m.sr.candles + ' M15 candles)', 'Sets SL and TP2', ''],
       ['ATR volatility filter', vs.name, m.vol.pct < 75 ? 'ok' : 'bad'],
       ['Session liquidity', s.label, (s.ovl || s.key === 'london' || s.key === 'ny') ? 'ok' : 'warn']
@@ -1019,24 +1146,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         return [t.k, t.side === 'bull' ? 'Bullish' : (t.side === 'bear' ? 'Bearish' : 'Neutral'), t.side === 'bull' ? 'ok' : (t.side === 'bear' ? 'bad' : 'warn')];
       })) +
       '<p class="tc-note"><b>Bullish: ' + p.bull + ' | Bearish: ' + p.bear + ' | Neutral: ' + (p.counted.length - p.bull - p.bear) + '</b> → ' +
-      (dir ? p.confPct + '% confluence for ' + (dir > 0 ? 'LONG' : 'SHORT') : 'no direction yet') + '</p>';
-    html += '<div class="tc-sec">Market structure checks (confirm on chart)</div>' + rowsHtml([
-      ['Market structure: BOS / CHoCH (body close)', 'Confirm on M15', 'warn'],
-      ['Key level: 3-touch S/R', 'Count touches on chart', 'warn'],
-      ['VSA: effort vs result (absorption / distribution)', 'Read chart volume', 'warn'],
-      ['Snake trick / liquidity sweep (fake breakout)', dir > 0 ? 'Sweep of low, close back above = long' : (dir < 0 ? 'Sweep of high, close back below = short' : 'Sweep without follow-through = trap'), 'warn']
-    ]);
-    if (votes && votes.length) {
-      html += '<div class="tc-sec">AI consensus · 5 models</div>' + rowsHtml(votes.map(function (v) {
-        if (!v.ok) return [v.name, v.vote === 'NO KEY' ? 'No key saved' : 'Error: ' + v.detail, v.vote === 'NO KEY' ? 'warn' : 'bad'];
-        return [v.name, v.vote + ' · ' + v.detail, v.vote === 'BULLISH' ? 'ok' : (v.vote === 'BEARISH' ? 'bad' : 'warn')];
-      }));
-    }
-    html += '<div class="tc-sec">Execution checklist</div><ul class="tc-check">' + (dir > 0
-      ? '<li>Wait for an M15 body close rejection inside the AOI before entry.</li><li>Do not chase if the candle closes outside the AOI or beyond the stop.</li><li>Confirm BOS or CHoCH with a body close, not a wick.</li><li>Fake breakout: if price pokes above resistance and closes back inside, do not buy the breakout.</li>'
-      : (dir < 0
-        ? '<li>Wait for an M15 body close rejection inside the AOI before entry.</li><li>Do not chase if the candle closes outside the AOI or beyond the stop.</li><li>Confirm BOS or CHoCH with a body close, not a wick.</li><li>Fake breakout: if price pokes below support and closes back inside, do not sell the breakdown.</li>'
-        : '<li>Do not enter. Trend and levels do not agree.</li><li>Wait for a clean BOS or CHoCH with a body close.</li><li>A wick through S/R that closes back inside is a trap, not a trade.</li><li>Re-run the analysis after the next M15 close.</li>')) + '</ul>';
+      (dir ? p.confPct + '% confluence for ' + (dir > 0 ? 'BUY' : 'SELL') : 'no direction yet') + '</p>';
+    html += '<div class="tc-sec">Execution checklist</div><ul class="tc-check">' + (dir
+      ? '<li>Wait for an M5 or M15 body close rejection inside the AOI before entry.</li><li>Do not chase if the candle closes outside the AOI or beyond the stop.</li><li>Confirm the M1 or M5 liquidity sweep and reclaim before the trigger.</li><li>Fake breakout: a wick through the level that closes back inside is not a breakout.</li>'
+      : '<li>Do not enter. The timeframes do not agree.</li><li>Wait for the H1 and M15 trend to match, with a BOS or CHoCH on a body close.</li><li>Re-run the analysis after the next M15 close.</li>') + '</ul>';
     if (dir) {
       var lots = gold ? (bal * 0.02 / ((p.risk / p.pip) * 10)).toFixed(2) + ' lots (1 lot = 100 oz, $10 per 0.10 pip)' : 'see Risk and lot plan below';
       html += '<div class="tc-sec">Pip math and lot size (2% risk)</div>' + rowsHtml([
@@ -1047,11 +1160,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     }
     html += '<div class="tc-sec">Verdict</div><p class="tc-note"><b>' + (dir
       ? (p.confPct >= 70 ? 'Take the setup at the AOI after confirmation.' : (p.confPct >= 50 ? 'Moderate. Take only with full chart confirmation.' : 'Low confluence. Stand aside.'))
-      : 'Skip. No trade until structure confirms.') + '</b> Confluence is rule based plus AI votes, not a backtested win rate. Confirm VSA and the final entry on your own chart.</p></div>';
+      : 'Skip. No trade until the timeframes align.') + '</b> Rule-based alignment plus AI votes, not a backtested win rate. Confirm the final entry on your own chart.</p></div>';
     return html;
   }
-  function buildReport(pair, gold, m, votes) {
-    return tradeCardHtml(pair, gold, m, votes) + buildReportBase(pair, gold, m);
+  function buildReport(pair, gold, m, votes, mtf) {
+    return tradeCardHtml(pair, gold, m, votes, mtf) + buildReportBase(pair, gold, m);
   }
   function buildReportBase(pair, gold, m) {
 
@@ -1119,7 +1232,6 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       return sm;
     });
   }
-
   function scanHud(out, label, steps) {
     out.hidden = false;
     out.innerHTML = '<div class="hud"><div class="hud-t">AI SCAN · ' + esc(label) + '</div>' +
@@ -1136,31 +1248,34 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var pair = gold ? 'XAUUSD' : fxPair;
     var out = $(gold ? 'auOut' : 'fxOut');
     var which = gold ? 'au' : 'fx';
-    var steps = ['Scanning M15/H1 market structure...', 'Calculating 3-touch S/R and VSA volume profile...',
+    var steps = ['Scanning H4/H1 macro trend and order blocks...', 'Scanning M15 structure and M5/M1 liquidity...',
       'Querying multi-AI consensus (Gemini, Groq, OpenRouter, Mistral, Cloudflare)...', 'Aggregating institutional signal...'];
     scanHud(out, pair, steps);
     hudAdvance(out, 0, steps.length);
     var started = Date.now();
     var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     var meters = refreshMeters(which, pair);
+    var mtfP = fetchMtf(pair);
     wait(900).then(function () { hudAdvance(out, 1, steps.length); return wait(900); })
-      .then(function () { hudAdvance(out, 2, steps.length); return meters; })
-      .then(function (m) {
+      .then(function () { hudAdvance(out, 2, steps.length); return Promise.all([meters, mtfP]); })
+      .then(function (both) {
+        var m = both[0], rows = both[1];
         if (!m) return null;
-        return consensusFor(pair, m).then(function (votes) {
+        var mtf = mtfAnalysis(pair, rows);
+        return consensusFor(pair, m, mtf).then(function (votes) {
           hudAdvance(out, 3, steps.length);
-          return wait(Math.max(0, 3200 - (Date.now() - started))).then(function () { return { m: m, votes: votes }; });
+          return wait(Math.max(0, 3200 - (Date.now() - started))).then(function () { return { m: m, votes: votes, mtf: mtf }; });
         });
       })
       .then(function (res) {
         if (!res) return;
-        showOut(out, buildReport(pair, gold, res.m, res.votes));
-        var p = planOf(pair, gold, res.m, res.votes);
+        showOut(out, buildReport(pair, gold, res.m, res.votes, res.mtf));
+        var p = planOf(pair, gold, res.m, res.votes, res.mtf);
         addJournal({
           id: Date.now(), t: new Date().toISOString(), pair: pair, gold: gold, mode: (MODES[tradeMode] || MODES.intraday).label,
           dir: p.dir, dp: p.dp, last: p.last, aoiLo: p.aoiLo, aoiHi: p.aoiHi, sl: p.sl, tp1: p.tp1, tp2: p.tp2, tp3: p.tp3,
-          rr: p.rr2, conf: p.confPct, bull: p.bull, bear: p.bear,
-          votes: res.votes.map(function (v) { return v.name + ': ' + v.vote; }),
+          rr: p.rr2, conf: p.confPct, bull: p.bull, bear: p.bear, mtfLine: res.mtf.line, mtfReason: res.mtf.reason,
+          votes: res.votes.map(function (v) { return v.name + ': ' + (v.ok ? v.vote : 'error'); }),
           strategy: 'EMA trend · S/R room · ATR filter · AI consensus', result: 'open'
         });
         addHist(gold ? 'Gold' : 'Forex', pair + ' ' + res.m.sig.bias.label);
@@ -1670,6 +1785,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'Last Updated: 04 Dec 2026, 02:30 PM IST · v1.0.6', items: [
+        'One master chart per section: Forex and Gold each show a single chart that follows the selected pair, with 1M, 5M, 15M, 1H and 4H pills. The four-chart grid was removed.',
+        'Multi-timeframe engine: ANALYSIS and GOLD ANALYSIS now fetch 1M, 5M, 15M, 1H and 4H candles and read trend, structure and order-block zones on each.',
+        'Strict signal: SNIPER BUY or SNIPER SELL only when H4, H1 and M15 agree. Otherwise NO TRADE / WAIT with the reason, such as HTF/LTF divergence or range-bound.',
+        'AI verdicts: all five models (Gemini, Groq, OpenRouter, Mistral, Cloudflare) get the full five-timeframe read and return verdict, reason, MTF alignment, setup name, AOI, SL, TP1 to TP3 and R:R. Each model shows its own line or its error.',
+        'Trade journal shows the MTF alignment and the reason for each saved analysis.'
+      ] },
       { d: 'Last Updated: 04 Dec 2026, 02:05 PM IST · v1.0.5', items: [
         'Trade Journal: every ANALYSIS or GOLD ANALYSIS run is saved as a card with direction, entry zone, stop, TP1 to TP3, reward to risk, confluence and AI votes. Mark each trade win, loss or open.',
         'Trade card redesigned: SNIPER LONG, SNIPER SHORT or NO TRADE badge, glowing AOI entry zone, 0.8 ATR stop beyond structure, TP1 1:1, TP2 structure, TP3 3R, Bullish vs Bearish confluence tally, strategies used, market structure checks and an execution checklist.',
