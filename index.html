@@ -794,7 +794,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       renderMeters(which, sm0, 'Session view', 'Connect a Twelve Data key in API Keys to drive these meters from live candles. Showing session-based meters.');
       return Promise.resolve(sm0);
     }
-    renderMeters(which, sessionMeters(new Date()), 'Loading live', 'Loading live candles for ' + pair + '&');
+    renderMeters(which, sessionMeters(new Date()), 'Loading live', 'Loading live candles for ' + pair + '...');
     return fetchCandles(tdSymbol(pair), '15min', 30).then(function (c) {
       if (!c || c.length < 20) throw new Error('Not enough candle data');
       return liveMeters(c, pair, new Date());
@@ -817,7 +817,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var out = $(gold ? 'auOut' : 'fxOut');
     var which = gold ? 'au' : 'fx';
     showOut(out, '<div class="sig"><b>' + esc(pair) + '</b><span class="tg wait">READING</span></div><p class="note">' +
-      (getKey('twelve') ? 'Reading live candles&' : 'Calculating session meters&') + '</p>');
+      (getKey('twelve') ? 'Reading live candles...' : 'Calculating session meters...') + '</p>');
     refreshMeters(which, pair).then(function (m) {
       if (!m) return;
       showOut(out, buildReport(pair, gold, m));
@@ -1017,7 +1017,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var e = entryOf(id), slot = e.keys[idx];
     if (!slot || !TESTS[id]) return;
     btn.disabled = true;
-    btn.textContent = 'Testing&';
+    btn.textContent = 'Testing...';
     TESTS[id](slot.k).catch(function () {
       return { state: 'warn', text: 'Could not reach provider from this browser' };
     }).then(function (res) {
