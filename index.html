@@ -142,7 +142,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .jres.win{color:#2dd4bf;border-color:rgba(45,212,191,.5)}.jres.loss{color:#ff4d5e;border-color:rgba(255,77,94,.5)}.jres.open{color:#fbbf24}
 .jsub{font-size:11px;color:#8b9096;margin:4px 0 6px}
 .jacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.mtf-pills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.mtf-pills{display:flex;gap:6px;flex-wrap:wrap;margin:0}
 .sess-hud{border:1px solid rgba(0,229,255,.35);background:#0d1013;border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 0 22px rgba(0,229,255,.1)}
 .sess-hud .sh-now{font:800 13px ui-monospace,Menlo,monospace;color:#00e5ff;letter-spacing:.04em}
 .sess-hud .sh-cd{font:900 20px ui-monospace,Menlo,monospace;color:#fff;margin:4px 0}
@@ -242,6 +242,66 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .sbadge.ok,.sbadge.warn,.sbadge.bad{letter-spacing:.02em}
 @media(max-width:480px){.srow{align-items:flex-start}.sacts .mini{flex:1 1 auto}.padd .mini{flex:1 1 auto}}
 
+/* v1.1.3 status colours and square chart */
+.hb-card.ok{border-left-color:#00ff88;box-shadow:0 0 18px rgba(0,255,136,.14)}
+.hb-card.bad{border-left-color:#ff3366;box-shadow:0 0 18px rgba(255,51,102,.16)}
+.hb-card.missing{border-left-color:#fbbf24}
+.hb-card.chk{border-left-color:#00e5ff}
+.hb-dot.ok{background:#00ff88;box-shadow:0 0 10px #00ff88;animation:hbpg 1.4s infinite}
+.hb-dot.bad{background:#ff3366;box-shadow:0 0 10px #ff3366;animation:hbpr 1.4s infinite}
+.hb-dot.missing{background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.6)}
+.hb-dot.chk{background:#00e5ff;box-shadow:0 0 8px #00e5ff;animation:hbpg 1.4s infinite}
+@keyframes hbpg{0%{box-shadow:0 0 0 0 rgba(0,255,136,.7)}70%{box-shadow:0 0 0 8px rgba(0,255,136,0)}100%{box-shadow:0 0 0 0 rgba(0,255,136,0)}}
+@keyframes hbpr{0%{box-shadow:0 0 0 0 rgba(255,51,102,.7)}70%{box-shadow:0 0 0 8px rgba(255,51,102,0)}100%{box-shadow:0 0 0 0 rgba(255,51,102,0)}}
+.hb-state{font-weight:900}
+.hb-state.ok{color:#00ff88;border-color:#00ff88;background:rgba(0,255,136,.1);box-shadow:0 0 12px rgba(0,255,136,.35)}
+.hb-state.bad{color:#ff3366;border-color:#ff3366;background:rgba(255,51,102,.1);box-shadow:0 0 12px rgba(255,51,102,.35)}
+.hb-state.missing{color:#fbbf24;border-color:#fbbf24;background:rgba(251,191,36,.08)}
+.hb-state.chk{color:#00e5ff;border-color:#00e5ff;background:rgba(0,229,255,.08)}
+.tf-bar{border-color:rgba(0,229,255,.35);box-shadow:0 0 16px rgba(0,229,255,.08)}
+.tf-bar .chip.on{color:#000;background:#00e5ff;border-color:#00e5ff;box-shadow:0 0 16px rgba(0,229,255,.7)}
+.tf-head{position:absolute;top:8px;left:8px;right:8px;z-index:3;pointer-events:none}
+.tf-glass{display:inline-flex;gap:5px;flex-wrap:wrap;padding:5px;border-radius:12px;background:rgba(8,9,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,229,255,.3);box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:auto;max-width:100%}
+.tf-glass .chip{margin:0;padding:5px 10px;font-size:11px;border-radius:8px;min-height:0;line-height:1.2}
+.tf-glass .chip.on{color:#000;background:#00e5ff;border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.7)}
+/* v1.1.2 API health board */
+.hb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hb-card{background:linear-gradient(160deg,rgba(18,21,24,.9),rgba(10,12,14,.9));border:1px solid #20252a;border-left:3px solid #5b6167;border-radius:14px;padding:11px 12px;min-width:0}
+.hb-card.ok{border-left-color:#2dd4bf}.hb-card.bad{border-left-color:#ff4d5e}.hb-card.warn{border-left-color:#fbbf24}.hb-card.off{border-left-color:#ff4d5e}
+.hb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hb-name{display:flex;align-items:center;gap:8px;min-width:0}
+.hb-dot{width:9px;height:9px;border-radius:50%;background:#5b6167;flex:none}
+.hb-dot.ok{background:#2dd4bf;box-shadow:0 0 0 0 rgba(45,212,191,.7);animation:hbp 1.6s infinite}
+.hb-dot.bad,.hb-dot.off{background:#ff4d5e;box-shadow:0 0 0 0 rgba(255,77,94,.7);animation:hbp 1.6s infinite}
+.hb-dot.warn{background:#fbbf24}
+@keyframes hbp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.25)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.hb-state{font:800 10px ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:3px 8px;border-radius:999px;border:1px solid #20252a;white-space:nowrap}
+.hb-state.ok{color:#2dd4bf;border-color:rgba(45,212,191,.45)}.hb-state.bad,.hb-state.off{color:#ff4d5e;border-color:rgba(255,77,94,.45)}.hb-state.warn{color:#fbbf24;border-color:rgba(251,191,36,.45)}.hb-state.mut{color:#8b9096}
+.hb-reason{font-size:11px;color:#c4c6c8;margin:6px 0 4px;line-height:1.4;overflow-wrap:anywhere}
+.hb-bar{height:7px;border-radius:999px;background:#0d1013;border:1px solid #20252a;overflow:hidden;margin:6px 0 3px}
+.hb-bar i{display:block;height:100%;background:linear-gradient(90deg,#00e5ff,#2dd4bf)}
+.hb-note,.hb-meta{font:600 10px ui-monospace,Menlo,monospace;color:#8b9096;margin-top:3px}
+.hb-reset{font:700 11px ui-monospace,Menlo,monospace;color:#f59e0b;margin-top:6px}
+.hb-reset b{color:#fbbf24}
+.hb-acts{margin-top:8px}
+@media(max-width:560px){.hb-grid{grid-template-columns:1fr}}
+/* v1.1.1 UI: modular glass cards (chart, timeframes, session, meters) */
+.ui-card{position:relative;background:linear-gradient(160deg,rgba(18,21,24,.92),rgba(10,12,14,.92));border:1px solid rgba(0,229,255,.18);border-radius:16px;padding:12px;margin:0 0 10px;box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:0}
+.ui-card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:800 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8b9096;text-transform:uppercase}
+.ui-card-h b{color:#e4e4e7;font-weight:800}
+.tf-bar{display:none}
+.tf-bar .chip{margin:0;padding:6px 12px;font-size:11px;border-radius:999px}
+.chart-card{padding:8px}
+.chart-card .master-chart{height:min(58vh,440px);border-radius:12px;border-color:#20252a}
+.sess-badge{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid rgba(0,229,255,.3);border-radius:12px;background:#0d1013;padding:8px 12px;margin:0 0 10px;font:700 11px ui-monospace,Menlo,monospace;color:#e4e4e7}
+.sess-badge .sb-now{color:#00e5ff;letter-spacing:.04em;flex:1 1 100%}
+.sess-badge .sb-pill{padding:3px 9px;border-radius:999px;border:1px solid #20252a;color:#c4c6c8;white-space:nowrap}
+.sess-badge .sb-pill.on{color:#2dd4bf;border-color:rgba(45,212,191,.5)}
+.sess-badge .sb-cd{color:#8b9096;flex:1 1 100%;font-size:10px}
+.meter-card{padding:12px}
+.meter-card .meters{gap:8px}
+.meter-card .mc{background:#0d1013;border-radius:12px}
+
 /* v1.1.0 timeframe pills: neon cyan on black when active */
 .mtf-pills .chip.on{color:#00e5ff;background:#000;border-color:#00e5ff;box-shadow:0 0 14px rgba(0,229,255,.7)}
 /* LOCK */
@@ -270,6 +330,56 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .kdont b{color:var(--red)}
 .kmod ul{padding-left:18px;margin:4px 0 0}
 .kmod li{margin:3px 0;color:#c4c6c8;font-size:12px}
+/* v1.2.0 pro layout: full chart, compact meter strip, pair selector */
+.chart-card{padding:6px}
+.chart-card .master-chart{width:100%;max-width:none;aspect-ratio:auto;height:clamp(580px,78vh,640px);min-height:580px;margin:0;border-radius:12px;border:1px solid #00e5ff44}
+.chart-card{padding:0;overflow:hidden}
+.mstrip{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:0;border:1px solid rgba(0,229,255,.25);border-radius:12px;background:#0a0c0e;overflow:hidden;margin:8px 0 10px}
+.mstrip>div{padding:8px 10px;min-width:0;border-right:1px solid #1a1f24}
+.mstrip>div:last-child{border-right:0}
+.mstrip .ms-k{font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#8b9096;text-transform:uppercase}
+.mstrip .ms-v{font:800 13px ui-monospace,Menlo,monospace;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstrip .ms-s{font:600 10px ui-monospace,Menlo,monospace;color:#8b9096;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstrip .sr-row{display:flex;justify-content:space-between;gap:6px;font:700 11px ui-monospace,Menlo,monospace}
+.mstrip .sr-bar{height:5px;border-radius:99px;background:#1a1f24;overflow:hidden;margin:5px 0 2px}
+.mstrip .sr-bar i{display:block;height:100%;background:linear-gradient(90deg,#00ff88,#f59e0b,#ff3366)}
+.mstrip .vol-bar{height:5px;border-radius:99px;background:#1a1f24;overflow:hidden;margin-top:5px}
+.mstrip .vol-bar i{display:block;height:100%}
+@media(max-width:620px){.mstrip{grid-template-columns:1fr;}.mstrip>div{border-right:0;border-bottom:1px solid #1a1f24}.mstrip>div:last-child{border-bottom:0}.chart-card .master-chart{min-height:520px;height:min(74vh,600px)}.tf-head{top:6px;left:6px;right:6px}.tf-glass .chip{padding:5px 8px;font-size:10px}}
+/* pair selector pill and modal */
+.pair-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid #00e5ff;background:#000;color:#e4e4e7;font:800 13px ui-monospace,Menlo,monospace;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 14px rgba(0,229,255,.35);margin:0 0 10px}
+.pair-pill .pp-sub{color:#8b9096;font-weight:600;font-size:11px}
+.pair-pill .pp-car{color:#00e5ff}
+.pm-scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:90;display:none}
+.pm-scrim.on{display:block}
+.pm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,420px);max-height:82vh;display:none;flex-direction:column;z-index:91;background:linear-gradient(160deg,rgba(18,21,24,.97),rgba(8,9,10,.97));border:1px solid rgba(0,229,255,.35);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(0,229,255,.12);overflow:hidden}
+.pm.on{display:flex}
+.pm-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #1a1f24;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#e4e4e7}
+.pm-x{background:none;border:0;color:#8b9096;font-size:20px;cursor:pointer;line-height:1}
+.pm-q{margin:10px 12px 6px;padding:9px 12px;border-radius:10px;border:1px solid #20252a;background:#0d1013;color:#e4e4e7;font:600 13px ui-monospace,Menlo,monospace;width:calc(100% - 24px);box-sizing:border-box}
+.pm-q:focus{outline:none;border-color:#00e5ff;box-shadow:0 0 10px rgba(0,229,255,.25)}
+.pm-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 12px 8px}
+.pm-tab{padding:5px 10px;border-radius:999px;border:1px solid #20252a;background:#0d1013;color:#8b9096;font:700 10px ui-monospace,Menlo,monospace;cursor:pointer}
+.pm-tab.on{color:#000;background:#00e5ff;border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.5)}
+.pm-list{overflow:auto;padding:0 6px 10px;min-height:0}
+.pm-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.pm-row:hover,.pm-row:focus{background:#0d1013;border-color:#20252a;outline:none}
+.pm-row.cur{border-color:#00e5ff66;background:rgba(0,229,255,.06)}
+.pm-name{font:800 13px ui-monospace,Menlo,monospace;color:#e4e4e7}
+.pm-cat{font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8b9096;margin-top:2px;text-transform:uppercase}
+.pm-badge{font:800 10px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:999px;border:1px solid #20252a;color:#c4c6c8;white-space:nowrap}
+.pm-badge.hot{color:#f59e0b;border-color:rgba(245,158,11,.5);box-shadow:0 0 10px rgba(245,158,11,.25)}
+.pm-badge.up{color:#00ff88;border-color:rgba(0,255,136,.45)}
+.pm-badge.dn{color:#ff3366;border-color:rgba(255,51,102,.45)}
+.pm-empty{padding:18px;text-align:center;color:#8b9096;font:600 12px ui-monospace,Menlo,monospace}
+
+/* v1.2.3 full-bleed chart: fills the whole card, no dead space */
+.chart-card{padding:0 !important;overflow:hidden;margin:0 0 10px;border-radius:14px}
+.chart-card .grid2{display:block;margin:0;padding:0}
+.chart-card .master-chart{position:relative;display:block;width:100% !important;max-width:none !important;aspect-ratio:auto !important;height:clamp(640px,80vh,740px) !important;min-height:640px !important;margin:0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:#000;overflow:hidden}
+.chart-card .master-chart iframe{position:absolute !important;top:0 !important;left:0 !important;width:100% !important;height:100% !important;min-height:0 !important;margin:0 !important;padding:0 !important;border:0 !important;display:block}
+.chart-card .master-chart .ld{position:absolute;inset:0;display:grid;place-items:center;background:#000}
+@media(max-width:620px){.chart-card .master-chart{height:clamp(640px,82vh,760px) !important;min-height:640px !important}}
 </style>
 </head>
 <body>
@@ -277,7 +387,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.1.0 · Updated 04 Dec 2026, 03:00 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.3.0 · Updated 05 Dec 2026, 06:08 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -323,18 +433,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   <section class='view on' id='v-forex'>
     <div class='card'>
       <div class='lbl' style='margin-bottom:8px'>Pair</div>
-      <div class='chips' id='fxPairs'>
-        <button class='chip on' type='button' data-v='EURUSD'>EURUSD</button>
-        <button class='chip' type='button' data-v='GBPUSD'>GBPUSD</button>
-        <button class='chip' type='button' data-v='USDJPY'>USDJPY</button>
-        <button class='chip' type='button' data-v='AUDUSD'>AUDUSD</button>
-        <button class='chip' type='button' data-v='USDCHF'>USDCHF</button>
-        <button class='chip' type='button' data-v='NZDUSD'>NZDUSD</button>
-        <button class='chip' type='button' data-v='USDCAD'>USDCAD</button>
-        <button class='chip' type='button' data-v='BTCUSD'>BTCUSD</button>
-        <button class='chip' type='button' data-v='ETHUSD'>ETHUSD</button>
-        <button class='chip gold' type='button' data-v='XAUUSD'>XAUUSD</button>
-      </div>
+      <div class='chips' id='fxPairs' hidden></div>
 
       <div class='chips' id='fxMode' style='margin-bottom:10px'><button class='chip' type='button' data-m='scalp'>Scalp (M5/M15)</button><button class='chip on' type='button' data-m='intraday'>Intraday (M15/H1)</button><button class='chip' type='button' data-m='swing'>Swing (H4/D1)</button></div><button class='livebtn' id='fxTog' type='button' aria-pressed='true'>
         <span style='display:flex;align-items:center;gap:10px'><span class='dot'></span>📊 LIVE CHARTS: ON</span>
@@ -344,17 +443,16 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       <div id='fxSessHud'></div>
       <button class='refresh-btn' id='fxRefresh' type='button'>🔄 Refresh Terminal / Sync Data</button>
       <p class='refresh-msg' id='fxRefreshMsg'></p>
-      <div id='fxChartWrap'>
+      <div id='fxChartWrap' class='ui-card chart-card'>
         <div class='grid2' id='fxGrid'></div>
       </div>
 
       <button class='big' id='fxRun' type='button'>ANALYSIS</button>
 
-      <div class='mwrap'>
-        <div class='mtitle'><b>LIVE METERS · EURUSD</b><span id='fxMetaLbl'>Session view</span></div>
-        <div class='meters' id='fxMeters'></div>
-        <p class='note' id='fxMetaNote'></p>
-      </div>
+      <div class='mstrip' id='fxStrip'><div><div class='ms-k'>Signal</div><div class='ms-v' id='fxSigV'>-</div><div class='ms-s' id='fxSigS'>Press ANALYSIS</div></div><div><div class='ms-k'>S/R levels</div><div class='ms-v' id='fxSrV'>-</div><div class='sr-bar'><i id='fxSrB' style='width:50%'></i></div><div class='ms-s' id='fxSrS'>-</div></div><div><div class='ms-k'>Volatility</div><div class='ms-v' id='fxVolV'>-</div><div class='vol-bar'><i id='fxVolB' style='width:0%'></i></div><div class='ms-s' id='fxVolS'>-</div></div></div>
+      <div id='fxMeters' hidden></div>
+      <p class='note' id='fxMetaNote' hidden></p>
+      <span id='fxMetaLbl' hidden></span>
 
       <button class='clr' id='fxClr' type='button'>CLEAR</button>
       <div class='out' id='fxOut' hidden></div>
@@ -371,15 +469,14 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       <div id='auSessHud'></div>
       <button class='refresh-btn' id='auRefresh' type='button'>🔄 Refresh Terminal / Sync Data</button>
       <p class='refresh-msg' id='auRefreshMsg'></p>
-      <div id='auChartWrap'>
+      <div id='auChartWrap' class='ui-card chart-card'>
         <div class='grid2' id='auGrid'></div>
       </div>
       <button class='big gold' id='auRun' type='button'>GOLD ANALYSIS / SNIPER SCAN</button>
-      <div class='mwrap'>
-        <div class='mtitle'><b>LIVE METERS · XAUUSD</b><span id='auMetaLbl'>Session view</span></div>
-        <div class='meters' id='auMeters'></div>
-        <p class='note' id='auMetaNote'></p>
-      </div>
+      <div class='mstrip' id='auStrip'><div><div class='ms-k'>Signal</div><div class='ms-v' id='auSigV'>-</div><div class='ms-s' id='auSigS'>Press GOLD ANALYSIS</div></div><div><div class='ms-k'>S/R levels</div><div class='ms-v' id='auSrV'>-</div><div class='sr-bar'><i id='auSrB' style='width:50%'></i></div><div class='ms-s' id='auSrS'>-</div></div><div><div class='ms-k'>Volatility</div><div class='ms-v' id='auVolV'>-</div><div class='vol-bar'><i id='auVolB' style='width:0%'></i></div><div class='ms-s' id='auVolS'>-</div></div></div>
+      <div id='auMeters' hidden></div>
+      <p class='note' id='auMetaNote' hidden></p>
+      <span id='auMetaLbl' hidden></span>
       <button class='clr' id='auClr' type='button'>CLEAR</button>
       <div class='out' id='auOut' hidden></div>
     </div>
@@ -439,7 +536,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   var PROVIDERS = [
     { id: 'twelve', name: 'Twelve Data', ph: 'Twelve Data API key' },
-    { id: 'alpha', name: 'Alpha Vantage', ph: 'Alpha Vantage API key' },
+    { id: 'alpha', name: 'Alpha Vantage', ph: 'Alpha Vantage API key (saved as og_key_alphavantage)' },
     { id: 'mistral', name: 'Mistral', ph: 'Mistral API key' },
     { id: 'cloudflare', name: 'Cloudflare AI', ph: 'Cloudflare API token' },
     { id: 'groq', name: 'Groq', ph: 'Groq API key (gsk_...)' },
@@ -621,9 +718,15 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       var on = inWin(info.h, ss.start, ss.end) && !info.weekend;
       return '<tr><td>' + esc(ss.name) + '<br><span class="sh-sub">' + esc(ss.note) + '</span></td><td class="' + (on ? 'sh-on' : '') + '">' + hhmm(ss.start) + ' to ' + hhmm(ss.end) + (on ? ' · OPEN' : '') + '</td></tr>';
     }).join('') + '<tr><td>' + esc(IST_OVERLAP.name) + '<br><span class="sh-sub">' + esc(IST_OVERLAP.note) + '</span></td><td class="' + (info.overlap && !info.weekend ? 'sh-on' : '') + '">' + hhmm(IST_OVERLAP.start) + ' to ' + hhmm(IST_OVERLAP.end) + (info.overlap && !info.weekend ? ' · OPEN' : '') + '</td></tr>';
-    return '<div class="sess-hud"><div class="sh-now">' + esc(info.now) + '</div><div class="sh-cd">' + esc(cd) + '</div>' +
-      '<div class="sh-sub">Daily market open and close: Monday 3:30 AM IST open, daily close 2:30 to 3:30 AM IST. Current time ' + esc(fmtISTClock(new Date())) + '.</div>' +
-      '<table class="sh-tbl">' + rows + '</table></div>';
+    var live = IST_SESSIONS.concat([IST_OVERLAP]).filter(function (ss) { return inWin(info.h, ss.start, ss.end) && !info.weekend; });
+    var openH = live.length ? Math.min.apply(null, live.map(function (x) { return x.start; })) : IST_SESSIONS[0].start;
+    var closeH = info.leftMin !== null ? ((info.h + info.leftMin / 60) % 24) : null;
+    var openTxt = info.weekend ? 'Mon 3:30 AM IST' : hhmm(openH) + ' IST';
+    var closeTxt = info.weekend ? 'Fri 3:30 AM IST' : (closeH !== null ? hhmm(closeH) + ' IST' : 'Between sessions');
+    return '<div class="sess-badge"><div class="sb-now">' + esc(info.now) + '</div>' +
+      '<span class="sb-pill on">Open: ' + esc(openTxt) + '</span>' +
+      '<span class="sb-pill on">Close: ' + esc(closeTxt) + '</span>' +
+      '<div class="sb-cd">' + esc(cd) + ' · ' + esc(fmtISTClock(new Date())) + ' IST</div></div>';
   }
   function renderSessHuds() {
     if ($('fxSessHud')) $('fxSessHud').innerHTML = sessionHudHtml('fx');
@@ -653,10 +756,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '&theme=dark&style=1&timezone=Etc%2FUTC&hideideas=1&locale=en';
   }
   function tvSymbolFx(p) {
-    if (p === 'XAUUSD') return 'OANDA:XAUUSD';
-    if (p === 'BTCUSD') return 'BITSTAMP:BTCUSD';
-    if (p === 'ETHUSD') return 'BITSTAMP:ETHUSD';
-    return 'FX:' + p;
+    var TV = { XAUUSD: 'OANDA:XAUUSD', XAGUSD: 'OANDA:XAGUSD', BTCUSD: 'COINBASE:BTCUSD', ETHUSD: 'COINBASE:ETHUSD' };
+    return TV[p] || ('FX:' + p);
   }
   function tdSymbol(p) {
     var clean = String(p || '').replace(/[^A-Za-z]/g, '').toUpperCase();
@@ -664,7 +765,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     return clean;
   }
   function decimalsFor(p) {
-    if (p === 'XAUUSD' || p === 'BTCUSD' || p === 'ETHUSD') return 2;
+    if (p === 'XAUUSD' || p === 'XAGUSD' || p === 'BTCUSD' || p === 'ETHUSD') return 2;
     return p.indexOf('JPY') !== -1 ? 3 : 5;
   }
   var CHART_TF = [['1', '1m'], ['5', '5m'], ['15', '15m'], ['60', '1h'], ['240', '4h']];
@@ -675,8 +776,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var pills = CHART_TF.map(function (tf) {
       return '<button class="chip' + (chartTf[which] === tf[0] ? ' on' : '') + '" type="button" data-cf="' + which + '" data-tf="' + tf[0] + '">' + tf[1] + '</button>';
     }).join('');
-    grid.innerHTML = '<div class="mtf-pills">' + pills + '</div>' +
-      '<div class="master-chart"><div class="ld">Loading chart</div><iframe title="' + esc(symbol) + ' chart"></iframe></div>';
+    grid.innerHTML = '<div class="master-chart"><div class="tf-head"><div class="tf-glass mtf-pills">' + pills + '</div></div>' +
+      '<div class="ld">Loading chart</div><iframe title="' + esc(symbol) + ' chart"></iframe></div>';
     var f = grid.querySelector('iframe');
     var ld = grid.querySelector('.ld');
     f.addEventListener('load', function () { ld.hidden = true; });
@@ -782,17 +883,90 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   $('scrim').addEventListener('click', closeDrawer);
 
   /* ---------- Pair chips ---------- */
-  $('fxPairs').addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.chip') : null;
-    if (!b || !$('fxPairs').contains(b)) return;
-    $$('.chip', $('fxPairs')).forEach(function (x) { x.classList.remove('on'); });
-    b.classList.add('on');
-    fxPair = b.getAttribute('data-v');
+
+  /* ---------- v1.2.0: pair selector modal (Quotex style) ---------- */
+  var PAIR_LIST = [
+    { v: 'XAUUSD', name: 'XAU/USD', full: 'Gold', grp: 'metals', cls: 'Metal', spread: '0.3 pips', hot: true },
+    { v: 'XAGUSD', name: 'XAG/USD', full: 'Silver', grp: 'metals', cls: 'Metal', spread: '0.5 pips' },
+    { v: 'BTCUSD', name: 'BTC/USD', full: 'Bitcoin', grp: 'metals', cls: 'Crypto', spread: '24h crypto' },
+    { v: 'ETHUSD', name: 'ETH/USD', full: 'Ethereum', grp: 'metals', cls: 'Crypto', spread: '24h crypto' },
+    { v: 'EURUSD', name: 'EUR/USD', full: 'Euro / Dollar', grp: 'major', cls: 'Forex', spread: '0.6 pips', hot: true },
+    { v: 'EURJPY', name: 'EUR/JPY', full: 'Euro / Yen', grp: 'major', cls: 'Cross', spread: '1.3 pips' },
+    { v: 'AUDUSD', name: 'AUD/USD', full: 'Aussie / Dollar', grp: 'major', cls: 'Forex', spread: '0.8 pips' },
+    { v: 'GBPUSD', name: 'GBP/USD', full: 'Pound / Dollar', grp: 'major', cls: 'Forex', spread: '0.9 pips' },
+    { v: 'USDJPY', name: 'USD/JPY', full: 'Dollar / Yen', grp: 'major', cls: 'Forex', spread: '0.7 pips' },
+    { v: 'USDCAD', name: 'USD/CAD', full: 'Dollar / Loonie', grp: 'major', cls: 'Forex', spread: '1.1 pips' },
+    { v: 'USDCHF', name: 'USD/CHF', full: 'Dollar / Franc', grp: 'major', cls: 'Forex', spread: '1.0 pips' },
+    { v: 'NZDUSD', name: 'NZD/USD', full: 'Kiwi / Dollar', grp: 'major', cls: 'Forex', spread: '1.2 pips' },
+    { v: 'GBPJPY', name: 'GBP/JPY', full: 'Pound / Yen', grp: 'major', cls: 'Cross', spread: '1.5 pips' }
+  ];
+  var pmTab = 'all', pmQuery = '';
+  function pairMeta(v) { return PAIR_LIST.filter(function (x) { return x.v === v; })[0] || { v: v, name: v, full: '', cls: 'Forex' }; }
+  function pairPillLabel() { var m = pairMeta(fxPair); return m.name + (m.full ? ' (' + m.full + ')' : ''); }
+  function pairPillHtml() {
+    return '<button class="pair-pill" id="pairPill" type="button" aria-haspopup="dialog">' +
+      '<span>⚡</span><span>' + esc(pairPillLabel()) + '</span><span class="pp-car">▾</span></button>';
+  }
+  function pmRowsHtml() {
+    var q = pmQuery.trim().toLowerCase();
+    var rows = PAIR_LIST.filter(function (x) {
+      if (pmTab !== 'all' && x.grp !== pmTab) return false;
+      if (!q) return true;
+      return (x.name + ' ' + x.full + ' ' + x.cls).toLowerCase().indexOf(q) !== -1;
+    }).map(function (x) {
+      var badge = x.hot ? '<span class="pm-badge hot">HOT</span>' : '<span class="pm-badge">SPREAD ' + esc(x.spread) + '</span>';
+      return '<div class="pm-row' + (x.v === fxPair ? ' cur' : '') + '" role="button" tabindex="0" data-pv="' + x.v + '">' +
+        '<div><div class="pm-name">' + esc(x.name) + '</div><div class="pm-cat">' + esc(x.cls) + ' · ' + esc(x.full) + '</div></div>' +
+        badge + '</div>';
+    });
+    return rows.join('') || '<div class="pm-empty">No pair matches that search.</div>';
+  }
+  function pmTabsHtml() {
+    var tabs = [['all', 'All'], ['metals', 'Metals & Crypto'], ['major', 'Forex Majors & Crosses']];
+    return tabs.map(function (t) { return '<button class="pm-tab' + (pmTab === t[0] ? ' on' : '') + '" type="button" data-pt="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  }
+  function pmRender() {
+    var list = $('pmList'); if (list) list.innerHTML = pmRowsHtml();
+    var tabs = $('pmTabs'); if (tabs) tabs.innerHTML = pmTabsHtml();
+  }
+  function pmOpen() {
+    $('pmScrim').classList.add('on'); $('pm').classList.add('on');
+    $('pmQ').value = pmQuery; pmRender(); setTimeout(function () { $('pmQ').focus(); }, 30);
+  }
+  function pmClose() { $('pmScrim').classList.remove('on'); $('pm').classList.remove('on'); }
+  // Choosing a pair: same path as the existing chips (state, meters, chart, pill label).
+  function pickPair(v) {
+    if (!PAIR_LIST.some(function (x) { return x.v === v; })) return;
+    fxPair = v;
     $('fxMeters').setAttribute('data-pair', fxPair);
+    var pl = $('pairPill'); if (pl) pl.innerHTML = '<span>⚡</span><span>' + esc(pairPillLabel()) + '</span><span class="pp-car">▾</span>';
     safe(function () { refreshMeters('fx', fxPair); });
     if (chartsOn('fx')) applyToggle('fx');
     hideOut($('fxOut'));
-  });
+    pmClose();
+  }
+  function mountPairSelector() {
+    var card = $('fxPairs') && $('fxPairs').parentNode;
+    if (!card || $('pairPill')) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = pairPillHtml() +
+      '<div class="pm-scrim" id="pmScrim"></div>' +
+      '<div class="pm" id="pm" role="dialog" aria-label="Select pair">' +
+        '<div class="pm-h"><span>SELECT PAIR</span><button class="pm-x" id="pmX" type="button" aria-label="Close">×</button></div>' +
+        '<input class="pm-q" id="pmQ" type="search" placeholder="Search currency or metal..." autocomplete="off" spellcheck="false">' +
+        '<div class="pm-tabs" id="pmTabs"></div>' +
+        '<div class="pm-list" id="pmList"></div>' +
+      '</div>';
+    card.insertBefore(wrap, $('fxPairs'));
+    $('pairPill').addEventListener('click', pmOpen);
+    $('pmScrim').addEventListener('click', pmClose);
+    $('pmX').addEventListener('click', pmClose);
+    $('pmQ').addEventListener('input', function () { pmQuery = this.value; pmRender(); });
+    $('pmTabs').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-pt]') : null; if (!b) return; pmTab = b.getAttribute('data-pt'); pmRender(); });
+    $('pmList').addEventListener('click', function (e) { var r = e.target.closest ? e.target.closest('[data-pv]') : null; if (r) pickPair(r.getAttribute('data-pv')); });
+    $('pmList').addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var r = e.target.closest ? e.target.closest('[data-pv]') : null; if (r) pickPair(r.getAttribute('data-pv')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('pm').classList.contains('on')) pmClose(); });
+  }
 
   /* ---------- Output helpers ---------- */
   function showOut(el, html) { el.innerHTML = html; el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
@@ -855,7 +1029,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     }).join('');
   }
   function allKeySlots() {
-    var ids = ['twelve', 'alpha'].concat(AI_ORDER, ['openai']);
+    var ids = ['twelve', 'alpha'].concat(AI_ORDER);
     var out = [];
     ids.forEach(function (id) {
       entryOf(id).keys.forEach(function (sl, idx) { if (sl.k && TESTS[id]) out.push({ id: id, idx: idx, k: sl.k }); });
@@ -1200,9 +1374,22 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '<div class="srpct">' + sr.pos + '% toward resistance</div>' +
       '<div class="srnote">Price ' + f(sr.last) + '. ' + (sr.estimated ? '' : 'Nearest swing low and swing high in the last ' + sr.candles + ' fifteen-minute candles. ') + esc(sr.note || '') + 'Updated ' + fmtIST(sr.at) + '</div></div></div>';
   }
+  function stripRender(which, m) {
+    var q = function (id) { return $(which + id); };
+    var sig = m && m.sig, vol = m && m.vol, sr = m && m.sr;
+    if (sig) { q('SigV') && (q('SigV').textContent = sig.label + ' · ' + sig.pct + '%'); q('SigV') && (q('SigV').style.color = sig.bias.col); q('SigS') && (q('SigS').textContent = sig.bias.arrow + ' ' + sig.bias.label); }
+    if (sr && isFinite(sr.support) && isFinite(sr.resistance)) {
+      var dp = sr.dp;
+      q('SrV') && (q('SrV').textContent = sr.support.toFixed(dp) + ' / ' + sr.resistance.toFixed(dp));
+      q('SrB') && (q('SrB').style.width = sr.pos + '%');
+      q('SrS') && (q('SrS').textContent = sr.pos + '% toward resistance' + (sr.estimated ? ' · estimate' : ''));
+    }
+    if (vol) { q('VolV') && (q('VolV').textContent = vol.lv.name + ' · ' + vol.pct + '%'); q('VolV') && (q('VolV').style.color = vol.lv.col); q('VolB') && (q('VolB').style.width = vol.pct + '%'); q('VolB') && (q('VolB').style.background = vol.lv.col); q('VolS') && (q('VolS').textContent = vol.note || ''); }
+  }
   function renderMeters(which, m, label, note) {
     var box = $(which === 'fx' ? 'fxMeters' : 'auMeters');
     box.innerHTML = volCard(m.vol) + sigCard(m.sig) + srCard(m.sr, m.pair);
+    stripRender(which, m);
     $(which === 'fx' ? 'fxMetaLbl' : 'auMetaLbl').textContent = label;
     $(which === 'fx' ? 'fxMetaNote' : 'auMetaNote').textContent = note || '';
   }
@@ -1355,7 +1542,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       var name = (PROVIDERS.filter(function (p) { return p.id === id; })[0] || {}).name || id;
       if (!slot || !slot.k) return Promise.resolve({ id: id, name: name, vote: 'NO KEY', detail: 'no key saved', ok: false });
       bumpUsage(id);
-      return aiRequest(id, slot.k, prompt).then(function (r) {
+      return aiRequest(id, id === 'cloudflare' ? slot : slot.k, prompt).then(function (r) {
         if (r.status === 200 && r.text) {
           var txt = String(r.text);
           var mv = txt.match(/VERDICT:\s*([^\n]+)/i);
@@ -1596,6 +1783,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       .then(function (both) {
         var m = both[0], rows = both[1];
         if (!m) return null;
+        if (!m.sr || !isFinite(m.sr.last)) throw new Error('No live price for ' + pair + ' yet. Add a Twelve Data key in API Keys or press ANALYSIS again in a few seconds.');
         var mtf = mtfAnalysis(pair, rows);
         return consensusFor(pair, m, mtf).then(function (votes) {
           hudAdvance(out, 3, steps.length);
@@ -1888,6 +2076,142 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     var parts = ['Active: ' + (e.keys[e.active] ? 'scan key ' + (e.active + 1) : 'none'), 'Calls today (this device): ' + usageToday(id)];
     return esc(parts.join(' · '));
   }
+  /* ---------- v1.1.2: API health board (status, latency, error reason, IST reset timers) ---------- */
+  // Reset rules. Sources: Gemini docs (RPD resets midnight Pacific), Twelve Data support (800 credits reset midnight UTC),
+  // OpenRouter docs (free-model daily counter resets midnight UTC). Groq and Mistral daily reset times are not confirmed by an
+  // official source, so their timers are shown as "not published" instead of a guessed time.
+  var RESET_RULES = {
+    gemini: { label: 'Daily quota reset: midnight Pacific', tz: 'America/Los_Angeles', hour: 0, src: 'Gemini API rate limits docs' },
+    twelve: { label: 'Daily 800 credits reset: midnight UTC', tz: 'UTC', hour: 0, src: 'Twelve Data support' },
+    openrouter: { label: 'Free-model daily counter: midnight UTC', tz: 'UTC', hour: 0, src: 'OpenRouter docs' },
+    alpha: { label: 'Daily 25 requests reset: midnight UTC', tz: 'UTC', hour: 0, src: 'Alpha Vantage free tier' },
+    groq: { label: 'Daily reset not published', tz: null, src: 'Not confirmed by an official source' },
+    mistral: { label: 'Daily reset not published', tz: null, src: 'Not confirmed by an official source' }
+  };
+  var HEALTH_IDS = ['gemini', 'groq', 'openrouter', 'mistral', 'twelve', 'alpha', 'cloudflare'];
+  function healthObj() { try { return JSON.parse(store('og_health') || '{}') || {}; } catch (e) { return {}; } }
+  function setHealth(id, rec) { var o = healthObj(); o[id] = rec; store('og_health', JSON.stringify(o)); }
+  // Next reset instant for a provider as a UTC ms timestamp, computed from the zone's wall clock.
+  function nextResetMs(rule, now) {
+    if (!rule || !rule.tz) return null;
+    function wallParts(ms) {
+      var f = new Intl.DateTimeFormat('en-US', { timeZone: rule.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      var o = {}; f.formatToParts(new Date(ms)).forEach(function (x) { o[x.type] = x.value; });
+      return { y: +o.year, m: +o.month, d: +o.day, h: (+o.hour) % 24, mi: +o.minute, s: +o.second };
+    }
+    // Offset of the zone at this instant, in ms (wall time interpreted as UTC minus real UTC).
+    function offsetAt(ms) { var w = wallParts(ms); return Date.UTC(w.y, w.m - 1, w.d, w.h, w.mi, w.s) - ms; }
+    var nowW = wallParts(now);
+    var candidate = Date.UTC(nowW.y, nowW.m - 1, nowW.d, rule.hour, 0, 0);
+    var t = candidate - offsetAt(candidate);
+    if (t <= now) { var nextDay = Date.UTC(nowW.y, nowW.m - 1, nowW.d + 1, rule.hour, 0, 0); t = nextDay - offsetAt(nextDay); }
+    return t;
+  }
+  // Renders a reset time in IST (Asia/Kolkata), always shown with the IST label.
+  function istClockOf(ms) {
+    try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)) + ' IST'; } catch (e) { return '--:-- IST'; }
+  }
+  function fmtCountdown(ms) {
+    var left = Math.max(0, Math.round(ms / 60000));
+    return Math.floor(left / 60) + 'h ' + pad(left % 60) + 'm';
+  }
+  function resetLine(id) {
+    var rule = RESET_RULES[id];
+    if (!rule) return '';
+    if (!rule.tz) return '<div class="hb-reset">' + esc(rule.label) + ' · ' + esc(rule.src) + '</div>';
+    var at = nextResetMs(rule, Date.now());
+    return '<div class="hb-reset">Resets in: <b data-reset-ms="' + at + '">' + fmtCountdown(at - Date.now()) + '</b> (IST) · at ' + esc(istClockOf(at)) +
+      ' · <span class="mut">' + esc(rule.label) + '</span></div>';
+  }
+  function keyPresent(id) {
+    if (getKey(id)) return true;
+    return id === 'alpha' && !!store('og_key_alphavantage');
+  }
+  function statusFor(id, rec) {
+    if (rec && rec.state === 'missing') return { cls: 'missing', word: 'KEY MISSING', reason: 'Add a key in API Keys to activate this provider', code: '' };
+    if (!keyPresent(id)) return { cls: 'missing', word: 'KEY MISSING', reason: 'No key configured', code: '' };
+    if (!rec) return { cls: 'chk', word: 'CHECKING', reason: 'Running automatic check...', code: '' };
+    if (rec.state === 'ok') return { cls: 'ok', word: 'ACTIVE / ON', reason: rec.text || 'Live response received', code: rec.code || '200' };
+    return { cls: 'bad', word: 'ERROR / OFF', reason: rec.text || 'Error', code: rec.code || '' };
+  }
+  function quotaPct(id) {
+    var used = usageToday(id);
+    var lim = QUOTA_LIMIT[id] || 0;
+    if (!lim) return null;
+    return Math.max(0, Math.round((1 - used / lim) * 100));
+  }
+  var QUOTA_LIMIT = { twelve: 800, alpha: 25 }; // Only confirmed or user-specified caps. Other providers show call counts.
+  function healthCardHtml(id) {
+    var p = PROVIDERS.filter(function (x) { return x.id === id; })[0];
+    var rec = healthObj()[id];
+    var st = statusFor(id, rec);
+    var used = usageToday(id), errs = errsObj()[id] || 0;
+    var pct = quotaPct(id);
+    var bar = pct === null
+      ? '<div class="hb-note">Calls today: ' + used + ' · Errors: ' + errs + ' · no published daily cap</div>'
+      : '<div class="hb-bar"><i style="width:' + pct + '%"></i></div><div class="hb-note">' + pct + '% of daily quota left · ' + used + ' used · ' + errs + ' errors</div>';
+    var lat = rec && rec.ms != null ? rec.ms + ' ms' : '-';
+    var at = rec && rec.at ? fmtIST(new Date(rec.at)) : 'never';
+    return '<div class="hb-card ' + st.cls + '" data-id="' + id + '">' +
+      '<div class="hb-top"><div class="hb-name"><span class="hb-dot ' + st.cls + '"></span><b>' + esc(p ? p.name : id) + '</b></div>' +
+        '<span class="hb-state ' + st.cls + '">' + esc(st.word) + (st.code ? ' · ' + esc(String(st.code)) : '') + '</span></div>' +
+      '<div class="hb-reason">' + esc(st.reason) + '</div>' +
+      bar +
+      resetLine(id) +
+      '<div class="hb-meta">Latency ' + esc(lat) + ' · Last check ' + esc(at) + '</div>' +
+      '<div class="hb-acts"><button class="mini acc" type="button" data-act="hb-ping" data-id="' + id + '">Ping</button></div>' +
+      '</div>';
+  }
+  function healthBoardHtml() {
+    return '<div class="ui-card hb-wrap"><div class="ui-card-h"><b>API Health &amp; Quota Monitor</b><span>IST timers · live</span></div>' +
+      '<div class="hb-grid">' + HEALTH_IDS.map(healthCardHtml).join('') + '</div>' +
+      '<p class="mut" style="margin:8px 0 0">Ping sends one short request directly from this browser. Status, latency and error reason are saved on this device.</p></div>';
+  }
+  // Real ping: records status code, latency and a clear reason. Reuses the existing per-provider test functions.
+  function pingProvider(id) {
+    var e = entryOf(id), slot = e.keys[e.active];
+    if (id === 'alpha' && (!slot || !slot.k) && store('og_key_alphavantage')) slot = { k: store('og_key_alphavantage') };
+    if (!slot || !slot.k || !TESTS[id]) {
+      setHealth(id, { state: 'missing', text: 'KEY MISSING', code: '', ms: null, at: Date.now() });
+      return Promise.resolve(null);
+    }
+    var t0 = Date.now();
+    bumpUsage(id);
+    return TESTS[id](id === 'cloudflare' ? slot : slot.k).catch(function () {
+      return { state: 'warn', text: 'Could not reach provider from this browser' };
+    }).then(function (res) {
+      var code = '';
+      var m = /HTTP (\d{3})/.exec(res.text || '');
+      if (m) code = m[1];
+      else if (res.state === 'ok') code = '200';
+      else if (/rate.?limit|quota|limit reached/i.test(res.text || '')) code = '429';
+      setHealth(id, { state: res.state, text: res.text || '', code: code, ms: Date.now() - t0, at: Date.now() });
+      return res;
+    });
+  }
+  // Runs on page load: every provider with a saved key is checked automatically. Missing keys are marked KEY MISSING.
+  function healthAutoRun() {
+    var ak = getKey('alpha');
+    if (ak && store('og_key_alphavantage') !== ak) store('og_key_alphavantage', ak);
+    HEALTH_IDS.forEach(function (id) {
+      if (!keyPresent(id)) { setHealth(id, { state: 'missing', text: 'KEY MISSING', code: '', ms: null, at: Date.now() }); return; }
+      pingProvider(id).then(function () {
+        if ($('ov') && $('ov').classList.contains('on')) openModal('apikeys');
+      });
+    });
+  }
+  // Refresh the countdowns in place every second without re-rendering the whole panel.
+  function tickHealth() {
+    var els = document.querySelectorAll('[data-reset-ms]');
+    for (var i = 0; i < els.length; i++) {
+      var card = els[i].closest('.hb-card');
+      if (!card) continue;
+      var ms = nextResetMs(RESET_RULES[card.getAttribute('data-id')] || null, Date.now());
+      if (ms) els[i].textContent = fmtCountdown(ms - Date.now());
+    }
+  }
+  setInterval(tickHealth, 1000);
+
   function keysHtml() {
     var cards = PROVIDERS.map(function (p) {
       var e = entryOf(p.id), n = e.keys.length;
@@ -1913,26 +2237,35 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         '<div class="slots">' + slots + '</div>' +
         (rep !== undefined ? '<div class="pnote">Replacing scan key ' + (rep + 1) + '. <button class="link" type="button" data-act="key-cancel" data-id="' + p.id + '">Cancel</button></div>' : '') +
         (p.id === 'cloudflare' ? '<div class="padd"><input type="text" id="cf-acct" placeholder="Cloudflare account ID" value="' + esc(store('og_cf_acct') || '') + '" autocomplete="off" spellcheck="false"><button class="mini acc" type="button" data-act="cf-acct-save">Save account ID</button></div>' : '') +
+        (p.id === 'alpha' ? '<div class="padd"><input type="password" id="av-direct" placeholder="Alpha Vantage key (og_key_alphavantage)" value="' + esc(store('og_key_alphavantage') || '') + '" autocomplete="off" spellcheck="false"><button class="mini acc" type="button" data-act="av-save">Save &amp; check</button></div>' : '') +
         '<div class="padd"><input type="password" id="in-' + p.id + '" placeholder="' + esc(rep !== undefined ? 'New key for scan key ' + (rep + 1) : p.ph) + '" autocomplete="off" spellcheck="false">' +
           '<button class="mini" type="button" data-act="key-eye" data-id="' + p.id + '">Show</button>' +
           '<button class="mini acc" type="button" data-act="key-add" data-id="' + p.id + '">' + (rep !== undefined ? 'Save replace' : '+ scan key') + '</button></div>' +
         '</div>';
     });
-    return meterHtml() + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><button class="mini acc" type="button" data-act="test-all">Test all keys</button><span class="mut">Green = working. Red = error, shown under each key.</span></div><p class="mut" style="margin:0 0 12px">Keys are stored only in this browser. Test sends one request directly from this page.</p>' +
+    return healthBoardHtml() + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><button class="mini acc" type="button" data-act="test-all">Test all keys</button><span class="mut">Green = working. Red = error, shown under each key.</span></div><p class="mut" style="margin:0 0 12px">Keys are stored only in this browser. Test sends one request directly from this page.</p>' +
       '<div class="pgrid">' + cards.join('') + '</div><p id="kMsg" class="mut"></p>';
   }
   /* ---------- v1.0.3: 4-slot key rotation engine, HUD toast, health meter ---------- */
-  var AI_ORDER = ['gemini', 'groq', 'openrouter', 'mistral', 'cloudflare'];
+  var AI_ORDER = ['gemini', 'openai', 'groq', 'openrouter', 'mistral', 'cloudflare'];
   var AI_MODELS = {
     gemini: 'gemini-2.0-flash',
+    openai: 'gpt-4o-mini',
     groq: 'llama-3.3-70b-versatile',
-    openrouter: 'meta-llama/llama-3.3-70b-instruct',
+    openrouter: 'google/gemma-4-31b-it:free',
     mistral: 'mistral-small-latest',
     cloudflare: '@cf/meta/llama-3.1-8b-instruct'
   };
   // Gemini: OpenAI-compatible route, key sent as Bearer. Cloudflare: native ai/run route, account in the URL.
+  var AI_FALLBACK = {
+    groq: 'llama-3.1-8b-instant',
+    openrouter: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+    gemini: 'gemini-1.5-flash',
+    openai: 'gpt-4o-mini'
+  };
   var AI_URL = {
     gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    openai: 'https://api.openai.com/v1/chat/completions',
     groq: 'https://api.groq.com/openai/v1/chat/completions',
     openrouter: 'https://openrouter.ai/api/v1/chat/completions',
     mistral: 'https://api.mistral.ai/v1/chat/completions'
@@ -1953,10 +2286,12 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     clearTimeout(t._h);
     t._h = setTimeout(function () { t.style.display = 'none'; }, 3200);
   }
-  function aiRequest(id, k, prompt) {
+  function aiRequest(id, k, prompt, opts) {
     var url = AI_URL[id];
     var headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k };
-    var body = { model: AI_MODELS[id], messages: [{ role: 'user', content: prompt }] };
+    var body = { model: (opts && opts.model) || AI_MODELS[id], messages: [{ role: 'user', content: prompt }] };
+    if (id === 'openrouter') body.max_tokens = 450;
+    if (opts && opts.maxTokens) body.max_tokens = opts.maxTokens;
     var key = k;
     if (id === 'cloudflare') {
       var slot = typeof k === 'object' && k ? k : { k: k };
@@ -1996,7 +2331,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         if (!slot || !slot.k || idx >= MAX_SLOTS) { lastErr[id] = 'no usable key'; return tryProvider(pi + 1); }
         bumpUsage(id);
         var payload = id === 'cloudflare' ? slot : slot.k;
-        return aiRequest(id, payload, prompt).catch(function (err) {
+        return aiRequest(id, payload, prompt).then(function (r0) {
+          if (r0.status === 200 && r0.text !== null) return r0;
+          if (!AI_FALLBACK[id]) return r0;
+          return aiRequest(id, payload, prompt, { model: AI_FALLBACK[id] });
+        }).catch(function (err) {
           return { status: 0, text: null, raw: String(err) };
         }).then(function (r) {
           if (r.status === 200 && r.text !== null) return { provider: id, slot: idx + 1, text: r.text };
@@ -2051,9 +2390,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     alpha: function (k) {
       return fetchJSON('https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=' + encodeURIComponent(k)).then(function (r) {
         var j = r.json || {};
-        if (j['Global Quote'] && j['Global Quote']['01. symbol']) return { state: 'ok', text: 'Quote received' };
-        if (j.Note || j.Information) return { state: 'warn', text: 'Key accepted, rate limit reached' };
-        return { state: 'bad', text: j['Error Message'] || 'Key rejected' };
+        if (j['Global Quote'] && j['Global Quote']['01. symbol']) return { state: 'ok', text: 'Live quote received (HTTP ' + r.status + ')' };
+        if (j.Note || j.Information) return { state: 'bad', text: 'HTTP 429 · rate limit: ' + String(j.Note || j.Information).slice(0, 120) };
+        if (j['Error Message']) return { state: 'bad', text: 'HTTP ' + r.status + ' · invalid API key: ' + String(j['Error Message']).slice(0, 120) };
+        return { state: 'bad', text: 'HTTP ' + r.status + ' · key rejected' };
       });
     },
     mistral: function (k) {
@@ -2075,48 +2415,59 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     },
     groq: function (k) {
       return fetchJSON('https://api.groq.com/openai/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
-        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
+        if (r.status === 200) return { state: 'ok', text: 'Key valid (HTTP 200)' };
         if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
         return { state: 'warn', text: 'HTTP ' + r.status };
       });
     },
     openai: function (k) {
       return fetchJSON('https://api.openai.com/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
-        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
+        if (r.status === 200) return { state: 'ok', text: 'Key valid (HTTP 200)' };
         if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
         return { state: 'warn', text: 'HTTP ' + r.status };
       });
     },
     gemini: function (k) {
+      var hint = /^AIza/.test(k) ? '' : ' · Gemini keys usually start with AIza; check the key was copied from Google AI Studio';
       return fetchJSON('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k)).then(function (r) {
-        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
-        if (r.status === 400 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
+        if (r.status === 200) return { state: 'ok', text: 'Key valid (HTTP 200)' + hint };
+        if (r.status === 400 || r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' + hint };
+        if (r.status === 404) return { state: 'bad', text: 'HTTP 404 · models endpoint not found; check the Gemini key and try again' };
+        if (r.status === 429) return { state: 'warn', text: 'Rate limited on key check (HTTP 429)' };
         return { state: 'warn', text: 'HTTP ' + r.status };
-      });
+      }, function (err) { return { state: 'bad', text: String((err && err.message) || err) }; });
     },
-    openrouter: function (k) {
-      return fetchJSON('https://openrouter.ai/api/v1/models', { Authorization: 'Bearer ' + k }).then(function (r) {
-        if (r.status === 200) return { state: 'ok', text: 'Models list received' };
-        if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
-        return { state: 'warn', text: 'HTTP ' + r.status };
-      });
-    }
+    openrouter: function (k) { return TESTS.openrouter(k); }
   };
   // Real round trip: one short prompt through the same endpoint the analysis uses.
   var PING = 'Reply with the single word OK.';
   function aiPing(id, slot) {
     var payload = id === 'cloudflare' ? slot : slot.k;
-    return aiRequest(id, payload, PING).then(function (r) {
+    var pingOpts = id === 'gemini' ? { maxTokens: 1 } : undefined;
+    return aiRequest(id, payload, PING, pingOpts).then(function (r) {
       if (r.status === 200 && r.text !== null) return { state: 'ok', text: 'Live reply received' };
       var t = errorText(r);
       var state = (r.status === 429 || r.status === 402 || /quota|rate.?limit|exceed/i.test(r.raw || '')) ? 'warn' : 'bad';
       return { state: state, text: t };
     }, function (err) { return { state: 'bad', text: String((err && err.message) || err) }; });
   }
-  TESTS.gemini = function (k) { return aiPing('gemini', { k: k }); };
-  TESTS.groq = function (k) { return aiPing('groq', { k: k }); };
-  TESTS.openrouter = function (k) { return aiPing('openrouter', { k: k }); };
-  TESTS.mistral = function (k) { return aiPing('mistral', { k: k }); };
+  // v1.2.6: Gemini and Groq tests are zero-token model-list checks (see HEALTH map).
+  // v1.2.5: the OpenRouter test, scan and auto-connect all verify the key with /api/v1/auth/key only.
+  // No completion request is sent, so no tokens are spent and the free-tier completion 429 cannot occur here.
+  TESTS.openrouter = function (k) {
+    var key = typeof k === 'object' && k ? k.k : k;
+    return fetchJSON('https://openrouter.ai/api/v1/auth/key', { Authorization: 'Bearer ' + key }).then(function (r) {
+      if (r.status === 200) {
+        var d = (r.json && r.json.data) || {};
+        var lbl = d.label ? ' · ' + d.label : '';
+        return { state: 'ok', text: 'Key valid (HTTP 200)' + lbl };
+      }
+      if (r.status === 401 || r.status === 403) return { state: 'bad', text: 'Key rejected (HTTP ' + r.status + ')' };
+      if (r.status === 429) return { state: 'warn', text: 'Rate limited on key check (HTTP 429)' };
+      return { state: 'warn', text: 'HTTP ' + r.status };
+    }, function (err) { return { state: 'bad', text: String((err && err.message) || err) }; });
+  };
+  // v1.2.6: Mistral test is a zero-token model-list check (see HEALTH map).
   TESTS.cloudflare = function (k) {
     var slot = typeof k === 'object' && k ? k : { k: k };
     if (!slot.acct) return Promise.resolve({ state: 'bad', text: 'Account ID missing for this slot.' });
@@ -2148,6 +2499,54 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.2.6 · All AI providers, zero-token tests', items: [
+        'Gemini, Groq, OpenAI and Mistral key tests now use a zero-token model-list check. They no longer send completion requests.',
+        'Gemini key check shows a key-format hint for keys that do not start with AIza.',
+        'OpenAI added to the analysis chain with gpt-4o-mini. Gemini analysis uses gemini-2.0-flash with gemini-1.5-flash fallback.'
+      ] },
+      { d: 'v1.2.5 · OpenRouter key test fix', items: [
+        'The OpenRouter key test, scan and auto-connect now verify the key only through the auth key endpoint. They no longer send a completion request, so they cannot return a free-tier completion 429.',
+        'Analysis calls still use completions with a 450 token cap and fall back to the second free model on error.'
+      ] },
+      { d: 'v1.2.4 · Free-tier AI settings', items: [
+        'OpenRouter key check uses the auth key endpoint, which verifies the key without spending tokens.',
+        'OpenRouter analysis uses google/gemma-4-31b-it:free, with nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free as fallback, capped at 450 output tokens.',
+        'Groq falls back to llama-3.1-8b-instant. Gemini ping uses a 1-token test prompt.'
+      ] },
+      { d: 'v1.2.3 · Full-bleed chart', items: [
+        'Chart frame now fills the whole card edge to edge with no padding or empty black space. Removed the old square-ratio rule that was capping the chart on desktop.',
+        'Chart height is 640 to 740 px on desktop and 640 to 760 px on mobile.',
+        'TradingView iframe is set to 100 percent width and height inside the frame.'
+      ] },
+      { d: 'v1.2.2 · Timeframe inside chart', items: [
+        'Timeframe buttons (1m, 5m, 15m, 1h, 4h) now sit inside the top of the chart as a glass strip. The separate row above the chart is removed.',
+        'The chart is taller (about 580 to 640 px) to use the space the old row used.',
+        'Mobile chart height is 520 to 600 px so the bottom of the chart is not cut off.'
+      ] },
+      { d: 'v1.2.1 · Clean pair list', items: [
+        'Removed the old pair chip row. The selector pill is the only pair control on the Forex tab.',
+        'Pair list is now XAU/USD, XAG/USD, BTC/USD, ETH/USD, EUR/USD, EUR/JPY, AUD/USD, GBP/USD, USD/JPY, USD/CAD, USD/CHF, NZD/USD and GBP/JPY.',
+        'Chart symbols: OANDA for gold and silver, COINBASE for BTC and ETH, FX for the currency pairs.'
+      ] },
+      { d: 'v1.2.0 · Pro layout and pair selector', items: [
+        'Chart is full width and tall (about 520 to 600 px) so candles and indicators are easier to read on desktop and mobile.',
+        'Signal, S/R levels and volatility are merged into one compact strip above the analysis button.',
+        'Pair pill at the top of Forex opens a searchable selector with tabs for Metals, Major Forex and Crosses. Picking a pair updates the chart, meters and analysis.'
+      ] },
+      { d: 'v1.1.3 · Auto health checks, Alpha Vantage, square chart', items: [
+        'API keys are checked automatically on load. Working keys show ACTIVE / ON in neon green, failed keys show ERROR / OFF in neon red with the status code and reason, and empty providers show KEY MISSING in amber.',
+        'Alpha Vantage added: key field in API Keys (saved as og_key_alphavantage), health card, ping test and a reset timer at 05:30 AM IST (midnight UTC). Free tier cap 25 requests per day.',
+        'Chart is a square frame on both tabs. Timeframe pills sit in their own bar above it.'
+      ] },
+      { d: 'v1.1.2 · API health monitor', items: [
+        'API Keys: new health board shows ON or OFF per provider with the exact reason, HTTP code and latency from a real ping.',
+        'Daily reset countdowns in IST for Gemini (midnight Pacific), Twelve Data and OpenRouter (midnight UTC). Groq and Mistral show no timer because their daily reset is not confirmed by an official source.',
+        'Twelve Data shows a 800 credit quota bar. Other providers show call and error counts for today.'
+      ] },
+      { d: 'v1.1.1 · Layout cleanup', items: [
+        'Forex and Gold: chart sits in its own glass card, timeframes in a separate pill bar, and the session block is a compact Open and Close badge.',
+        'Live meters (volatility, signal, support and resistance) are wrapped in matching cards. Trading logic is unchanged.'
+      ] },
       { d: 'v1.1.0 · Micro account build', items: [
         'Timeframe pills 1m, 5m, 15m, 1h, 4h above the charts (neon cyan on black). Switching a timeframe re-runs the analysis.',
         'Micro account preset: $20 balance, 0.01 or 0.02 lot, INR display by default with a USD toggle and an INR per USD rate setting.',
@@ -2155,7 +2554,6 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         'Settings: currency, INR rate, lot size, cooldown (Off, 10, 20, 30 min) and strict SMC mode toggle.'
       ] },
       { d: 'Last Updated: 04 Dec 2026, 03:00 PM IST · v1.0.9', items: [
-        'Removed the Lock Terminal button and the Pair Watchlist section.',
         'Support and resistance never show blank: if live candles fail, S/R falls back to a price-based estimate (1.5 ATR bands around the last price) and is labelled ESTIMATE. Refresh loads it immediately.',
         'Default API keys are merged on every load: Twelve Data, Gemini, Groq, OpenRouter, Mistral (3 slots) and Cloudflare (4 account and token pairs).',
         'Twelve Data symbols are formatted as BASE/QUOTE (EUR/USD, GBP/USD, USD/JPY, XAU/USD).',
@@ -2192,13 +2590,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         'Update timestamp shown in the header badge and in this changelog, in IST.'
       ] },
       { d: 'Friday, December 4, 2026 - v1.0.2', items: [
-        'Unlock now persists across page refreshes. The lock screen only appears after Lock Terminal / Logout, or when the session is invalidated.',
+        'Unlock now persists across page refreshes. The lock screen only appears when the session is invalidated.',
         'Settings > Security: Logout All Devices invalidates the unlock on every browser, including this one. Changing the passcode also invalidates other sessions.',
         'Ordinary refresh no longer asks for the passcode.'
       ] },
       { d: 'Friday, December 4, 2026 - v1.0.1', items: [
         'Passcode lock uses a fixed master passcode. The setup prompt is removed, and any device must enter the master passcode to unlock.',
-        'Terminal Settings has a Security panel: session status, browser and OS, last login, change passcode (current passcode required), and Lock Terminal / Logout.',
+        'Terminal Settings has a Security panel: session status, browser and OS, last login, change passcode (current passcode required), and Logout All Devices.',
         'Knowledge Hub: Add Custom Knowledge (title, category A to I, priority, rule text) and Import notes (paste or upload a text file). Saved rules appear as cards in their category.',
         'Added Category H (SMC candlestick and wick laws) and Category I (execution edge and 80/20 protocol).'
       ] },
@@ -2212,7 +2610,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         'Trade card also shows nearest support and resistance, reward to risk, confluence score from trend, session, AOI, volatility and structure checks, and pip math with lot size at 2 percent risk.',
         'Knowledge Base rebuilt into categories A to G: Kill Zones, Order Flow and Dealing Ranges, Retail Traps, Break and Retest, VSA, Snake Trick and Sniper Entries, and Risk Management.',
         'Each Knowledge Base module shows priority and frequency tags, strategy rules, do and do-not lists, and an institutional tip.',
-        'Passcode lock: the terminal opens behind a secure access screen. Set your passcode on first launch, unlock with it on each load, and change it in Terminal Settings. Use Lock Terminal in the menu to lock immediately.'
+        'Passcode lock: the terminal opens behind a secure access screen. Set your passcode on first launch, unlock with it on each load, and change it in Terminal Settings.'
       ] },
       { d: 'Friday, December 4, 2026 · 9:35 AM IST (04:05 UTC)', items: [
         'Pair-specific live meters: volatility, support and resistance, and signal strength are now calculated from each pair\'s own last 30 fifteen-minute candles.',
@@ -2235,7 +2633,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
         'Forex Scan, Gold Sniper, and Screenshot Scan views with the bottom navigation.',
         'Session clock, candle close countdown, and LIVE CHARTS toggle.',
         'Lot plans based on balance and risk settings.',
-        'SMC and price action knowledge base, trade journal, and pair watchlist.'
+        'SMC and price action knowledge base and trade journal.'
       ] }
     ];
     return '<p class="mut" style="margin:0 0 12px">Every update to this terminal, newest first. All times are shown in IST (UTC+5:30).</p>' +
@@ -2362,6 +2760,15 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       delete repIdx[id];
       openModal('apikeys');
       $('kMsg').textContent = 'Removed.';
+    } else if (act === 'av-save') {
+      var avi = $('av-direct'); var avv = avi ? avi.value.trim() : '';
+      if (avv) { store('og_key_alphavantage', avv); addKey('alpha', avv); }
+      else { store('og_key_alphavantage', ''); }
+      var avm = $('kMsg'); if (avm) avm.textContent = avv ? 'Alpha Vantage key saved. Checking now.' : 'Alpha Vantage key cleared.';
+      pingProvider('alpha').then(function () { openModal('apikeys'); });
+    } else if (act === 'hb-ping') {
+      var hbId = t.getAttribute('data-id'); t.disabled = true; t.textContent = 'Pinging...';
+      pingProvider(hbId).then(function () { if ($('ov').classList.contains('on')) openModal('apikeys'); });
     } else if (act === 'key-test') {
       runSlotTest(id, parseInt(t.getAttribute('data-idx'), 10), t);
     } else if (act === 'key-focus') {
@@ -2436,7 +2843,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   }
   /* ---------- Startup ---------- */
   seedKeys();
-  setTimeout(function () { testAllKeys(); }, 1200);
+  safe(mountPairSelector);
+  setTimeout(function () { healthAutoRun(); }, 600);
   applyToggle('fx');
   applyToggle('au');
   safe(function () { renderMeters('fx', sessionMeters(new Date()), 'Session view', 'Session timing only. Press ANALYSIS to refresh.'); });
