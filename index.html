@@ -387,7 +387,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.3.0 · Updated 05 Dec 2026, 06:08 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.3.2 · Updated 05 Dec 2026, 06:30 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -748,6 +748,8 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   /* ---------- Charts and toggles ---------- */
   var TF = [['1', '1M'], ['5', '5M'], ['15', '15M'], ['60', '1H']];
   var fxPair = 'EURUSD';
+  var PAIR_RESTORE_RE = /^(XAUUSD|XAGUSD|BTCUSD|ETHUSD|[A-Z]{6})$/;
+  (function restorePair() { var p = store('og_pair'); if (p && PAIR_RESTORE_RE.test(p)) fxPair = p; })();
   function tvSrc(symbol, interval) {
     return 'https://s.tradingview.com/widgetembed/?frameElementId=tv' +
       '&symbol=' + encodeURIComponent(symbol) +
@@ -769,7 +771,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     return p.indexOf('JPY') !== -1 ? 3 : 5;
   }
   var CHART_TF = [['1', '1m'], ['5', '5m'], ['15', '15m'], ['60', '1h'], ['240', '4h']];
-  var chartTf = { fx: '15', au: '15' };
+  var chartTf = { fx: store('og_tf') || '15', au: store('og_tf_au') || '15' };
+  if (CHART_TF.every(function (t) { return t[0] !== chartTf.fx; })) chartTf.fx = '15';
+  if (CHART_TF.every(function (t) { return t[0] !== chartTf.au; })) chartTf.au = '15';
   function buildGrid(gridId, symbol) {
     var which = gridId === 'fxGrid' ? 'fx' : 'au';
     var grid = $(gridId);
@@ -780,7 +784,11 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       '<div class="ld">Loading chart</div><iframe title="' + esc(symbol) + ' chart"></iframe></div>';
     var f = grid.querySelector('iframe');
     var ld = grid.querySelector('.ld');
-    f.addEventListener('load', function () { ld.hidden = true; });
+    var tvTimer = setTimeout(function () {
+      if (ld.hidden) return;
+      ld.innerHTML = '<div style="text-align:center;padding:12px">TradingView did not load within 6s.<br><button class="mini" type="button" data-tv-retry="' + which + '" style="margin-top:8px">Retry chart</button></div>';
+    }, 6000);
+    f.addEventListener('load', function () { clearTimeout(tvTimer); ld.hidden = true; });
     f.src = tvSrc(symbol, chartTf[which]);
   }
   function chartsOn(which) { return store('og_charts_' + which) !== '0'; }
@@ -856,10 +864,13 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   $('fxRefresh').addEventListener('click', function () { refreshSection(false); });
   $('auRefresh').addEventListener('click', function () { refreshSection(true); });
   document.addEventListener('click', function (e) {
+    var rt = e.target.closest ? e.target.closest('[data-tv-retry]') : null;
+    if (rt) { applyToggle(rt.getAttribute('data-tv-retry')); return; }
     var b = e.target.closest ? e.target.closest('[data-cf]') : null;
     if (!b) return;
     var w = b.getAttribute('data-cf');
     chartTf[w] = b.getAttribute('data-tf');
+    store(w === 'au' ? 'og_tf_au' : 'og_tf', chartTf[w]);
     applyToggle(w);
     if (!$(w === 'au' ? 'auOut' : 'fxOut').hidden) runAnalysis(w === 'au');
   });
@@ -938,6 +949,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   function pickPair(v) {
     if (!PAIR_LIST.some(function (x) { return x.v === v; })) return;
     fxPair = v;
+    store('og_pair', v);
     $('fxMeters').setAttribute('data-pair', fxPair);
     var pl = $('pairPill'); if (pl) pl.innerHTML = '<span>⚡</span><span>' + esc(pairPillLabel()) + '</span><span class="pp-car">▾</span>';
     safe(function () { refreshMeters('fx', fxPair); });
@@ -1056,6 +1068,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   }
   // Outcome resolver: pulls the 5-minute candles and checks each open trade. SL is checked before TP inside a candle.
   function resolveTrade(x, candles) {
+    if (!x || !Array.isArray(candles) || !candles.length) return null;
     if (!x.dir || (x.result && x.result !== 'open')) return null;
     if (typeof x.last !== 'number' || typeof x.sl !== 'number' || typeof x.tp1 !== 'number' || typeof x.tp2 !== 'number' || typeof x.tp3 !== 'number') return null;
     var t0 = new Date(x.t).getTime();
@@ -1093,6 +1106,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     bumpUsage('twelve');
     return fetchJSON(url).then(function (r) {
       var j = r.json;
+      if (r.status === 429 || (j && (j.code === 429 || /limit|quota|credits/i.test(String(j.message || ''))))) {
+        var rl = new Error('Twelve Data rate limit or quota reached. Retry later or add another key.'); rl.rateLimited = true; throw rl;
+      }
       if (!j || !j.values || !j.values.length) throw new Error(j && j.message ? j.message : 'No candle data returned');
       return j.values.slice().reverse().map(function (v) {
         return { ts: new Date(v.datetime.replace(' ', 'T') + 'Z').getTime(), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close) };
@@ -1138,12 +1154,14 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       return changed;
     }).catch(function (e) {
       resolving = false;
+      if (e && e.rateLimited) ogToast('Twelve Data limit reached. Outcome check paused until next cycle.');
       var msg3 = $('jChkMsg');
       if (msg3) msg3.textContent = 'Check failed: ' + ((e && e.message) || 'unknown error');
       return 0;
     });
   }
-  setInterval(function () { checkOutcomes(false); }, 60 * 60 * 1000);
+  setTimeout(function () { checkOutcomes(false); }, 4000);
+  setInterval(function () { checkOutcomes(false); }, 7 * 60 * 1000);
   function getHist() { try { return JSON.parse(store('og_hist') || '[]') || []; } catch (e) { return []; } }
   function addHist(kind, summary) {
     var h = getHist();
@@ -1160,6 +1178,9 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     bumpUsage('twelve');
     return fetchJSON(url).then(function (r) {
       var j = r.json;
+      if (r.status === 429 || (j && (j.code === 429 || /limit|quota|credits/i.test(String(j.message || ''))))) {
+        var rl = new Error('Twelve Data rate limit or quota reached. Retry later or add another key.'); rl.rateLimited = true; throw rl;
+      }
       if (!j || !j.values || !j.values.length) throw new Error(j && j.message ? j.message : 'No candle data returned');
       return j.values.slice().reverse().map(function (v) {
         return { o: parseFloat(v.open), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close) };
@@ -1805,24 +1826,6 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       })
       .catch(function (e) { showOut(out, '<p class="note">Scan failed: ' + esc((e && e.message) || String(e)) + '</p>'); });
   }
-  // v1.0.3: AI read of the current setup through the 4-slot provider pool
-  function runAIRead(gold, pair, m) {
-    var box = $(gold ? 'auOut' : 'fxOut');
-    if (!box || !window.OG_AI) return;
-    var prompt = 'You are a trading analyst. Give a short read (max 6 lines) on ' + pair + ' using only these figures. ' +
-      'Mode: ' + (MODES[tradeMode] || MODES.intraday).label + '. Bias: ' + m.sig.bias.label + '. ' +
-      'Support ' + m.sr.support + ', resistance ' + m.sr.resistance + ', ATR ' + m.atr + ', volatility ' + m.vol.pct + '%. ' +
-      'Say whether to wait or trade and name the key risk. This is not financial advice.';
-    var hold = document.createElement('div');
-    hold.className = 'note'; hold.id = (gold ? 'au' : 'fx') + 'AIRead';
-    hold.textContent = 'AI read: asking the key pool...';
-    box.appendChild(hold);
-    window.OG_AI.ask(prompt).then(function (r) {
-      hold.innerHTML = '<b>AI read (' + esc(r.provider) + ', scan key ' + r.slot + ')</b><br>' + esc(r.text);
-    }).catch(function (err) {
-      hold.textContent = 'AI read unavailable: ' + (err && err.message ? err.message : 'unknown error');
-    });
-  }
   $('fxRun').addEventListener('click', function () { runAnalysis(false); });
   $('auRun').addEventListener('click', function () { runAnalysis(true); });
   $('fxClr').addEventListener('click', function () { hideOut($('fxOut')); });
@@ -1982,6 +1985,28 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
   function setCustomKb(list) { store('omni_custom_knowledge', JSON.stringify(list)); }
   function catLetter(t) { var m = /Category ([A-I])/.exec(t || ''); return m ? m[1] : ''; }
   function customToMod(x) { return { t: x.title, pr: x.pr, fq: 'Custom', rules: [x.rule], dos: [], donts: [], tip: 'Added by you on this device.' }; }
+  var YT_KB = [
+    { t: 'Pillar 1: Trading Identity (Right Side Reversal Trader)', pr: 'CORE', fq: 'Every setup',
+      rules: ['Trade as a reversal and liquidity sweep trader on Gold and Forex. Buy low and sell high at institutional zones, never chase the move.', 'Only take the right side of the market: after the sweep and the reaction, not in the middle of a range.'],
+      dos: ['Define the higher timeframe bias first, then trade the reversal at the extreme.'],
+      donts: ['Do not chase breakouts at the top or bottoms of the move.', 'Do not trade without a clear sweep or reaction.'],
+      tip: 'Institutions hunt stops before they reverse. Your edge is waiting for the trap to finish.' },
+    { t: 'Pillar 2: Three High-Probability AOIs (Areas of Interest)', pr: 'CORE', fq: 'Every setup',
+      rules: ['AOI 1, Triple Tops and Triple Bottoms: ignore double tops and bottoms. Wait for the third tap or sweep, then mark the rectangle covering both bodies and wicks.', 'AOI 2, Order Blocks with Fair Value Gaps: use the last opposite candle before the institutional imbalance. The FVG left behind is the confirmation zone.', 'AOI 3, Session Highs and Lows: mark Sydney, Tokyo, London and New York highs and lows. Focus on the killzones and the London/NY overlap.', 'Reaction candles: LPR (bullish pin or long lower wick rejection at a low) and HPR (bearish pin or long upper wick rejection at a high). Avoid boring Dojis with no story.'],
+      dos: ['Trade only when price enters one of the three AOIs and prints a reaction candle.', 'Confirm the AOI with a lower timeframe CHoCH or FVG fill.'],
+      donts: ['Do not trade a double top or double bottom alone.', 'Do not take a Doji as a reversal signal without a sweep.'],
+      tip: 'The best AOI is the one that already swept liquidity. Price returning to it is the trade.' },
+    { t: 'Pillar 3: Risk and Trade Calculations (INR)', pr: 'CORE', fq: 'Every trade',
+      rules: ['Place the stop loss with breathing room beyond the trap wick, not on the exact high or low.', 'Minimum reward to risk is 1:2. Target 1:3 to 1:3.4 where structure allows.', 'Position size = risk amount in INR divided by stop distance in points, converted to lot size for the instrument. Keep risk per trade within your INR daily loss limit.'],
+      dos: ['Write the INR risk, stop distance, lot size and target before entering.', 'Recalculate the position size after every change in stop loss.'],
+      donts: ['Do not widen the stop loss after entry.', 'Do not enter a trade whose reward to risk is below 1:2.'],
+      tip: 'Position sizing protects the account. The strategy only works if the risk per trade is fixed.' },
+    { t: 'Pillar 4: Trading Psychology and Essential Rules', pr: 'CORE', fq: 'Every session',
+      rules: ['Hard stop after 1 to 2 stop loss hits in a day. Close the terminal and stop trading for that session.', 'Trade for the money and the process, not for the dopamine of a fast entry.', 'Life discipline comes first: sleep, food and rest decide the quality of your decisions.'],
+      dos: ['Keep a journal with the AOI, the reaction candle, the INR risk and the result.', 'Review the week every Sunday and remove setups that broke your rules.'],
+      donts: ['Do not revenge trade after a loss.', 'Do not increase size to recover a loss.', 'Do not use binary options, expiry trades or martingale. These are banned under OMNI-GOLD laws.'],
+      tip: 'A disciplined trader with a small edge outperforms an emotional trader with a big idea.' }
+  ];
   function kbHtml() {
     var custom = getCustomKb();
     var defaults = KB_CATS.map(function (c) {
@@ -1990,7 +2015,10 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     }).join('');
     var tools = '<div style="margin:12px 0"><button class="mini acc" type="button" data-act="kb-add">Add Custom Knowledge</button> <button class="mini" type="button" data-act="kb-import">Import notes</button></div>' +
       '<div id="kbForm" hidden></div>';
-    return '<p class="mut" style="margin:0 0 12px">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. The frequency tag shows when each rule applies.</p>' + tools + defaults;
+    var yt = '<div class="kcat" id="ytKb" style="border-color:#f59e0b"><div class="kcathead" style="color:#f59e0b">YouTube Masterclass: Booming Bulls 4-Pillar Forex &amp; Gold Sniper System</div>' +
+      '<p class="mut" style="margin:6px 0 10px">Source: YouTube, "Forex and Gold Advanced Course - Booming Bulls" (youtube.com/watch?v=W_2LWsTpVqg). Adapted to OMNI-GOLD rules. No binary options, no expiry trades, no martingale. All risk is calculated in INR.</p>' +
+      YT_KB.map(kbModHtml).join('') + '</div>';
+    return '<p class="mut" style="margin:0 0 12px">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. The frequency tag shows when each rule applies.</p>' + tools + defaults + yt;
   }
   function kbCatOptions() {
     return KB_CATS.map(function (c) { var l = catLetter(c.t); return '<option value="' + l + '">' + esc(c.t) + '</option>'; }).join('');
@@ -2278,7 +2306,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     if (!t) {
       t = document.createElement('div');
       t.id = 'ogToast';
-      t.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:90;max-width:90vw;background:#121518;border:1px solid rgba(0,229,255,.4);color:#e4e4e7;padding:8px 14px;border-radius:12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none';
+      t.style.cssText = 'position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:max-content;max-width:calc(100vw - 24px);pointer-events:none;text-align:center;background:#121518;border:1px solid rgba(0,229,255,.4);color:#e4e4e7;padding:8px 14px;border-radius:12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none';
       document.body.appendChild(t);
     }
     t.textContent = msg;
