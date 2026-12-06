@@ -428,6 +428,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 .kb-empty{text-align:center;color:#8b9096;font-size:13px;padding:24px 8px}
 /* metallic gold on primary CTAs inside this view */
 .kbtools .mini.acc{border-color:rgba(212,175,55,.55);color:#fbbf24;background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.03))}
+
+.kbc-banner{grid-column:1/-1;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(212,175,55,.02));display:grid;gap:4px}
+.kbc-banner b{font:800 12px ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;color:#fbbf24;text-transform:uppercase}
+.kbc-banner span{font-size:11px;color:#8b9096;line-height:1.45}
 </style>
 </head>
 <body>
@@ -2094,7 +2098,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       c.mods.concat(mine).forEach(function (m) { groups.push({ key: key, name: c.t.replace(/^Category [A-I]: /, ''), mod: m }); });
     });
     YT_KB.forEach(function (m) { groups.push({ key: 'YT', name: 'YouTube Masterclass', mod: m }); });
-    var cards = groups.map(function (g) { return kbCardHtml(g.mod, g); }).join('');
+    var cards = groups.map(function (g, i) { var prev = i ? groups[i - 1] : null; var banner = (g.key === 'YT' && (!prev || prev.key !== 'YT')) ? '<div class="kbc-banner"><b>YouTube Masterclass: Booming Bulls 4-Pillar Forex &amp; Gold Sniper System</b><span>Source: youtube.com/watch?v=W_2LWsTpVqg. Adapted to OMNI-GOLD rules: Forex and Gold only, no binary options, no OTC, no martingale.</span></div>' : ''; return banner + kbCardHtml(g.mod, g); }).join('');
     var pills = KB_FILTERS.map(function (f) {
       return '<button type="button" class="kbpill' + (kbFilter === f.k ? ' on' : '') + '" data-kbf="' + f.k + '">' + esc(f.t) + '</button>';
     }).join('');
