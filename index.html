@@ -62,6 +62,22 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-
 .vip-h b{font:900 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--gold2)}
 .vip-h span{font-size:10px;color:var(--mut)}
 .vip-grid .vtile:last-child:nth-child(odd){grid-column:1/-1}
+.grp-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.grp-h h4{margin:0}
+.cnt{font:800 10px ui-monospace,Menlo,monospace;color:var(--gold2);border:1px solid rgba(245,158,11,.4);padding:1px 7px;border-radius:999px}
+.pt{display:flex;flex-direction:column;min-width:0;text-align:left}
+.pt b{font-size:13px;color:#fff;font-weight:700}
+.pt small{font-size:10px;color:var(--mut);font-weight:500;line-height:1.3}
+.pill .ic.o{background:rgba(249,115,22,.12);color:#fb923c}
+.pill .ic.b{background:rgba(59,130,246,.12);color:#60a5fa}
+.pill .ic.g{background:rgba(245,158,11,.1);color:var(--gold2)}
+.pill .ic.y{background:rgba(250,204,21,.1);color:#facc15}
+.dlogout{margin-top:18px;padding-bottom:6px}
+.logout{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid rgba(255,77,94,.55);background:linear-gradient(135deg,rgba(255,77,94,.16),rgba(255,77,94,.03));color:#fff;text-align:left}
+.logout .lk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,77,94,.15);color:#ff7a88;flex:none}
+.logout .lt{display:flex;flex-direction:column}
+.logout .lt b{font-size:13px;color:#ff7a88}
+.logout .lt small{font-size:10px;color:var(--mut)}
 .vip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .view{display:none}
@@ -401,6 +417,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 /* v1.4.0 VIP Gold-Charcoal theme + Knowledge redesign */
 /* v1.4.1 PDF knowledge import (Category J) + VIP drawer */
 /* v1.4.2 drawer dedupe, dead code cleanup */
+/* v1.4.3 drawer order: Trade, Record, Setup, SIRF AAP, Logout */
 :root{--bg:#0a0b0d}
 body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),transparent 60%),#0a0b0d}
 .kb-top{position:sticky;top:0;z-index:2;background:rgba(10,11,13,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 0 10px;margin:0 0 6px}
@@ -459,7 +476,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.2 · Updated 06 Dec 2026, 03:22 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.3 · Updated 06 Dec 2026, 04:10 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -471,33 +488,30 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.4.2</small></div></div>
-  <div class='dtiles'>
-    <button class='dtile' type='button' data-modal='news'><i class='dti o'>EN</i><b>News</b><small>Red news · time IST mein</small></button>
-    <button class='dtile' type='button' data-modal='journal'><i class='dti b'>TJ</i><b>Journal</b><small>Trade liya / nahi liya · result</small></button>
-    <button class='dtile' type='button' data-modal='notif'><i class='dti y'>NT</i><b>Notifications</b><small>Trade result · alerts</small></button>
-    <button class='dtile' type='button' data-modal='kb'><i class='dti y'>KB</i><b>Knowledge</b><small>PDF · Rulebook · Sources</small></button>
-    <button class='dtile' type='button' data-modal='settings'><i class='dti g'>ST</i><b>Settings</b><small>AI keys · login · rules · theme</small></button>
-  </div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.4.3</small></div></div>
   <div class='grp'>
-    <h4>Trade</h4>
+    <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
-      <button class='pill' type='button' data-go='forex'><span class='ic'>FX</span>Forex Scanner</button>
-      <button class='pill gold' type='button' data-go='gold'><span class='ic'>AU</span>Gold Sniper (XAU/USD)</button>
-      <button class='pill pur' type='button' data-go='shot'><span class='ic'>SS</span>Screenshot Scan</button>
-      <button class='pill' type='button' data-modal='setups'><span class='ic'>AS</span>Active Setups</button>
+      <button class='pill' type='button' data-go='forex'><span class='ic'>FX</span><span class='pt'><b>Live Market</b><small>Forex real market pairs</small></span></button>
+      <button class='pill gold' type='button' data-go='gold'><span class='ic'>AU</span><span class='pt'><b>Gold Sniper (XAU/USD)</b><small>Gold live analysis</small></span></button>
+      <button class='pill pur' type='button' data-go='shot'><span class='ic'>SS</span><span class='pt'><b>Screenshot Scan</b><small>Chart photo · AI scan</small></span></button>
+      <button class='pill' type='button' data-modal='setups'><span class='ic'>PT</span><span class='pt'><b>Pending trades</b><small>Wait setups · countdown</small></span></button>
     </div>
   </div>
   <div class='grp'>
-    <h4>Records</h4>
+    <div class='grp-h'><h4>Record</h4><span class='cnt'>4</span></div>
     <div class='pills'>
-      <button class='pill' type='button' data-modal='changelog'><span class='ic'>CL</span>Terminal Updates / Changelog</button>
+      <button class='pill' type='button' data-modal='news'><span class='ic o'>EN</span><span class='pt'><b>News</b><small>Red news · time IST mein</small></span></button>
+      <button class='pill' type='button' data-modal='journal'><span class='ic b'>TJ</span><span class='pt'><b>Journal</b><small>Trade liya / nahi liya · result</small></span></button>
+      <button class='pill' type='button' data-modal='pairband'><span class='ic g'>PB</span><span class='pt'><b>Pair band</b><small>24 ghante · permanent band</small></span></button>
+      <button class='pill' type='button' data-modal='notif'><span class='ic y'>NT</span><span class='pt'><b>Notifications</b><small>Trade result · alerts</small></span></button>
     </div>
   </div>
   <div class='grp'>
-    <h4>Setup</h4>
+    <div class='grp-h'><h4>Setup</h4><span class='cnt'>2</span></div>
     <div class='pills'>
-      <button class='pill' type='button' data-modal='apikeys'><span class='ic'>AK</span>API Keys</button>
+      <button class='pill' type='button' data-modal='kb'><span class='ic y'>KB</span><span class='pt'><b>Knowledge</b><small>PDF · Rulebook · Sources</small></span></button>
+      <button class='pill' type='button' data-modal='settings'><span class='ic g'>ST</span><span class='pt'><b>Settings</b><small>AI keys · login · rules · theme</small></span></button>
     </div>
   </div>
   <section class='vip' aria-label='Private tools'>
@@ -505,9 +519,15 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     <div class='vip-grid'>
       <button class='vtile' type='button' data-modal='changelog'><i class='dti b'>&#x21bb;</i><b>Aaj ke updates</b><small>Today's Updates</small></button>
       <button class='vtile' type='button' data-modal='apikeys'><i class='dti gr'>&#x2665;</i><b>Health</b><small>API and Worker status</small></button>
+      <button class='vtile' type='button' data-modal='changelog'><i class='dti p'>&#x2261;</i><b>Changelog</b><small>Terminal updates</small></button>
       <button class='vtile' type='button' data-modal='kb'><i class='dti b'>i</i><b>Grade rule</b><small>Quality rules</small></button>
+      <button class='vtile' type='button' data-modal='apikeys'><i class='dti b'>&#x2581;</i><b>Meter</b><small>Quota and health</small></button>
+      <button class='vtile' type='button' data-modal='kb'><i class='dti g'>&#x270e;</i><b>Signal seekh</b><small>Learning and rules</small></button>
     </div>
   </section>
+  <div class='dlogout'>
+    <button class='logout' type='button' data-act='lock-terminal'><span class='lk'>&#x1F512;</span><span class='lt'><b>Logout</b><small>Password dobara daalna hoga</small></span></button>
+  </div>
 </aside>
 
 <main>
@@ -2610,6 +2630,11 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.4.3 · Drawer order and logout', items: [
+        'Menu drawer now runs in order: Trade, Record, Setup, SIRF AAP, then a Logout button at the bottom.',
+        'Trade has Live Market, Gold Sniper, Screenshot Scan and Pending trades. Record has News, Journal, Pair band and Notifications. Setup has Knowledge and Settings.',
+        'Logout locks the terminal and asks for the passcode again.'
+      ] },
       { d: 'v1.4.2 · Clean menu and dead code removal', items: [
         'Menu drawer: each destination now appears once. The duplicate News, Journal, Notifications, Knowledge and Settings pills and the duplicate SIRF AAP tiles were removed.',
         'Removed unused functions and a duplicate key in the journal entry. Fixed garbled characters in the menu labels.'
@@ -2778,6 +2803,9 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       if (!h.length) return '<p>No entries yet. Analyses appear here automatically.</p>';
       return '<ul>' + h.map(function (x) { return '<li>' + esc(fmtIST(x.t)) + ' · ' + esc(x.k) + ': ' + esc(x.s) + '</li>'; }).join('') + '</ul>';
     } },
+    pairband: { t: 'Pair band', h: function () {
+      return '<p>Pairs available in the terminal with their typical spread. Band is permanent for 24 hours.</p><ul>' + PAIR_LIST.map(function (p) { return '<li>' + esc(p.name) + ' · ' + esc(p.full) + ' · ' + esc(p.cls) + ' · ' + esc(p.spread) + '</li>'; }).join('') + '</ul>';
+    } },
     notif: { t: 'Notifications', h: function () {
       return '<p>Notifications are not connected. This terminal does not send alerts yet.</p>';
     } },
@@ -2829,6 +2857,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
         if (!ok) { $('pwMsg').textContent = 'Current passcode is wrong.'; return; }
         setPasscode(np).then(function () { bumpSessionVersion(); markUnlocked(); openModal('settings'); $('pwMsg').textContent = 'Passcode updated. Other devices must sign in again.'; });
       });
+    } else if (act === 'lock-terminal') {
+      bumpSessionVersion();
+      clearUnlocked();
+      window.location.reload();
     } else if (act === 'logout-all') {
       if (!window.confirm('Log out every device, including this one? Each device will need the passcode again.')) return;
       bumpSessionVersion();
