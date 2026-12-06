@@ -61,7 +61,6 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-
 .vip-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .vip-h b{font:900 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--gold2)}
 .vip-h span{font-size:10px;color:var(--mut)}
-.vip-grid .vtile:last-child:nth-child(odd){grid-column:1/-1}
 .grp-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
 .grp-h h4{margin:0}
 .cnt{font:800 10px ui-monospace,Menlo,monospace;color:var(--gold2);border:1px solid rgba(245,158,11,.4);padding:1px 7px;border-radius:999px}
@@ -419,6 +418,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 /* v1.4.2 drawer dedupe, dead code cleanup */
 /* v1.4.3 drawer order: Trade, Record, Setup, SIRF AAP, Logout */
 /* v1.4.4 removed Signal seekh tile from SIRF AAP */
+/* v1.4.5 merged Updates and Changelog into one tile; SIRF AAP is a 2x2 grid */
 :root{--bg:#0a0b0d}
 body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),transparent 60%),#0a0b0d}
 .kb-top{position:sticky;top:0;z-index:2;background:rgba(10,11,13,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 0 10px;margin:0 0 6px}
@@ -477,7 +477,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.4 · Updated 06 Dec 2026, 04:40 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.5 · Updated 06 Dec 2026, 05:05 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -489,7 +489,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.4.4</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.4.5</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -518,9 +518,8 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   <section class='vip' aria-label='Private tools'>
     <div class='vip-h'><b>SIRF AAP</b><span>guest ko nahi dikhta</span></div>
     <div class='vip-grid'>
-      <button class='vtile' type='button' data-modal='changelog'><i class='dti b'>&#x21bb;</i><b>Aaj ke updates</b><small>Today's Updates</small></button>
+      <button class='vtile' type='button' data-modal='changelog'><i class='dti b'>&#x21bb;</i><b>Updates &amp; Changelog</b><small>Aaj ke updates · release notes</small></button>
       <button class='vtile' type='button' data-modal='apikeys'><i class='dti gr'>&#x2665;</i><b>Health</b><small>API and Worker status</small></button>
-      <button class='vtile' type='button' data-modal='changelog'><i class='dti p'>&#x2261;</i><b>Changelog</b><small>Terminal updates</small></button>
       <button class='vtile' type='button' data-modal='kb'><i class='dti b'>i</i><b>Grade rule</b><small>Quality rules</small></button>
       <button class='vtile' type='button' data-modal='apikeys'><i class='dti b'>&#x2581;</i><b>Meter</b><small>Quota and health</small></button>
     </div>
@@ -2630,6 +2629,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.4.5 · Updates and Changelog merged', items: [
+        'SIRF AAP now has one tile, Updates & Changelog, which opens today\'s updates and the full release notes.',
+        'SIRF AAP shows four tiles in a 2 by 2 grid: Updates & Changelog, Health, Grade rule and Meter.'
+      ] },
       { d: 'v1.4.4 · Signal seekh removed from menu', items: [
         'Removed the Signal seekh tile from the SIRF AAP section of the menu. The other tiles remain.'
       ] },
