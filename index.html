@@ -61,6 +61,7 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-
 .vip-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .vip-h b{font:900 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--gold2)}
 .vip-h span{font-size:10px;color:var(--mut)}
+.vip-grid .vtile:last-child:nth-child(odd){grid-column:1/-1}
 .vip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 main{max-width:1000px;margin:0 auto;padding:14px 12px 110px}
 .view{display:none}
@@ -399,6 +400,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 @media(max-width:620px){.chart-card .master-chart{height:clamp(640px,82vh,760px) !important;min-height:640px !important}}
 /* v1.4.0 VIP Gold-Charcoal theme + Knowledge redesign */
 /* v1.4.1 PDF knowledge import (Category J) + VIP drawer */
+/* v1.4.2 drawer dedupe, dead code cleanup */
 :root{--bg:#0a0b0d}
 body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),transparent 60%),#0a0b0d}
 .kb-top{position:sticky;top:0;z-index:2;background:rgba(10,11,13,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 0 10px;margin:0 0 6px}
@@ -457,7 +459,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.1 · Updated 06 Dec 2026, 01:58 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.2 · Updated 06 Dec 2026, 03:22 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -469,13 +471,13 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal � v1.4.1</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.4.2</small></div></div>
   <div class='dtiles'>
-    <button class='dtile' type='button' data-modal='news'><i class='dti o'>EN</i><b>News</b><small>Red news � time IST mein</small></button>
-    <button class='dtile' type='button' data-modal='journal'><i class='dti b'>TJ</i><b>Journal</b><small>Trade liya / nahi liya � result</small></button>
-    <button class='dtile' type='button' data-modal='notif'><i class='dti y'>NT</i><b>Notifications</b><small>Trade result � alerts</small></button>
-    <button class='dtile' type='button' data-modal='kb'><i class='dti y'>KB</i><b>Knowledge</b><small>PDF � Rulebook � Sources</small></button>
-    <button class='dtile' type='button' data-modal='settings'><i class='dti g'>ST</i><b>Settings</b><small>AI keys � login � rules � theme</small></button>
+    <button class='dtile' type='button' data-modal='news'><i class='dti o'>EN</i><b>News</b><small>Red news · time IST mein</small></button>
+    <button class='dtile' type='button' data-modal='journal'><i class='dti b'>TJ</i><b>Journal</b><small>Trade liya / nahi liya · result</small></button>
+    <button class='dtile' type='button' data-modal='notif'><i class='dti y'>NT</i><b>Notifications</b><small>Trade result · alerts</small></button>
+    <button class='dtile' type='button' data-modal='kb'><i class='dti y'>KB</i><b>Knowledge</b><small>PDF · Rulebook · Sources</small></button>
+    <button class='dtile' type='button' data-modal='settings'><i class='dti g'>ST</i><b>Settings</b><small>AI keys · login · rules · theme</small></button>
   </div>
   <div class='grp'>
     <h4>Trade</h4>
@@ -489,17 +491,12 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   <div class='grp'>
     <h4>Records</h4>
     <div class='pills'>
-      <button class='pill' type='button' data-modal='news'><span class='ic'>EN</span>Economic News &amp; Liquidity</button>
-      <button class='pill' type='button' data-modal='journal'><span class='ic'>TJ</span>Trade Journal</button>
-      <button class='pill' type='button' data-modal='notif'><span class='ic'>NT</span>Notifications</button>
       <button class='pill' type='button' data-modal='changelog'><span class='ic'>CL</span>Terminal Updates / Changelog</button>
     </div>
   </div>
   <div class='grp'>
     <h4>Setup</h4>
     <div class='pills'>
-      <button class='pill' type='button' data-modal='kb'><span class='ic'>KB</span>SMC / PA Knowledge Base</button>
-      <button class='pill' type='button' data-modal='settings'><span class='ic'>ST</span>Terminal Settings</button>
       <button class='pill' type='button' data-modal='apikeys'><span class='ic'>AK</span>API Keys</button>
     </div>
   </div>
@@ -508,10 +505,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     <div class='vip-grid'>
       <button class='vtile' type='button' data-modal='changelog'><i class='dti b'>&#x21bb;</i><b>Aaj ke updates</b><small>Today's Updates</small></button>
       <button class='vtile' type='button' data-modal='apikeys'><i class='dti gr'>&#x2665;</i><b>Health</b><small>API and Worker status</small></button>
-      <button class='vtile' type='button' data-modal='changelog'><i class='dti p'>&#x2261;</i><b>Changelog</b><small>Terminal updates</small></button>
       <button class='vtile' type='button' data-modal='kb'><i class='dti b'>i</i><b>Grade rule</b><small>Quality rules</small></button>
-      <button class='vtile' type='button' data-modal='apikeys'><i class='dti b'>&#x2581;</i><b>Meter</b><small>Quota and health</small></button>
-      <button class='vtile' type='button' data-modal='kb'><i class='dti g'>&#x270e;</i><b>Signal seekh</b><small>Learning and rules</small></button>
     </div>
   </section>
 </aside>
@@ -736,11 +730,6 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   }
 
   /* ---------- Clock and session ---------- */
-  function fmtTz(tz, d) {
-    try {
-      return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
-    } catch (e) { return '--:--:--'; }
-  }
   function sessionState(d) {
     var h = d.getUTCHours() + d.getUTCMinutes() / 60;
     if (h >= 12 && h < 16) return { label: 'London/NY Session Active', ovl: true, key: 'overlap' };
@@ -1905,7 +1894,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
         showOut(out, buildReport(pair, gold, res.m, res.votes, res.mtf));
         var p = planOf(pair, gold, res.m, res.votes, res.mtf);
         addJournal({
-          id: Date.now(), t: new Date().toISOString(), pair: pair, gold: gold, mode: (MODES[tradeMode] || MODES.intraday).label, last: p.last,
+          id: Date.now(), t: new Date().toISOString(), pair: pair, gold: gold, mode: (MODES[tradeMode] || MODES.intraday).label,
           dir: p.dir, dp: p.dp, last: p.last, aoiLo: p.aoiLo, aoiHi: p.aoiHi, sl: p.sl, tp1: p.tp1, tp2: p.tp2, tp3: p.tp3,
           rr: p.rr2, conf: p.confPct, bull: p.bull, bear: p.bear, mtfLine: res.mtf.line, mtfReason: res.mtf.reason,
           votes: res.votes.map(function (v) { return v.name + ': ' + (v.ok ? v.vote : 'error'); }),
@@ -2090,13 +2079,6 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     ] }
   ];
   function kbLi(t) { return '<li>' + esc(t) + '</li>'; }
-  function kbModHtml(x) {
-    return '<div class="kmod' + (x.pr === 'CORE' ? ' core' : '') + '"><div class="khead"><h4>' + esc(x.t) + '</h4><span><span class="kbadge' + (x.pr === 'CORE' ? ' g' : '') + '">' + esc(x.pr) + '</span> <span class="kbadge">' + esc(x.fq) + '</span></span></div>' +
-      '<div class="sec" style="margin-top:6px">Strategy rules</div><ul>' + x.rules.map(kbLi).join('') + '</ul>' +
-      '<div class="kdo"><b>Do</b><ul>' + x.dos.map(kbLi).join('') + '</ul></div>' +
-      '<div class="kdont"><b>Do not</b><ul>' + x.donts.map(kbLi).join('') + '</ul></div>' +
-      '<div class="ex2">Institutional tip: ' + esc(x.tip) + '</div></div>';
-  }
   function getCustomKb() { try { return JSON.parse(store('omni_custom_knowledge') || '[]') || []; } catch (e) { return []; } }
   function setCustomKb(list) { store('omni_custom_knowledge', JSON.stringify(list)); }
   function catLetter(t) { var m = /Category ([A-J])/.exec(t || ''); return m ? m[1] : ''; }
@@ -2260,12 +2242,6 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       '<div class="set-row"><span>Clear analysis history</span><button class="mini" type="button" data-act="set-hist">Clear</button></div>' +
       '<div style="margin-top:12px"><button class="mini" type="button" data-act="set-save">Save</button> <span id="sMsg" class="mut"></span></div>' +
       '<p class="mut">Saved on this device. Used for the lot plan.</p>';
-  }
-  function badgeHtml(res) {
-    if (!res) return '<span class="bd">⚪ Saved, not tested</span>';
-    var cls = res.state === 'ok' ? 'ok' : (res.state === 'bad' ? 'bad' : 'warn');
-    var txt = res.state === 'ok' ? '🟢 Active / Connected' : (res.state === 'bad' ? '🔴 Invalid / Not Working' : '🟡 Unverified');
-    return '<span class="bd ' + cls + '">' + txt + '</span> <span class="mut">' + esc(res.text || '') + '</span>';
   }
   function maskKey(k) {
     k = String(k || '');
@@ -2521,70 +2497,9 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       });
     });
   }
-  function isRetryable(r) {
-    return r.status === 0 || r.status === 401 || r.status === 429 || r.status >= 500 || /quota|rate.?limit|exceed/i.test(r.raw || '');
-  }
   // Tries the active slot of each provider in order. On 429 / quota / 401 / 5xx / network error it moves
   // to the next slot (0 -> 1 -> 2 -> 3), saves the new active index, shows a toast and retries.
-  function askAI(prompt) {
-    var lastErr = {};
-    function tryProvider(pi) {
-      if (pi >= AI_ORDER.length) return Promise.reject(new Error('All AI providers and key slots failed: ' + AI_ORDER.map(function (p) { return p + ' (' + (lastErr[p] || 'no key') + ')'; }).join('; ')));
-      var id = AI_ORDER[pi];
-      function attempt(tries) {
-        var cur = entryOf(id);
-        var idx = cur.active;
-        var slot = cur.keys[idx];
-        if (!slot || !slot.k || idx >= MAX_SLOTS) { lastErr[id] = 'no usable key'; return tryProvider(pi + 1); }
-        bumpUsage(id);
-        var payload = id === 'cloudflare' ? slot : slot.k;
-        return aiRequest(id, payload, prompt).then(function (r0) {
-          if (r0.status === 200 && r0.text !== null) return r0;
-          if (!AI_FALLBACK[id]) return r0;
-          return aiRequest(id, payload, prompt, { model: AI_FALLBACK[id] });
-        }).catch(function (err) {
-          return { status: 0, text: null, raw: String(err) };
-        }).then(function (r) {
-          if (r.status === 200 && r.text !== null) return { provider: id, slot: idx + 1, text: r.text };
-          lastErr[id] = errorText(r);
-          bumpErr(id);
-          setSlotStatus(id, idx, { state: 'bad', text: lastErr[id] });
-          var next = idx + 1;
-          if (next >= cur.keys.length || next >= MAX_SLOTS) return tryProvider(pi + 1);
-          var e2 = entryOf(id);
-          e2.active = next;
-          writeEntry(id, e2);
-          ogToast(id + ': slot ' + (idx + 1) + ' failed (' + (r.status || 'network') + '), switched to slot ' + (next + 1));
-          return attempt(tries + 1);
-        });
-      }
-      return attempt(0);
-    }
-    return tryProvider(0);
-  }
   // Quota and health meter: health = share of slot states that are not bad (ok 100, warn 50, untested 50, bad 0)
-  function meterHtml() {
-    var errs = errsObj();
-    var rows = AI_ORDER.map(function (id) {
-      var prov = PROVIDERS.filter(function (p) { return p.id === id; })[0];
-      var e = entryOf(id), n = e.keys.length;
-      var score = 0;
-      e.keys.forEach(function (s) { score += s.s === 'ok' ? 100 : (s.s === 'bad' ? 0 : 50); });
-      var health = n ? Math.round(score / n) : 0;
-      var col = health >= 70 ? '#2dd4bf' : (health >= 40 ? '#fbbf24' : '#ff4d5e');
-      var active = e.keys[e.active] ? 'Slot ' + (e.active + 1) + ' of ' + n : 'No active slot';
-      return '<div style="margin:8px 0">' +
-        '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap">' +
-          '<b>' + esc(prov ? prov.name : id) + '</b>' +
-          '<span style="font:700 11px ui-monospace,Menlo,monospace;color:' + col + '">' + health + '% health</span></div>' +
-        '<div style="height:8px;border-radius:999px;background:#0d1013;border:1px solid #20252a;overflow:hidden;margin:4px 0">' +
-          '<div style="height:100%;width:' + health + '%;background:' + col + '"></div></div>' +
-        '<div class="mut">' + esc(active) + ' · Calls today: ' + usageToday(id) + ' · Errors: ' + (errs[id] || 0) + '</div>' +
-      '</div>';
-    }).join('');
-    return '<div class="card" style="margin:0 0 12px;padding:12px"><div class="lbl">Quota &amp; Health Meter</div>' + rows +
-      '<p class="mut" style="margin:6px 0 0">Health comes from key test results. Usage and errors count requests made from this browser today.</p></div>';
-  }
 
   var TESTS = {
     twelve: function (k) {
@@ -2692,20 +2607,13 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       if ($('ov').classList.contains('on')) openModal('apikeys');
     });
   }
-  function autoConnect(id) {
-    var e = entryOf(id), idx = e.active, slot = e.keys[idx];
-    if (!slot || !TESTS[id] || slot.s) return;
-    var k = slot.k;
-    TESTS[id](id === 'cloudflare' ? slot : k).catch(function () {
-      return { state: 'warn', text: 'Could not reach provider from this browser' };
-    }).then(function (res) {
-      var cur = entryOf(id).keys[idx];
-      if (cur && cur.k === k) setSlotStatus(id, idx, res);
-    });
-  }
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.4.2 · Clean menu and dead code removal', items: [
+        'Menu drawer: each destination now appears once. The duplicate News, Journal, Notifications, Knowledge and Settings pills and the duplicate SIRF AAP tiles were removed.',
+        'Removed unused functions and a duplicate key in the journal entry. Fixed garbled characters in the menu labels.'
+      ] },
       { d: 'v1.4.1 · PDF knowledge import and VIP drawer', items: [
         'Knowledge Base: 25 filtered price action and SMC rules added as Category J. Binary options, expiry, payout, OTC, martingale and fixed daily target rules were removed.',
         'Pip math is included for Forex and Gold (XAU/USD). Every rule uses a breathing-room stop and at least 1:2 reward to risk.',
@@ -3020,9 +2928,6 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   function setSessionLogin() { store('omni_last_login', new Date().toString()); }
   function getSessionVersion() { var v = store('omni_session_version'); return v ? v : '1'; }
   function bumpSessionVersion() { store('omni_session_version', String(parseInt(getSessionVersion(), 10) + 1)); }
-  function isUnlocked() {
-    return store('omni_unlocked') === 'true' && store('omni_unlocked_ver') === getSessionVersion();
-  }
   function markUnlocked() {
     store('omni_unlocked', 'true');
     store('omni_unlocked_ver', getSessionVersion());
@@ -3043,15 +2948,6 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     var salt = store('og_lock_salt');
     if (!salt || !store('og_lock_hash')) return Promise.resolve(false);
     return sha256hex(salt + ':' + pass).then(function (h) { return h === store('og_lock_hash'); });
-  }
-  function pwBlockHtml() {
-    var set = lockIsSet();
-    return '<div class="sec">Terminal passcode</div>' +
-      '<p class="mut" style="margin:0 0 8px">' + (set ? 'A passcode is set. Enter the current one to change it.' : 'No passcode set yet. Create one below.') + '</p>' +
-      (set ? '<div class="set-row"><span>Current passcode</span><input id="pwCur" type="password" autocomplete="off"></div>' : '') +
-      '<div class="set-row"><span>New passcode</span><input id="pwNew" type="password" autocomplete="new-password"></div>' +
-      '<div class="set-row"><span>Confirm new</span><input id="pwNew2" type="password" autocomplete="new-password"></div>' +
-      '<div style="margin-top:8px"><button class="mini acc" type="button" data-act="pw-change">' + (set ? 'Change passcode' : 'Set passcode') + '</button> <span id="pwMsg" class="mut"></span></div>';
   }
   /* ---------- Startup ---------- */
   seedKeys();
