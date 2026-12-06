@@ -380,6 +380,54 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 .chart-card .master-chart iframe{position:absolute !important;top:0 !important;left:0 !important;width:100% !important;height:100% !important;min-height:0 !important;margin:0 !important;padding:0 !important;border:0 !important;display:block}
 .chart-card .master-chart .ld{position:absolute;inset:0;display:grid;place-items:center;background:#000}
 @media(max-width:620px){.chart-card .master-chart{height:clamp(640px,82vh,760px) !important;min-height:640px !important}}
+/* v1.4.0 VIP Gold-Charcoal theme + Knowledge redesign */
+:root{--bg:#0a0b0d}
+body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),transparent 60%),#0a0b0d}
+.kb-top{position:sticky;top:0;z-index:2;background:rgba(10,11,13,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 0 10px;margin:0 0 6px}
+.kb-search{display:flex;align-items:center;gap:8px;border-radius:999px;padding:0 14px;border:1px solid rgba(212,175,55,.3);background:rgba(18,20,24,.85);box-shadow:0 0 18px rgba(212,175,55,.06)}
+.kb-search span{color:#d4af37;font-size:16px}
+.kb-search input{flex:1;min-width:0;padding:11px 0;border:0;background:transparent;outline:none;color:#f4f1e8;font-size:14px}
+.kb-search:focus-within{border-color:#f59e0b;box-shadow:0 0 20px rgba(245,158,11,.18)}
+.kbpills{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.kbpills::-webkit-scrollbar{display:none}
+.kbpill{flex:none;padding:7px 12px;border-radius:999px;border:1px solid rgba(212,175,55,.2);background:rgba(18,20,24,.85);color:#9a8f6a;font:800 10px ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.kbpill.on{color:#1a1204;background:linear-gradient(135deg,#fbbf24,#d4af37);border-color:#d4af37;box-shadow:0 0 16px rgba(212,175,55,.35)}
+.kb-count{font:700 10px ui-monospace,Menlo,monospace;color:#8b9096;letter-spacing:.06em;margin-top:6px}
+.kb-intro{margin:6px 0 10px;color:#8b9096;font-size:12px}
+.kbtools{margin:4px 0 12px;display:flex;gap:8px;flex-wrap:wrap}
+.kbtools .mini{border-radius:999px;padding:8px 14px}
+.kbgrid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.kbgrid2{grid-template-columns:1fr 1fr}}
+.kbc{position:relative;border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(24,26,30,.9),rgba(14,15,18,.9));border:1px solid rgba(212,175,55,.25);box-shadow:0 8px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.kbc[hidden]{display:none!important}
+.kbc.core{border-color:rgba(212,175,55,.5);box-shadow:0 0 22px rgba(212,175,55,.12),inset 0 1px 0 rgba(255,255,255,.04)}
+.kbc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kbc-t{min-width:0}
+.kbc-cat{display:block;font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d4af37;margin-bottom:4px}
+.kbc-h h4{margin:0;font-size:14px;line-height:1.3;color:#fff;font-weight:700}
+.kbc-pr{flex:none;font:900 9px ui-monospace,Menlo,monospace;letter-spacing:.12em;padding:4px 9px;border-radius:999px;color:#8b9096;border:1px solid rgba(255,255,255,.12)}
+.kbc-pr.core{color:#1a1204;background:linear-gradient(135deg,#fbbf24,#d4af37);border-color:transparent}
+.kbc-meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.kbx{font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.1em;padding:3px 8px;border-radius:999px;border:1px solid rgba(0,229,255,.35);color:#00e5ff;white-space:nowrap}
+.kbx.g{border-color:rgba(212,175,55,.45);color:#fbbf24}
+.kbx.live{border-color:rgba(45,212,191,.55);color:#2dd4bf;display:inline-flex;align-items:center;gap:5px}
+.kbx.live i{width:6px;height:6px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 8px #2dd4bf}
+.kbc-sum{margin:0;color:#c4c6c8;font-size:12.5px;line-height:1.5}
+.kbc-det{margin-top:10px;border-top:1px dashed rgba(212,175,55,.2);padding-top:8px}
+.kbc-det summary{cursor:pointer;list-style:none;font:800 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;color:#fbbf24;padding:6px 0;text-transform:uppercase}
+.kbc-det summary::-webkit-details-marker{display:none}
+.kbc-det summary::after{content:' +';color:#d4af37}
+.kbc-det[open] summary::after{content:' -'}
+.kbc-sec{font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d4af37;margin:8px 0 4px}
+.kbc ul{padding-left:18px;margin:4px 0}
+.kbc li{margin:4px 0;color:#c4c6c8;font-size:12px}
+.kbc-dd{display:grid;gap:8px;margin-top:8px}
+.kbc .kdo b,.kbc .kdont b{font:800 9px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+.kbc .kdo b{color:#2dd4bf}.kbc .kdont b{color:#ff4d5e}
+.kbc .ex2{margin-top:8px;font-size:11.5px;color:#8b9096;border-top:1px dashed rgba(212,175,55,.18);padding-top:7px}
+.kb-empty{text-align:center;color:#8b9096;font-size:13px;padding:24px 8px}
+/* metallic gold on primary CTAs inside this view */
+.kbtools .mini.acc{border-color:rgba(212,175,55,.55);color:#fbbf24;background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.03))}
 </style>
 </head>
 <body>
@@ -387,7 +435,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.3.2 · Updated 05 Dec 2026, 06:30 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.4.0 · Updated 06 Dec 2026, 12:41 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -2007,19 +2055,82 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
       donts: ['Do not revenge trade after a loss.', 'Do not increase size to recover a loss.', 'Do not use binary options, expiry trades or martingale. These are banned under OMNI-GOLD laws.'],
       tip: 'A disciplined trader with a small edge outperforms an emotional trader with a big idea.' }
   ];
+  var KB_FILTERS = [
+    { k: 'ALL', t: 'ALL' },
+    { k: 'LIVE', t: 'LIVE MARKET' },
+    { k: 'SMC', t: 'SMC & STRUCTURE' },
+    { k: 'AOI', t: 'AOI & TRAPS' },
+    { k: 'ENTRY', t: 'ENTRY RULES' },
+    { k: 'YT', t: 'YOUTUBE ADVANCED' },
+    { k: 'RISK', t: 'RISK & PSYCHOLOGY' }
+  ];
+  var KB_CAT_MAP = { A: 'LIVE', B: 'SMC', C: 'AOI', D: 'SMC', E: 'ENTRY', F: 'ENTRY', G: 'RISK' };
+  var kbFilter = 'ALL';
+  var kbQuery = '';
+  function kbCardHtml(x, group) {
+    var core = x.pr === 'CORE';
+    var summary = x.rules && x.rules.length ? x.rules[0] : '';
+    var txt = (x.t + ' ' + summary + ' ' + (x.rules || []).join(' ') + ' ' + (x.dos || []).join(' ') + ' ' + (x.donts || []).join(' ') + ' ' + (x.tip || '') + ' ' + (x.fq || '') + ' ' + group.name).toLowerCase();
+    return '<article class="kbc' + (core ? ' core' : '') + '" data-grp="' + group.key + '" data-search="' + esc(txt) + '">' +
+      '<header class="kbc-h"><div class="kbc-t"><span class="kbc-cat">' + esc(group.name) + '</span><h4>' + esc(x.t) + '</h4></div>' +
+      '<span class="kbc-pr' + (core ? ' core' : '') + '">' + esc(x.pr) + '</span></header>' +
+      '<div class="kbc-meta"><span class="kbx g">GOLD / FOREX</span>' +
+      (group.key === 'LIVE' ? '<span class="kbx live"><i></i>LIVE</span>' : '') +
+      '<span class="kbx">' + esc(x.fq) + '</span></div>' +
+      '<p class="kbc-sum">' + esc(summary) + '</p>' +
+      '<details class="kbc-det"><summary>View Setup Details</summary>' +
+      '<div class="kbc-sec">Institutional Rules</div><ul>' + (x.rules || []).map(kbLi).join('') + '</ul>' +
+      '<div class="kbc-dd"><div class="kdo"><b>Do</b><ul>' + (x.dos || []).map(kbLi).join('') + '</ul></div>' +
+      '<div class="kdont"><b>Do not / Trap Warnings</b><ul>' + (x.donts || []).map(kbLi).join('') + '</ul></div></div>' +
+      '<div class="ex2">Institutional tip: ' + esc(x.tip) + '</div></details></article>';
+  }
   function kbHtml() {
     var custom = getCustomKb();
-    var defaults = KB_CATS.map(function (c) {
-      var mine = custom.filter(function (x) { return x.cat === catLetter(c.t); }).map(customToMod);
-      return '<div class="kcat"><div class="kcathead">' + esc(c.t) + '</div>' + c.mods.concat(mine).map(kbModHtml).join('') + '</div>';
+    var groups = [];
+    KB_CATS.forEach(function (c) {
+      var l = catLetter(c.t);
+      var key = KB_CAT_MAP[l] || 'ENTRY';
+      var mine = custom.filter(function (x) { return x.cat === l; }).map(customToMod);
+      c.mods.concat(mine).forEach(function (m) { groups.push({ key: key, name: c.t.replace(/^Category [A-I]: /, ''), mod: m }); });
+    });
+    YT_KB.forEach(function (m) { groups.push({ key: 'YT', name: 'YouTube Masterclass', mod: m }); });
+    var cards = groups.map(function (g) { return kbCardHtml(g.mod, g); }).join('');
+    var pills = KB_FILTERS.map(function (f) {
+      return '<button type="button" class="kbpill' + (kbFilter === f.k ? ' on' : '') + '" data-kbf="' + f.k + '">' + esc(f.t) + '</button>';
     }).join('');
-    var tools = '<div style="margin:12px 0"><button class="mini acc" type="button" data-act="kb-add">Add Custom Knowledge</button> <button class="mini" type="button" data-act="kb-import">Import notes</button></div>' +
-      '<div id="kbForm" hidden></div>';
-    var yt = '<div class="kcat" id="ytKb" style="border-color:#f59e0b"><div class="kcathead" style="color:#f59e0b">YouTube Masterclass: Booming Bulls 4-Pillar Forex &amp; Gold Sniper System</div>' +
-      '<p class="mut" style="margin:6px 0 10px">Source: YouTube, "Forex and Gold Advanced Course - Booming Bulls" (youtube.com/watch?v=W_2LWsTpVqg). Adapted to OMNI-GOLD rules. No binary options, no expiry trades, no martingale. All risk is calculated in INR.</p>' +
-      YT_KB.map(kbModHtml).join('') + '</div>';
-    return '<p class="mut" style="margin:0 0 12px">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. The frequency tag shows when each rule applies.</p>' + tools + defaults + yt;
+    var tools = '<div class="kbtools"><button class="mini acc" type="button" data-act="kb-add">Add Custom Knowledge</button> <button class="mini" type="button" data-act="kb-import">Import notes</button></div><div id="kbForm" hidden></div>';
+    return '<div class="kb-top">' +
+      '<div class="kb-search"><span aria-hidden="true">&#x2315;</span><input id="kbQ" type="search" placeholder="Search rules..." autocomplete="off" value="' + esc(kbQuery) + '"></div>' +
+      '<div class="kbpills" role="tablist">' + pills + '</div>' +
+      '<div class="kb-count" id="kbCount"></div></div>' +
+      '<p class="kb-intro">Institutional playbook for Forex and Gold. CORE rules are checked on every setup. Only Forex and Gold (XAU/USD) are covered. No binary options, no OTC, no martingale.</p>' +
+      tools + '<div class="kbgrid2" id="kbList">' + cards + '</div>' +
+      '<p class="kb-empty" id="kbEmpty" hidden>No rules match this search or filter.</p>';
   }
+  function kbApply() {
+    var list = document.getElementById('kbList');
+    if (!list) return;
+    var q = kbQuery.trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(list.querySelectorAll('.kbc'), function (el) {
+      var okF = kbFilter === 'ALL' || el.getAttribute('data-grp') === kbFilter;
+      var okQ = !q || el.getAttribute('data-search').indexOf(q) !== -1;
+      el.hidden = !(okF && okQ);
+      if (okF && okQ) shown++;
+    });
+    var c = document.getElementById('kbCount'); if (c) c.textContent = shown + ' rule' + (shown === 1 ? '' : 's') + ' shown';
+    var e = document.getElementById('kbEmpty'); if (e) e.hidden = shown !== 0;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kbf]'), function (b) { b.classList.toggle('on', b.getAttribute('data-kbf') === kbFilter); });
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'kbQ') { kbQuery = e.target.value; kbApply(); }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-kbf]') : null;
+    if (!b) return;
+    kbFilter = b.getAttribute('data-kbf');
+    kbApply();
+  });
   function kbCatOptions() {
     return KB_CATS.map(function (c) { var l = catLetter(c.t); return '<option value="' + l + '">' + esc(c.t) + '</option>'; }).join('');
   }
@@ -2700,7 +2811,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
     if (!p) return;
     closeDrawer();
     $('mt').textContent = p.t;
-    $('mb').innerHTML = p.h();
+    $('mb').innerHTML = p.h(); if (key === 'kb') kbApply();
     $('ov').classList.add('on');
   }
   $$('[data-modal]').forEach(function (b) { b.addEventListener('click', function () { openModal(b.getAttribute('data-modal')); }); });
