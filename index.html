@@ -506,7 +506,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.2 · Updated 08 Dec 2026, 02:30 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.3 · Updated 08 Dec 2026, 02:45 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -518,7 +518,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.2</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.3</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -678,7 +678,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   // No secrets are shipped in this file. Keys are read from browser localStorage ('og_keys')
   // and entered by the user in Settings > API Keys. Defaults are intentionally empty.
   var DEFAULT_KEYS = {
-    twelve: ['db4b6d11bbe24b7697877ebf6db9e7ac', '08efa23d7f5c48f2b6c88d29ceb85a59', '78b8d0977d97407387ac73d6d0a235e7', '140dc14ec3ea4b42b8fe673bdb246b09'],
+    twelve: ['db4b6d11bbe24b7697877ebf6db9e7ac', '08efa23d7f5c48f2b6c88d29ceb85a59', '78b8d0977d97407387ac73d6d0a235e7', '140dc14ec3ea4b42b8fe673bdb246b09', '587e4ada178a4e74afc3bb29ec9938d9'],
     gemini: [], groq: [], openrouter: [], mistral: [], cloudflare: []
   };
   var USE_NOTE = {
@@ -2723,6 +2723,9 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.5.3 · Sixth Twelve Data key added to the pool', items: [
+        'Built-in Twelve Data rotation pool now holds five keys, plus the key saved in your browser.'
+      ] },
       { d: 'v1.5.2 · Twelve Data 5-key rotation', items: [
         'Twelve Data calls now rotate through the saved key pool automatically when a key is rate limited.',
         'Four additional Twelve Data keys added to the pool.'
