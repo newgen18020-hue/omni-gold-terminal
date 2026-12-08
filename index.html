@@ -506,7 +506,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.6.1 · Updated 08 Dec 2026, 03:40 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.6.2 · Updated 08 Dec 2026, 04:10 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -518,7 +518,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.6.1</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.6.2</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -1911,12 +1911,15 @@ function smcEngine(rows, last, atr, pip, dp) {
     }
     var count = checks.filter(function (c) { return c.ok; }).length;
     var aiVotes = counted.filter(function (t) { return t.k.indexOf('AI ·') === 0; });
+    var aiResponded = (votes || []).filter(function (v) { return v.ok; }).length;
+    var aiTotal = (votes || []).length;
     var aiFor = aiVotes.filter(function (t) { return t.side === sideKey; }).length;
     var aiAgainst = aiVotes.filter(function (t) { return t.side !== sideKey && t.side !== 'neu'; }).length;
     var plan = { dir: 0, dp: dp, pip: pip, last: last, atr: atr, sup: sup, res: res, pos: m.sr.pos, tally: tally, counted: counted, bull: bull, bear: bear, votes: votes || [], mtf: mtf, checks: checks, count: count, choppy: choppy, confPct: Math.round(count / 6 * 100) };
     plan.aoiLo = last - 0.25 * atr; plan.aoiHi = last + 0.25 * atr;
     plan.safeLo = last - dir * 0.5 * atr - 0.15 * atr; plan.safeHi = last - dir * 0.5 * atr + 0.15 * atr;
-    if (!dir) blockReason = choppy ? 'CHOPPY MARKET: H1 and M15 show no direction' : ((mtf && mtf.reason) || 'Timeframes not aligned');
+    if (aiResponded === 0) blockReason = '0/' + (aiTotal || 5) + ' AI Models Responded - Fake Trade Blocked. Please check API keys.';
+    else if (!dir) blockReason = choppy ? 'CHOPPY MARKET: H1 and M15 show no direction' : ((mtf && mtf.reason) || 'Timeframes not aligned');
     else if (count < 3) blockReason = 'Only ' + count + ' of 6 confluences present (minimum 3)';
     else if (aiVotes.length && aiAgainst > aiFor) blockReason = 'AI models lean against the trade (' + aiAgainst + ' against, ' + aiFor + ' for)';
     if (dir && !blockReason) {
@@ -2753,18 +2756,18 @@ function smcEngine(rows, last, atr, pip, dp) {
   /* ---------- v1.0.3: 4-slot key rotation engine, HUD toast, health meter ---------- */
   var AI_ORDER = ['gemini', 'openai', 'groq', 'openrouter', 'mistral', 'cloudflare'];
   var AI_MODELS = {
-    gemini: 'gemini-2.0-flash',
+    gemini: 'gemini-2.5-flash',
     openai: 'gpt-4o-mini',
-    groq: 'llama-3.3-70b-versatile',
+    groq: 'openai/gpt-oss-120b',
     openrouter: 'google/gemma-4-31b-it:free',
     mistral: 'mistral-small-latest',
     cloudflare: '@cf/meta/llama-3.1-8b-instruct'
   };
   // Gemini: OpenAI-compatible route, key sent as Bearer. Cloudflare: native ai/run route, account in the URL.
   var AI_FALLBACK = {
-    groq: 'llama-3.1-8b-instant',
+    groq: 'openai/gpt-oss-20b',
     openrouter: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-    gemini: 'gemini-1.5-flash',
+    gemini: 'gemini-2.0-flash',
     openai: 'gpt-4o-mini'
   };
   var AI_URL = {
@@ -2931,6 +2934,10 @@ function smcEngine(rows, last, atr, pip, dp) {
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.6.2 · No fake trades: 0 AI responses means WAIT', items: [
+        'If no AI model responds, the signal is WAIT ZONE with the status 0/5 AI Models Responded - Fake Trade Blocked. Please check API keys.',
+        'Gemini now uses gemini-2.5-flash with a gemini-2.0-flash fallback. Groq now uses openai/gpt-oss-120b with openai/gpt-oss-20b fallback, since the Llama 3.x Groq IDs were retired.'
+      ] },
       { d: 'v1.6.1 · Hard gold gates: SL max 35 pips, RRR min 1:2.5', items: [
         'Gold SL above 35 pips (about $3.50 on 0.01 lot) is blocked with a WAIT ZONE message showing the dollar risk.',
         'Gold TP2 must give at least 1:2.5 RRR, otherwise WAIT ZONE. TP2 fallback is now 3R on gold.',
@@ -3038,7 +3045,7 @@ function smcEngine(rows, last, atr, pip, dp) {
         'Support and resistance never show blank: if live candles fail, S/R falls back to a price-based estimate (1.5 ATR bands around the last price) and is labelled ESTIMATE. Refresh loads it immediately.',
         'Default API keys are merged on every load: Twelve Data, Gemini, Groq, OpenRouter, Mistral (3 slots) and Cloudflare (4 account and token pairs).',
         'Twelve Data symbols are formatted as BASE/QUOTE (EUR/USD, GBP/USD, USD/JPY, XAU/USD).',
-        'AI calls use the documented endpoints: Gemini OpenAI-compatible route with gemini-2.0-flash, Groq llama-3.3-70b-versatile, OpenRouter meta-llama/llama-3.3-70b-instruct, Mistral mistral-small-latest, Cloudflare ai/run/@cf/meta/llama-3.1-8b-instruct.',
+        'AI calls use the documented endpoints: Gemini OpenAI-compatible route with gemini-2.5-flash, Groq openai/gpt-oss-120b, OpenRouter meta-llama/llama-3.3-70b-instruct, Mistral mistral-small-latest, Cloudflare ai/run/@cf/meta/llama-3.1-8b-instruct.',
         'Health tests send a real one-word prompt, so a key shows OK only after a live reply. Exact provider error text (status, reason) is shown on the key card.',
         'A failing or rate-limited slot rotates immediately to the next slot (2, 3, 4) and the error is kept on the card.'
       ] },
