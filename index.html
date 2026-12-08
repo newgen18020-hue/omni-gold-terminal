@@ -446,6 +446,7 @@ nav.bot button.gold.on{background:linear-gradient(135deg,var(--gold2),var(--gold
 /* v1.4.3 drawer order: Trade, Record, Setup, SIRF AAP, Logout */
 /* v1.4.4 removed Signal seekh tile from SIRF AAP */
 /* v1.4.5 merged Updates and Changelog into one tile; SIRF AAP is a 2x2 grid */
+/* v1.5.1: explicit Gold scan error messages (no key, rate limit, live price missing) */
 /* v1.5.0 institutional gate: 6-point confluence checklist, WAIT ZONE and CHOPPY MARKET, sniper card with TP1/TP2/TP3, SL breathing room, INR risk line */
 :root{--bg:#0a0b0d}
 body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),transparent 60%),#0a0b0d}
@@ -505,7 +506,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.0 · Updated 08 Dec 2026, 01:24 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.1 · Updated 08 Dec 2026, 02:05 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -517,7 +518,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.0</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.1</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -1964,7 +1965,11 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       .then(function (both) {
         var m = both[0], rows = both[1];
         if (!m) return null;
-        if (!m.sr || !isFinite(m.sr.last)) throw new Error('No live price for ' + pair + ' yet. Add a Twelve Data key in API Keys or press ANALYSIS again in a few seconds.');
+        if (!m.sr || !isFinite(m.sr.last)) {
+          if (!getKey('twelve')) throw new Error('No Twelve Data key saved. Open API Keys, add a Twelve Data key, then press GOLD ANALYSIS again.');
+          if (m.error && /rate limit|quota/i.test(m.error)) throw new Error('Twelve Data rate limit reached. Wait a minute and press GOLD ANALYSIS again, or add a second key in API Keys.');
+          throw new Error('Live price unavailable for ' + pair + (m.error ? ' (' + m.error + ')' : '') + '. Press GOLD ANALYSIS again in a few seconds.');
+        }
         var mtf = mtfAnalysis(pair, rows);
         return consensusFor(pair, m, mtf).then(function (votes) {
           hudAdvance(out, 3, steps.length);
@@ -2692,6 +2697,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.5.1 · Clear Gold scan errors and UTF-8 fix', items: [
+        'Gold analysis now names the exact problem: missing Twelve Data key, rate limit, or no live price.',
+        'Fixed garbled characters (for example the middle dot) on the served page.'
+      ] },
       { d: 'v1.5.0 · Institutional sniper upgrade', items: [
         'Signal gate: a trade needs at least 3 of 6 confluences (London or NY killzone, H4 and H1 alignment, M15 BOS or CHoCH on a body close, OB or FVG retest, M5 and M1 confirmation, room to target).',
         'Choppy or ranging markets return WAIT ZONE with CHOPPY MARKET. The terminal no longer forces a coin-flip trade.',
