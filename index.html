@@ -506,7 +506,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.6.0 · Updated 08 Dec 2026, 03:10 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.6.1 · Updated 08 Dec 2026, 03:40 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -518,7 +518,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.6.0</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.6.1</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -1780,6 +1780,10 @@ function smcEngine(rows, last, atr, pip, dp) {
   var tp2 = ahead.length ? ahead[0] : entry + dir * 3 * risk;
   var tp3 = ahead.length > 1 ? ahead[1] : entry + dir * 5 * risk;
   if (Math.abs(tp3 - entry) < 5 * risk) tp3 = entry + dir * 5 * risk;
+  var riskPipsE = risk / pip;
+  if (riskPipsE > 35) { out.reject = 'Market khichdi / SL too wide ($' + (risk * 1).toFixed(2) + ' at 0.01 lot). Wait for price to retest closer to Order Block / Liquidity Wick for tight $2-$3 SL.'; out.ok = true; return out; }
+  var rrE = Math.abs(tp2 - entry) / risk;
+  if (rrE < 2.5) { out.reject = 'RRR 1:' + rrE.toFixed(2) + ' is below the 1:2.5 minimum. WAIT ZONE, no trade.'; out.ok = true; return out; }
   out.sniper = { dir: dir, entry: entry, sl: sl, risk: risk, riskPips: risk / pip, bufPips: buf / pip,
     tp1: entry + dir * 1.5 * risk, tp2: tp2, tp3: tp3,
     rr1: 1.5, rr2: Math.abs(tp2 - entry) / risk, rr3: Math.abs(tp3 - entry) / risk };
@@ -1804,6 +1808,17 @@ function smcEngine(rows, last, atr, pip, dp) {
     if (s.sniper) lines.push('Sniper plan: entry ' + s.sniper.entry.toFixed(2) + ', SL ' + s.sniper.sl.toFixed(2) + ' (' + s.sniper.riskPips.toFixed(1) + ' pips), TP2 ' + s.sniper.tp2.toFixed(2) + ' (1:' + s.sniper.rr2.toFixed(2) + '), TP3 ' + s.sniper.tp3.toFixed(2) + ' (1:' + s.sniper.rr3.toFixed(2) + ').');
     return lines.join('\n') + '\n';
   }
+  function goldGate(pair, last, get, vote) {
+    if (pair !== 'XAUUSD' || vote === 'NO TRADE / WAIT') return vote;
+    var sl = parseFloat(String(get('SL')).replace(/[^0-9.]/g, '')), tp2 = parseFloat(String(get('TP2')).replace(/[^0-9.]/g, ''));
+    if (!isFinite(sl) || !isFinite(tp2)) return 'NO TRADE / WAIT';
+    var risk = Math.abs(last - sl), reward = Math.abs(tp2 - last);
+    if (!(risk > 0)) return 'NO TRADE / WAIT';
+    if (vote === 'SNIPER BUY' && (sl >= last || tp2 <= last)) return 'NO TRADE / WAIT';
+    if (vote === 'SNIPER SELL' && (sl <= last || tp2 >= last)) return 'NO TRADE / WAIT';
+    if (risk / 0.1 > 35 || reward / risk < 2.5) return 'NO TRADE / WAIT';
+    return vote;
+  }
   function consensusFor(pair, m, mtf) {
     var t = mtf.tf;
     function row(k, lbl) {
@@ -1826,7 +1841,7 @@ function smcEngine(rows, last, atr, pip, dp) {
       'If fewer than 3 checks are present, VERDICT must be WAIT.\n' +
       'If the market is choppy or ranging (neutral H1 and M15, overlapping tight candles, no clear structure), VERDICT must be WAIT and REASON must start with CHOPPY MARKET. Never force a coin-flip trade.\n' +
       smcPromptBlock(pair, m, mtf) +
-      'Price action laws: body close confirms structure. Wick rejection marks a liquidity grab. Sniper model: a liquidity sweep is a wick through a session high or low (Asia, London, NY) or a key swing that closes back inside; the entry is the unmitigated order block or FVG after displacement; the stop loss sits 10 to 18 pips beyond the sweep wick; targets are opposing liquidity or the major swing, giving 1:3 to 1:6 or better. Do not take a sweep trade without displacement. Do not calculate INR or lot sizes.\n' +
+      'Price action laws: body close confirms structure. Wick rejection marks a liquidity grab. Sniper model: a liquidity sweep is a wick through a session high or low (Asia, London, NY) or a key swing that closes back inside; the entry is the unmitigated order block or FVG after displacement; the stop loss sits 10 to 18 pips beyond the sweep wick; targets are opposing liquidity or the major swing, giving 1:3 to 1:6 or better. Do not take a sweep trade without displacement. HARD RULES for XAUUSD: the stop loss must be 35 pips or less (about $3.50 on 0.01 lot) and the reward to risk to TP2 must be at least 1:2.5 (prefer 1:3). If the structural stop is wider, or the RRR is below 1:2.5, VERDICT must be WAIT and REASON must say SL too wide or RRR too low. Never force a trade in messy price. Do not calculate INR or lot sizes.\n' +
       'Reply in exactly this format, one item per line:\n' +
       'VERDICT: STRONG BUY | STRONG SELL | WAIT\n' +
       'REASON: one short line\n' +
@@ -1848,6 +1863,7 @@ function smcEngine(rows, last, atr, pip, dp) {
           var v = mv ? mv[1].toUpperCase() : '';
           var vote = /STRONG BUY|SNIPER BUY/.test(v) ? 'SNIPER BUY' : (/STRONG SELL|SNIPER SELL/.test(v) ? 'SNIPER SELL' : 'NO TRADE / WAIT');
           var get = function (lbl) { var mm = txt.match(new RegExp(lbl + ':\\s*([^\\n]+)', 'i')); return mm ? mm[1].trim() : ''; };
+          vote = goldGate(pair, m.sr.last, get, vote);
           return { id: id, name: name, vote: vote, ok: true, reason: get('REASON'), mtf: get('MTF'), setup: get('SETUP'), aoi: get('AOI'), sl: get('SL'), tp1: get('TP1'), tp2: get('TP2'), tp3: get('TP3'), rr: get('RR'), detail: txt.slice(0, 220) };
         }
         return { id: id, name: name, vote: 'ERROR', detail: errorText(r), ok: false };
@@ -1913,9 +1929,14 @@ function smcEngine(rows, last, atr, pip, dp) {
         plan.tp1 = last + dir * risk;
         var near = dir > 0 ? res : sup;
         var nearOk = dir > 0 ? near > last + 2 * risk : near < last - 2 * risk;
-        plan.tp2 = nearOk ? near : last + dir * 2 * risk;
+        plan.tp2 = nearOk ? near : last + dir * (gold ? 3 : 2) * risk;
         plan.tp3 = last + dir * 3 * risk;
         plan.rr2 = Math.abs(plan.tp2 - last) / risk;
+        if (gold) {
+          var slPipsG = risk / pip;
+          if (slPipsG > 35) { plan.dir = 0; blockReason = 'Market khichdi / SL too wide ($' + (risk * getLot() * 100).toFixed(2) + '). Wait for price to retest closer to Order Block / Liquidity Wick for tight $2-$3 SL.'; }
+          else if (plan.rr2 < 2.5) { plan.dir = 0; blockReason = 'RRR 1:' + plan.rr2.toFixed(2) + ' is below the 1:2.5 minimum. WAIT ZONE, no trade.'; }
+        }
       }
     }
     plan.blockReason = blockReason;
@@ -2038,7 +2059,7 @@ function smcEngine(rows, last, atr, pip, dp) {
     // [2] Sniper trigger and RRR matrix
     h += '<div class="tc-sec">[2] Sniper trigger and RRR matrix</div>';
     if (!s || !s.sweep) { h += '<p class="tc-note">Sniper trigger armed when a sweep closes back inside a pool and displacement follows. Currently no sweep.</p>'; }
-    else if (!s.sniper) { h += '<p class="tc-note">Sweep found but the stop cannot be placed on the correct side of price. No trigger.</p>'; }
+    else if (!s.sniper) { h += '<p class="tc-note">' + esc(s.reject || 'Sweep found but no valid sniper stop.') + '</p>'; }
     else {
       var sn = s.sniper;
       h += '<div class="tc-tg3">' +
@@ -2046,7 +2067,7 @@ function smcEngine(rows, last, atr, pip, dp) {
         '<div class="tc-tg"><small>TP1 1:1.5</small><b>' + f(sn.tp1) + '</b><span>' + (Math.abs(sn.tp1 - sn.entry) / pip).toFixed(1) + ' pips</span><em>BE after TP1</em></div>' +
         '<div class="tc-tg tp2"><small>TP2 1:' + sn.rr2.toFixed(1) + '</small><b>' + f(sn.tp2) + '</b><span>' + (Math.abs(sn.tp2 - sn.entry) / pip).toFixed(1) + ' pips</span><em>opposing liquidity</em></div>' +
         '<div class="tc-tg tp3"><small>TP3 1:' + sn.rr3.toFixed(1) + '</small><b>' + f(sn.tp3) + '</b><span>' + (Math.abs(sn.tp3 - sn.entry) / pip).toFixed(1) + ' pips</span><em>runner</em></div></div>';
-      h += '<p class="tc-note">Entry ' + f(sn.entry) + ' (' + (s.ob ? 'unmitigated order block midpoint' : 'last price, no order block') + ')' + (s.fvg ? ' · FVG ' + f(s.fvg.lo) + ' to ' + f(s.fvg.hi) : '') + '. ' + (sn.rr2 >= 3 ? 'Meets the 1:3 minimum.' : 'Below 1:3, skip.') + '</p>';
+      h += '<p class="tc-note">Entry ' + f(sn.entry) + ' (' + (s.ob ? 'unmitigated order block midpoint' : 'last price, no order block') + ')' + (s.fvg ? ' · FVG ' + f(s.fvg.lo) + ' to ' + f(s.fvg.hi) : '') + '. ' + (sn.rr2 >= 2.5 ? 'Meets the 1:2.5 minimum.' : 'Below 1:2.5, skip.') + '</p>';
     }
     // [3] Risk and execution planner in INR
     h += '<div class="tc-sec">[3] Risk and execution planner (INR)</div>';
@@ -2910,6 +2931,11 @@ function smcEngine(rows, last, atr, pip, dp) {
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.6.1 · Hard gold gates: SL max 35 pips, RRR min 1:2.5', items: [
+        'Gold SL above 35 pips (about $3.50 on 0.01 lot) is blocked with a WAIT ZONE message showing the dollar risk.',
+        'Gold TP2 must give at least 1:2.5 RRR, otherwise WAIT ZONE. TP2 fallback is now 3R on gold.',
+        'AI model BUY or SELL votes are downgraded to WAIT if their own SL or RRR breaks the gates. AI prompt carries the same hard rules.'
+      ] },
       { d: 'v1.6.0 · Liquidity sweep sniper model and trader deck', items: [
         'Liquidity sweep engine: Asia, London and NY session highs and lows, swing pools, wick sweep with body close back inside, displacement, order block and FVG.',
         'AI prompt upgraded with the sweep facts and the sniper rules (SL 10 to 18 pips beyond the wick, 1:3 to 1:6 targets at opposing liquidity).',
