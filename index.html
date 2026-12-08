@@ -506,7 +506,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.3 · Updated 08 Dec 2026, 02:45 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.6.0 · Updated 08 Dec 2026, 03:10 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -518,7 +518,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.3</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.6.0</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -1426,6 +1426,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     });
     var order = ['h4', 'h1', 'm15', 'm5', 'm1'];
     var bull = 0, bear = 0, ok = 0;
+    out.rows = rows;
     order.forEach(function (k) { var t = out[k]; if (!t) return; ok++; if (t.trend === 'Bullish') bull++; if (t.trend === 'Bearish') bear++; });
     var htfB = out.h4 && out.h1 && out.h4.trend === 'Bullish' && out.h1.trend === 'Bullish';
     var htfS = out.h4 && out.h1 && out.h4.trend === 'Bearish' && out.h1.trend === 'Bearish';
@@ -1689,6 +1690,120 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     var hint = (r.status === 401 || r.status === 403) ? 'invalid or unauthorized key' : (r.status === 429 ? 'rate limit or quota exceeded' : (r.status >= 500 ? 'provider server error' : ''));
     return code + (hint ? ' · ' + hint : '') + (msg ? ' · ' + msg.slice(0, 140) : '');
   }
+  /* v1.6.0 SMC liquidity-sweep sniper engine */
+// rows: [{tf:{key}, c:[{ts,o,h,l,c}]}] from fetchMtf. last price, atr, pip size, decimals.
+function smcEngine(rows, last, atr, pip, dp) {
+  var byKey = {};
+  rows.forEach(function (r) { if (r && r.c && r.c.length) byKey[r.tf.key] = r.c; });
+  var m5 = byKey.m5, m15 = byKey.m15;
+  var out = { ok: false, pools: {}, sweep: null, ob: null, fvg: null, sniper: null, swings: null };
+  if (!m5 || !m15 || !last || !atr || !pip) return out;
+  var lastDate = new Date(m5[m5.length - 1].ts);
+  var nowH = lastDate.getUTCHours() + lastDate.getUTCMinutes() / 60;
+  // Session pools from M5 candles. A session is a usable pool only once it has finished.
+  var win = { asia: [0, 7], london: [7, 12], ny: [12, 21] };
+  var lv = {};
+  ['asia', 'london', 'ny'].forEach(function (k) {
+    var hi = -Infinity, lo = Infinity, n = 0;
+    m5.forEach(function (c) {
+      var d = new Date(c.ts), h = d.getUTCHours() + d.getUTCMinutes() / 60;
+      if (h >= win[k][0] && h < win[k][1]) { n++; if (c.h > hi) hi = c.h; if (c.l < lo) lo = c.l; }
+    });
+    if (n) lv[k] = { hi: hi, lo: lo, n: n, done: nowH >= win[k][1] };
+  });
+  out.pools = lv;
+  // Confirmed M15 swing points (last 60 candles).
+  var sw = { hi: [], lo: [] };
+  for (var j = 2; j < m15.length - 2; j++) {
+    if (m15[j].h > m15[j - 1].h && m15[j].h > m15[j - 2].h && m15[j].h >= m15[j + 1].h && m15[j].h >= m15[j + 2].h) sw.hi.push({ i: j, v: m15[j].h });
+    if (m15[j].l < m15[j - 1].l && m15[j].l < m15[j - 2].l && m15[j].l <= m15[j + 1].l && m15[j].l <= m15[j + 2].l) sw.lo.push({ i: j, v: m15[j].l });
+  }
+  out.swings = sw;
+  // Pools that existed before the recent window: completed sessions and recent M15 swings.
+  var pools = [];
+  Object.keys(lv).forEach(function (k) {
+    if (!lv[k].done) return;
+    pools.push({ name: k.toUpperCase() + ' session high', side: 'high', v: lv[k].hi });
+    pools.push({ name: k.toUpperCase() + ' session low', side: 'low', v: lv[k].lo });
+  });
+  sw.hi.slice(-3).forEach(function (s) { pools.push({ name: 'M15 swing high', side: 'high', v: s.v }); });
+  sw.lo.slice(-3).forEach(function (s) { pools.push({ name: 'M15 swing low', side: 'low', v: s.v }); });
+  // Sweep: a wick through a pool on the last 12 M5 candles that closes back inside it. Newest sweep wins.
+  var recent = m5.slice(-12), best = null;
+  pools.forEach(function (p) {
+    recent.forEach(function (c, idx) {
+      var bars = recent.length - idx;
+      if (p.side === 'high' && c.h > p.v && c.c < p.v) {
+        var a = { dir: -1, pool: p.name, level: p.v, wick: c.h, bars: bars, close: c.c };
+        if (!best || a.bars < best.bars) best = a;
+      }
+      if (p.side === 'low' && c.l < p.v && c.c > p.v) {
+        var b = { dir: 1, pool: p.name, level: p.v, wick: c.l, bars: bars, close: c.c };
+        if (!best || b.bars < best.bars) best = b;
+      }
+    });
+  });
+  out.sweep = best;
+  if (!best) return out;
+  var dir = best.dir;
+  // Displacement: a strong body in the reversal direction on the last 6 M5 candles.
+  best.displacement = m5.slice(-6).some(function (c) {
+    return dir > 0 ? (c.c > c.o && (c.c - c.o) >= 0.4 * atr) : (c.c < c.o && (c.o - c.c) >= 0.4 * atr);
+  });
+  // Unmitigated order block: last opposite M5 candle before the reversal leg.
+  var ob = null;
+  for (var k = m5.length - 2; k >= 1; k--) {
+    var c0 = m5[k];
+    if ((dir > 0 && c0.c < c0.o) || (dir < 0 && c0.c > c0.o)) { ob = { lo: Math.min(c0.o, c0.c), hi: Math.max(c0.o, c0.c), idx: k }; break; }
+  }
+  out.ob = ob;
+  // FVG: three-candle imbalance in the reversal direction, last 20 M5 candles.
+  var fvg = null;
+  for (var f = m5.length - 2; f >= Math.max(1, m5.length - 20) && !fvg; f--) {
+    var a1 = m5[f - 1], b1 = m5[f + 1];
+    if (dir > 0 && b1.l > a1.h) fvg = { lo: a1.h, hi: b1.l };
+    if (dir < 0 && b1.h < a1.l) fvg = { lo: b1.h, hi: a1.l };
+  }
+  out.fvg = fvg;
+  // Sniper plan. SL 14 pips beyond the sweep wick (inside the 10 to 18 pip band). Entry = OB midpoint, else last price.
+  var buf = 14 * pip;
+  var sl = dir > 0 ? best.wick - buf : best.wick + buf;
+  var entry = ob ? (ob.lo + ob.hi) / 2 : last;
+  var risk = Math.abs(entry - sl);
+  if (!(risk > 0) || (dir > 0 && sl >= entry) || (dir < 0 && sl <= entry)) { out.ok = true; return out; }
+  // Targets: opposing liquidity beyond 3R (swings and session levels), with fixed R fallbacks.
+  var targets = [];
+  sw.hi.concat(sw.lo).forEach(function (s) { targets.push(s.v); });
+  Object.keys(lv).forEach(function (k) { targets.push(lv[k].hi, lv[k].lo); });
+  var ahead = targets.filter(function (t) { return dir > 0 ? t > entry + 3 * risk : t < entry - 3 * risk; });
+  ahead.sort(function (x, y) { return dir > 0 ? x - y : y - x; });
+  var tp2 = ahead.length ? ahead[0] : entry + dir * 3 * risk;
+  var tp3 = ahead.length > 1 ? ahead[1] : entry + dir * 5 * risk;
+  if (Math.abs(tp3 - entry) < 5 * risk) tp3 = entry + dir * 5 * risk;
+  out.sniper = { dir: dir, entry: entry, sl: sl, risk: risk, riskPips: risk / pip, bufPips: buf / pip,
+    tp1: entry + dir * 1.5 * risk, tp2: tp2, tp3: tp3,
+    rr1: 1.5, rr2: Math.abs(tp2 - entry) / risk, rr3: Math.abs(tp3 - entry) / risk };
+  out.ok = true;
+  return out;
+}
+
+  function smcSummary(pair, m, mtf) {
+    var dp = decimalsFor(pair);
+    var pip = pair === 'XAUUSD' ? 0.1 : (pair.indexOf('JPY') !== -1 ? 0.01 : (dp >= 2 ? 1 : 0.0001));
+    if (!mtf || !mtf.rows || !m || !m.sr || !m.atr) return null;
+    return smcEngine(mtf.rows, m.sr.last, m.atr, pip, dp);
+  }
+  function smcPromptBlock(pair, m, mtf) {
+    var s = smcSummary(pair, m, mtf);
+    if (!s) return '';
+    var lines = ['Liquidity sweep engine (computed from M5 and M15 candles):'];
+    if (s.sweep) lines.push('Sweep detected: ' + (s.sweep.dir > 0 ? 'bullish sweep of sell-side liquidity' : 'bearish sweep of buy-side liquidity') + ' at ' + s.sweep.pool + ' (' + s.sweep.level.toFixed(2) + '), wick to ' + s.sweep.wick.toFixed(2) + ', ' + s.sweep.bars + ' M5 bars ago, displacement ' + (s.sweep.displacement ? 'YES' : 'NO') + '.');
+    else lines.push('Sweep detected: NO recent session or swing sweep with a body close back inside.');
+    if (s.ob) lines.push('Unmitigated order block: ' + s.ob.lo.toFixed(2) + ' to ' + s.ob.hi.toFixed(2) + '.');
+    if (s.fvg) lines.push('Fair value gap: ' + s.fvg.lo.toFixed(2) + ' to ' + s.fvg.hi.toFixed(2) + '.');
+    if (s.sniper) lines.push('Sniper plan: entry ' + s.sniper.entry.toFixed(2) + ', SL ' + s.sniper.sl.toFixed(2) + ' (' + s.sniper.riskPips.toFixed(1) + ' pips), TP2 ' + s.sniper.tp2.toFixed(2) + ' (1:' + s.sniper.rr2.toFixed(2) + '), TP3 ' + s.sniper.tp3.toFixed(2) + ' (1:' + s.sniper.rr3.toFixed(2) + ').');
+    return lines.join('\n') + '\n';
+  }
   function consensusFor(pair, m, mtf) {
     var t = mtf.tf;
     function row(k, lbl) {
@@ -1710,7 +1825,8 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       '6. The range position leaves room to the target (not already at the far extreme).\n' +
       'If fewer than 3 checks are present, VERDICT must be WAIT.\n' +
       'If the market is choppy or ranging (neutral H1 and M15, overlapping tight candles, no clear structure), VERDICT must be WAIT and REASON must start with CHOPPY MARKET. Never force a coin-flip trade.\n' +
-      'Price action laws: body close confirms structure. Wick rejection marks a liquidity grab. Gold stop loss is 15 to 25 pips beyond the swing or trap wick (breathing room). Reward to risk is 1:2 minimum, runner 1:3 or better. Do not calculate INR or lot sizes.\n' +
+      smcPromptBlock(pair, m, mtf) +
+      'Price action laws: body close confirms structure. Wick rejection marks a liquidity grab. Sniper model: a liquidity sweep is a wick through a session high or low (Asia, London, NY) or a key swing that closes back inside; the entry is the unmitigated order block or FVG after displacement; the stop loss sits 10 to 18 pips beyond the sweep wick; targets are opposing liquidity or the major swing, giving 1:3 to 1:6 or better. Do not take a sweep trade without displacement. Do not calculate INR or lot sizes.\n' +
       'Reply in exactly this format, one item per line:\n' +
       'VERDICT: STRONG BUY | STRONG SELL | WAIT\n' +
       'REASON: one short line\n' +
@@ -1857,6 +1973,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     } else {
       html += '<div class="tc-aoi"><div class="tc-aoi-t">WATCH RANGE</div><div class="tc-aoi-p">' + f(p.sup) + ' – ' + f(p.res) + '</div><div class="tc-aoi-s">No entry until price breaks and holds with a body close.</div></div>';
     }
+    html += smcCardsHtml(pair, gold, m, mtf, p);
     html += '<div class="tc-sec">Confluence checklist · ' + p.count + ' of 6</div>';
     if (p.checks.length) {
       html += '<ul class="tc-check">' + p.checks.map(function (c) { return '<li class="' + (c.ok ? 'ok' : 'no') + '"><b>' + (c.ok ? '[x]' : '[ ]') + '</b> ' + esc(c.k) + '<span>' + esc(c.d) + '</span></li>'; }).join('') + '</ul>';
@@ -1891,6 +2008,76 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       '<p class="tc-note">' + esc(dir ? 'Risk only the planned INR amount. Move SL to breakeven only after TP1. Stop trading after 2 losses in a row.' : 'Not trading is a position. Protect the account first.') +
       ' Confidence is rule-based and AI-assisted, not a backtested win rate. Confirm the final entry on your own chart. Not financial advice.</p></div>';
     return html;
+  }
+  /* v1.6.0 trader-skill deck: liquidity pools, sniper RRR matrix, INR planner, killzone momentum */
+  function smcCardsHtml(pair, gold, m, mtf, p) {
+    var dp = decimalsFor(pair), s = smcSummary(pair, m, mtf);
+    var f = function (n) { return n.toFixed(dp); };
+    var pip = gold ? 0.1 : (pair.indexOf('JPY') !== -1 ? 0.01 : (dp >= 2 ? 1 : 0.0001));
+    var oz = getLot() * 100, rate = getInrRate();
+    var inr = function (usd) { return '\u20B9' + Math.round(Math.abs(usd) * rate).toLocaleString('en-IN'); };
+    var h = '';
+    // [1] Liquidity pool tracker
+    h += '<div class="tc-sec">[1] Liquidity pool tracker</div>';
+    if (!s || !s.pools) { h += '<p class="tc-note">Needs live M5 and M15 candles.</p>'; }
+    else {
+      var rowsP = [];
+      ['asia', 'london', 'ny'].forEach(function (k) {
+        var x = s.pools[k]; var nm = k === 'asia' ? 'Asia' : (k === 'london' ? 'London' : 'New York');
+        if (!x) { rowsP.push([nm + ' session', 'no candles yet', '']); return; }
+        var st = x.done ? 'closed' : 'forming';
+        var side = x.done ? (p.last > x.hi ? 'buy-side taken' : (p.last < x.lo ? 'sell-side taken' : 'inside range')) : 'forming';
+        rowsP.push([nm + ' H / L (' + st + ')', f(x.hi) + ' / ' + f(x.lo), side === 'inside range' ? 'warn' : (side.indexOf('taken') !== -1 ? 'ok' : 'warn')]);
+      });
+      var sweepTxt = s.sweep ? ((s.sweep.dir > 0 ? 'Sell-side swept' : 'Buy-side swept') + ' at ' + f(s.sweep.level) + ' · wick ' + f(s.sweep.wick) + ' · ' + s.sweep.bars + ' M5 bars ago' + (s.sweep.displacement ? ' · displacement YES' : ' · displacement NO')) : 'No sweep in the last 12 M5 bars';
+      rowsP.push(['Latest sweep', sweepTxt, s.sweep ? (s.sweep.dir > 0 ? 'ok' : 'bad') : 'warn']);
+      rowsP.push(['Buy-side liquidity (above)', 'session highs and M15 swing highs', '']);
+      rowsP.push(['Sell-side liquidity (below)', 'session lows and M15 swing lows', '']);
+      h += rowsHtml(rowsP);
+    }
+    // [2] Sniper trigger and RRR matrix
+    h += '<div class="tc-sec">[2] Sniper trigger and RRR matrix</div>';
+    if (!s || !s.sweep) { h += '<p class="tc-note">Sniper trigger armed when a sweep closes back inside a pool and displacement follows. Currently no sweep.</p>'; }
+    else if (!s.sniper) { h += '<p class="tc-note">Sweep found but the stop cannot be placed on the correct side of price. No trigger.</p>'; }
+    else {
+      var sn = s.sniper;
+      h += '<div class="tc-tg3">' +
+        '<div class="tc-sl"><small>STOP LOSS</small><b>' + f(sn.sl) + '</b><span>' + sn.riskPips.toFixed(1) + ' pips</span><em>14 pips beyond sweep wick</em></div>' +
+        '<div class="tc-tg"><small>TP1 1:1.5</small><b>' + f(sn.tp1) + '</b><span>' + (Math.abs(sn.tp1 - sn.entry) / pip).toFixed(1) + ' pips</span><em>BE after TP1</em></div>' +
+        '<div class="tc-tg tp2"><small>TP2 1:' + sn.rr2.toFixed(1) + '</small><b>' + f(sn.tp2) + '</b><span>' + (Math.abs(sn.tp2 - sn.entry) / pip).toFixed(1) + ' pips</span><em>opposing liquidity</em></div>' +
+        '<div class="tc-tg tp3"><small>TP3 1:' + sn.rr3.toFixed(1) + '</small><b>' + f(sn.tp3) + '</b><span>' + (Math.abs(sn.tp3 - sn.entry) / pip).toFixed(1) + ' pips</span><em>runner</em></div></div>';
+      h += '<p class="tc-note">Entry ' + f(sn.entry) + ' (' + (s.ob ? 'unmitigated order block midpoint' : 'last price, no order block') + ')' + (s.fvg ? ' · FVG ' + f(s.fvg.lo) + ' to ' + f(s.fvg.hi) : '') + '. ' + (sn.rr2 >= 3 ? 'Meets the 1:3 minimum.' : 'Below 1:3, skip.') + '</p>';
+    }
+    // [3] Risk and execution planner in INR
+    h += '<div class="tc-sec">[3] Risk and execution planner (INR)</div>';
+    if (s && s.sniper) {
+      var sn2 = s.sniper, riskUsd = 150 / rate, targetLo = 600 / rate, targetHi = 900 / rate;
+      // XAUUSD: 1.00 lot moves about $10 per pip, so risk USD = lots x pips x $10. Lots for the INR budget, floored to 0.01.
+      var lotExact = riskUsd / (sn2.riskPips * 10), lotNeeded = Math.floor(lotExact * 100) / 100;
+      var riskAtMin = 0.01 * sn2.riskPips * 10 * rate; // INR at risk at the 0.01 lot minimum
+      h += rowsHtml([
+        ['Risk budget', '\u20B9150 per trade', 'warn'],
+        ['Stop distance', sn2.riskPips.toFixed(1) + ' pips', ''],
+        ['Target (INR)', '\u20B9600 to \u20B9900 at TP2 to TP3', 'ok'],
+        ['Current lot setting', getLot().toFixed(2) + ' lot', ''],
+        ['Money at risk at this lot', inr(-sn2.risk * oz), 'bad'],
+        ['Money at TP2 at this lot', inr(Math.abs(sn2.tp2 - sn2.entry) * oz), 'ok']
+      ]);
+      h += '<p class="tc-note">' + (lotNeeded >= 0.01 ? 'Lot for the \u20B9150 budget: ' + lotNeeded.toFixed(2) + ' (risk about \u20B9' + Math.round(lotNeeded * sn2.riskPips * 10 * rate) + ').' : 'SL wide: risk \u20B9' + Math.round(riskAtMin) + ' exceeds budget \u20B9150 at the 0.01 lot minimum. Skip, or widen the budget.') + ' Current setting ' + getLot().toFixed(2) + ' lot (XAUUSD 1.00 lot = about $10 per pip).</p>';
+    } else { h += '<p class="tc-note">Planner activates when a sniper trigger is armed.</p>'; }
+    // [4] Killzone and session momentum
+    h += '<div class="tc-sec">[4] Killzone and session momentum</div>';
+    var ist = fmtIST(new Date());
+    var now = new Date(), hr = now.getUTCHours() + now.getUTCMinutes() / 60;
+    var kz = [
+      ['Asia (Tokyo/Sydney)', hr >= 0 && hr < 7, 'Liquidity build-up, range formation'],
+      ['London killzone', hr >= 7 && hr < 12, 'Primary sweep and reversal window'],
+      ['London / NY overlap', hr >= 12 && hr < 16, 'Highest gold volume'],
+      ['New York killzone', hr >= 12 && hr < 16, 'Continuation or reversal of London'],
+    ];
+    h += rowsHtml(kz.map(function (k) { return [k[0], k[1] ? 'ACTIVE' : 'closed', k[1] ? 'ok' : ''] ; }));
+    h += '<p class="tc-note">Time now ' + esc(ist) + '. ' + esc(sessionState(now).label) + '. ' + (hr >= 7 && hr < 16 ? 'Trade the sweep inside the killzone.' : 'Outside the main killzone, reduce size or wait.') + '</p>';
+    return '<div class="tc-smc">' + h + '</div>';
   }
   function buildReport(pair, gold, m, votes, mtf) {
     return tradeCardHtml(pair, gold, m, votes, mtf) + buildReportBase(pair, gold, m);
@@ -2723,6 +2910,11 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.6.0 · Liquidity sweep sniper model and trader deck', items: [
+        'Liquidity sweep engine: Asia, London and NY session highs and lows, swing pools, wick sweep with body close back inside, displacement, order block and FVG.',
+        'AI prompt upgraded with the sweep facts and the sniper rules (SL 10 to 18 pips beyond the wick, 1:3 to 1:6 targets at opposing liquidity).',
+        'Trader deck cards: liquidity pool tracker, sniper trigger and RRR matrix, INR risk planner (Rs 150 risk, Rs 600 to 900 target), killzone momentum.'
+      ] },
       { d: 'v1.5.3 · Sixth Twelve Data key added to the pool', items: [
         'Built-in Twelve Data rotation pool now holds five keys, plus the key saved in your browser.'
       ] },
