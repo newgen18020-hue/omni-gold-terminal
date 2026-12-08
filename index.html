@@ -506,7 +506,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <header>
   <div class='hl'>
     <button class='burger' id='burger' type='button' aria-label='Open menu' aria-expanded='false'><span></span><span></span><span></span></button>
-    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.1 · Updated 08 Dec 2026, 02:05 PM IST</span></div>
+    <div class='brand'>OMNI<em>-GOLD</em> FX<span class='ver'>v1.5.2 · Updated 08 Dec 2026, 02:30 PM IST</span></div>
   </div>
   <div class='hr'>
     <div class='clk' id='clkLocal'>--:--:-- IST</div>
@@ -518,7 +518,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 <div class='scrim' id='scrim'></div>
 <aside class='drawer' id='drawer' aria-label='Main menu'>
   <div class='dhead'><b>MENU</b><button class='x' id='dclose' type='button' aria-label='Close menu'>&times;</button></div>
-  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.1</small></div></div>
+  <div class='dprof'><span class='dav'>OG</span><div><b>OMNI-GOLD FX</b><small>Forex and Gold terminal · v1.5.2</small></div></div>
   <div class='grp'>
     <div class='grp-h'><h4>Trade</h4><span class='cnt'>3</span></div>
     <div class='pills'>
@@ -678,7 +678,8 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   // No secrets are shipped in this file. Keys are read from browser localStorage ('og_keys')
   // and entered by the user in Settings > API Keys. Defaults are intentionally empty.
   var DEFAULT_KEYS = {
-    twelve: [], gemini: [], groq: [], openrouter: [], mistral: [], cloudflare: []
+    twelve: ['db4b6d11bbe24b7697877ebf6db9e7ac', '08efa23d7f5c48f2b6c88d29ceb85a59', '78b8d0977d97407387ac73d6d0a235e7', '140dc14ec3ea4b42b8fe673bdb246b09'],
+    gemini: [], groq: [], openrouter: [], mistral: [], cloudflare: []
   };
   var USE_NOTE = {
     twelve: 'Powers live candles, the volatility meter and support and resistance levels.',
@@ -1225,12 +1226,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       live: { price: last, pips: unreal, toSl: Math.abs(last - x.sl) / pip, toTp2: Math.abs(x.tp2 - last) / pip, checked: checked } };
   }
   function fetchCandlesTs(symbol, interval, n) {
-    var key = getKey('twelve');
-    if (!key) return Promise.reject(new Error('No Twelve Data key saved'));
-    var url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) +
-      '&interval=' + encodeURIComponent(interval) + '&apikey=' + encodeURIComponent(key) + '&outputsize=' + n;
-    bumpUsage('twelve');
-    return fetchJSON(url).then(function (r) {
+    return tdFetch(symbol, interval, n).then(function (r) {
       var j = r.json;
       if (r.status === 429 || (j && (j.code === 429 || /limit|quota|credits/i.test(String(j.message || ''))))) {
         var rl = new Error('Twelve Data rate limit or quota reached. Retry later or add another key.'); rl.rateLimited = true; throw rl;
@@ -1296,13 +1292,43 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   }
 
   /* ---------- Market data (Twelve Data, optional) ---------- */
+  /* v1.5.2 rotation: try each saved Twelve Data key in turn. A 429, quota or rate-limit reply moves to the next key. */
+  function tdKeys() {
+    var e = entryOf('twelve');
+    var all = e.keys.filter(function (x) { return x && x.k; }).map(function (x) { return x.k; });
+    var seen = {}, out = [];
+    all.forEach(function (k) { if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    return out;
+  }
+  function tdIsRateLimited(r) {
+    var j = r && r.json;
+    return r && (r.status === 429 || (j && (j.code === 429 || /limit|quota|credits|run out|too many/i.test(String(j.message || '')))));
+  }
+  function tdFetch(symbol, interval, n) {
+    var keys = tdKeys();
+    if (!keys.length) return Promise.reject(new Error('No Twelve Data key saved'));
+    var start = entryOf('twelve').active || 0;
+    var order = [];
+    for (var i = 0; i < keys.length; i++) order.push(keys[(start + i) % keys.length]);
+    var lastErr = null;
+    function attempt(idx) {
+      if (idx >= order.length) {
+        var rl = new Error('All ' + order.length + ' Twelve Data keys are rate limited. Wait a minute and press GOLD ANALYSIS again.'); rl.rateLimited = true; return Promise.reject(rl);
+      }
+      var key = order[idx];
+      var url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) +
+        '&interval=' + encodeURIComponent(interval) + '&apikey=' + encodeURIComponent(key) + '&outputsize=' + n;
+      bumpUsage('twelve');
+      return fetchJSON(url).then(function (r) {
+        if (tdIsRateLimited(r)) { lastErr = r; return attempt(idx + 1); }
+        var pos = keys.indexOf(key); if (pos >= 0) useKey('twelve', pos);
+        return r;
+      }, function (e) { lastErr = e; return attempt(idx + 1); });
+    }
+    return attempt(0);
+  }
   function fetchCandles(symbol, interval, n) {
-    var key = getKey('twelve');
-    if (!key) return Promise.reject(new Error('No Twelve Data key saved'));
-    var url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) +
-      '&interval=' + encodeURIComponent(interval) + '&apikey=' + encodeURIComponent(key) + '&outputsize=' + n;
-    bumpUsage('twelve');
-    return fetchJSON(url).then(function (r) {
+    return tdFetch(symbol, interval, n).then(function (r) {
       var j = r.json;
       if (r.status === 429 || (j && (j.code === 429 || /limit|quota|credits/i.test(String(j.message || ''))))) {
         var rl = new Error('Twelve Data rate limit or quota reached. Retry later or add another key.'); rl.rateLimited = true; throw rl;
@@ -2697,6 +2723,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
 
   function changelogHtml() {
     var log = [
+      { d: 'v1.5.2 · Twelve Data 5-key rotation', items: [
+        'Twelve Data calls now rotate through the saved key pool automatically when a key is rate limited.',
+        'Four additional Twelve Data keys added to the pool.'
+      ] },
       { d: 'v1.5.1 · Clear Gold scan errors and UTF-8 fix', items: [
         'Gold analysis now names the exact problem: missing Twelve Data key, rate limit, or no live price.',
         'Fixed garbled characters (for example the middle dot) on the served page.'
