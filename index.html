@@ -684,7 +684,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   // No secrets are shipped in this file. Keys are read from browser localStorage ('og_keys')
   // and entered by the user in Settings > API Keys. Defaults are intentionally empty.
   var DEFAULT_KEYS = {
-    twelve: ['db4b6d11bbe24b7697877ebf6db9e7ac', '08efa23d7f5c48f2b6c88d29ceb85a59', '78b8d0977d97407387ac73d6d0a235e7', '140dc14ec3ea4b42b8fe673bdb246b09', '587e4ada178a4e74afc3bb29ec9938d9'],
+    twelve: [],
     gemini: [], groq: [], openrouter: [], mistral: [], cloudflare: []
   };
   var USE_NOTE = {
@@ -1143,6 +1143,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       '</strong></div><div><small>Losses</small><strong class="bad">' + losses + '</strong></div><div><small>Open</small><strong class="warn">' + openN +
       '</strong></div><div><small>Winrate</small><strong class="' + wrCls + '">' + wrTxt + '</strong></div></div>' +
       '<div class="jacts"><button class="mini acc" type="button" data-act="j-check">Check Outcomes</button><span class="mut" id="jChkMsg" style="font-size:11px"></span></div>';
+    var rs = j.filter(function (x) { return x.result && x.result !== 'open'; }).map(function (x) { return x.result === 'loss' ? -1 : (x.rr ? Math.min(x.rr, 5) : 1.5); });
+    var expR = rs.length ? rs.reduce(function (a, b) { return a + b; }, 0) / rs.length : null;
+    var g = dailyGuard();
+    summary += '<div class="kv"><div><small>Expectancy (R)</small><strong>' + (expR === null ? '-' : expR.toFixed(2) + 'R') + '</strong></div><div><small>Win rate (closed)</small><strong>' + wrTxt + '</strong></div><div><small>Risk guard</small><strong>' + (g ? 'LOCKED' : 'OK') + '</strong></div></div>';
     return summary + j.map(function (x, i) {
       var d = x.dp || 5, f = function (n) { return (typeof n === 'number' && isFinite(n)) ? n.toFixed(d) : '-'; };
       var cls = x.dir > 0 ? 'long' : (x.dir < 0 ? 'short' : '');
@@ -1434,10 +1438,11 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
     var bull = 0, bear = 0, ok = 0;
     out.rows = rows;
     order.forEach(function (k) { var t = out[k]; if (!t) return; ok++; if (t.trend === 'Bullish') bull++; if (t.trend === 'Bearish') bear++; });
-    var htfB = out.h4 && out.h1 && out.h4.trend === 'Bullish' && out.h1.trend === 'Bullish';
-    var htfS = out.h4 && out.h1 && out.h4.trend === 'Bearish' && out.h1.trend === 'Bearish';
-    var ltfB = out.m15 && out.m15.trend === 'Bullish';
-    var ltfS = out.m15 && out.m15.trend === 'Bearish';
+    var scalp = getMode() === 'scalp';
+    var htfB = scalp ? !!(out.h1 && out.h1.trend === 'Bullish') : !!(out.h4 && out.h1 && out.h4.trend === 'Bullish' && out.h1.trend === 'Bullish');
+    var htfS = scalp ? !!(out.h1 && out.h1.trend === 'Bearish') : !!(out.h4 && out.h1 && out.h4.trend === 'Bearish' && out.h1.trend === 'Bearish');
+    var ltfB = !!(out.m15 && out.m15.trend === 'Bullish' && (!scalp || !out.m5 || out.m5.trend !== 'Bearish'));
+    var ltfS = !!(out.m15 && out.m15.trend === 'Bearish' && (!scalp || !out.m5 || out.m5.trend !== 'Bullish'));
     var dir = 0, reason = '';
     if (htfB && ltfB) dir = 1; else if (htfS && ltfS) dir = -1;
     if (!ok) reason = 'No candle data';
@@ -1578,6 +1583,9 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
   function getCcy() { return store('og_ccy') === 'USD' ? 'USD' : 'INR'; }
   function getInrRate() { var v = parseFloat(store('og_inr_rate')); return isFinite(v) && v > 0 ? v : 86.5; }
   function getLot() { return parseFloat(store('og_lot')) === 0.02 ? 0.02 : 0.01; }
+  function getMode() { return store('og_mode') === 'scalp' ? 'scalp' : 'swing'; }
+  function getRiskInr() { var v = parseFloat(store('og_risk_inr')); return isFinite(v) && v >= 100 && v <= 300 ? v : 150; }
+  function minRR() { return getMode() === 'scalp' ? 1.5 : 2.5; }
   function getCooldown() { var v = parseInt(store('og_cooldown'), 10); return [0, 10, 20, 30].indexOf(v) !== -1 ? v : 0; }
   function getStrict() { return store('og_strict') !== '0'; }
   var SPREAD_PIPS = 1.0;
@@ -1632,6 +1640,8 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(212,175,55,.07),tra
       '<div class="set-row"><span>Currency display</span>' + sel('sCcy', [['INR', 'INR (\u20B9)'], ['USD', 'USD ($)']], getCcy()) + '</div>' +
       '<div class="set-row"><span>INR per 1 USD</span><input id="sInr" type="number" min="1" step="0.01" value="' + esc(getInrRate()) + '"></div>' +
       '<div class="set-row"><span>Lot size per position</span>' + sel('sLot', [['0.01', '0.01 lot'], ['0.02', '0.02 lot']], getLot().toFixed(2)) + '</div>' +
+      '<div class="set-row"><span>Trade mode</span>' + sel('sMode', [['swing', 'Swing (H4+H1+M15, RRR 1:2.5)'], ['scalp', 'Scalp (H1 bias, M15+M5 trigger, RRR 1:1.5)']], getMode()) + '</div>' +
+      '<div class="set-row"><span>Risk per trade (INR, 100-300)</span><input id="sRisk" type="number" min="100" max="300" step="10" value="' + esc(getRiskInr()) + '"></div>' +
       '<div class="set-row"><span>Cooldown between setups</span>' + sel('sCool', [['0', 'Off'], ['10', '10 min'], ['20', '20 min'], ['30', '30 min']], getCooldown()) + '</div>' +
       '<div class="set-row"><span>Strict SMC mode (body-close BOS/CHoCH, wicks = sweeps)</span><input id="sStrict" type="checkbox"' + (getStrict() ? ' checked' : '') + '></div>' +
       '<p class="mut">Preset: $20 account, 1:500 leverage, XAUUSD 0.01 lot, 1.0 pip spread buffer. Saved on this device. Strict mode is stored but not yet enforced by the engine.</p>';
@@ -1767,8 +1777,8 @@ function smcEngine(rows, last, atr, pip, dp) {
   var fvg = null;
   for (var f = m5.length - 2; f >= Math.max(1, m5.length - 20) && !fvg; f--) {
     var a1 = m5[f - 1], b1 = m5[f + 1];
-    if (dir > 0 && b1.l > a1.h) fvg = { lo: a1.h, hi: b1.l };
-    if (dir < 0 && b1.h < a1.l) fvg = { lo: b1.h, hi: a1.l };
+    if (dir > 0 && b1.l > a1.h) fvg = { lo: a1.h, hi: b1.l, side: 'bull' };
+    if (dir < 0 && b1.h < a1.l) fvg = { lo: b1.h, hi: a1.l, side: 'bear' };
   }
   out.fvg = fvg;
   // Sniper plan. SL 14 pips beyond the sweep wick (inside the 10 to 18 pip band). Entry = OB midpoint, else last price.
@@ -1822,8 +1832,36 @@ function smcEngine(rows, last, atr, pip, dp) {
     if (!(risk > 0)) return 'NO TRADE / WAIT';
     if (vote === 'SNIPER BUY' && (sl >= last || tp2 <= last)) return 'NO TRADE / WAIT';
     if (vote === 'SNIPER SELL' && (sl <= last || tp2 >= last)) return 'NO TRADE / WAIT';
-    if (risk / 0.1 > 35 || reward / risk < 2.5) return 'NO TRADE / WAIT';
+    if (risk / 0.1 > 25 || reward / risk < minRR()) return 'NO TRADE / WAIT';
     return vote;
+  }
+  function kbPromptBlock() {
+    var out = [];
+    try {
+      KB_CATS.forEach(function (c) { (c.mods || []).forEach(function (md) { if (md.pr === 'CORE' && out.length < 14) out.push(md.t + ': ' + (md.rules || []).slice(0, 2).join(' ')); }); });
+      getCustomKb().slice(0, 6).forEach(function (x) { if (x) out.push(String(x.title || x.t || x.name || '') + ': ' + String(x.text || x.body || x.rules || x.content || '').slice(0, 200)); });
+    } catch (e) { }
+    if (!out.length) return '';
+    return 'User knowledge base rules (follow these strategies):\n' + out.map(function (l) { return '- ' + l.slice(0, 260); }).join('\n') + '\n';
+  }
+  // On 429 / 5xx / 401 rotate to the next saved key slot, then try the fallback model once.
+  function aiTry(id, e, prompt) {
+    var n = e.keys.length, idx = e.active, tries = [];
+    var attempt = function (i, useFallback) {
+      var slot = e.keys[i]; if (!slot || !slot.k) return Promise.resolve({ status: 0, text: null, raw: 'no key' });
+      var opts = useFallback && AI_FALLBACK[id] ? { model: AI_FALLBACK[id] } : undefined;
+      return aiRequest(id, id === 'cloudflare' ? slot : slot.k, prompt, opts).then(function (r) {
+        tries.push(i + (useFallback ? 'f' : ''));
+        var bad = r.status === 429 || r.status === 401 || r.status === 403 || r.status >= 500 || r.status === 0;
+        if (r.status === 200 && r.text) return r;
+        if (!bad) return r;
+        if (!useFallback && AI_FALLBACK[id] && i === idx) return attempt(i, true);
+        var nxt = -1; for (var q = 1; q < n; q++) { var c = (idx + q) % n; if (tries.indexOf(c + '') === -1 && e.keys[c] && e.keys[c].k) { nxt = c; break; } }
+        if (nxt === -1) return r;
+        return attempt(nxt, false);
+      });
+    };
+    return attempt(idx, false);
   }
   function consensusFor(pair, m, mtf) {
     var t = mtf.tf;
@@ -1846,8 +1884,8 @@ function smcEngine(rows, last, atr, pip, dp) {
       '6. The range position leaves room to the target (not already at the far extreme).\n' +
       'If fewer than 3 checks are present, VERDICT must be WAIT.\n' +
       'If the market is choppy or ranging (neutral H1 and M15, overlapping tight candles, no clear structure), VERDICT must be WAIT and REASON must start with CHOPPY MARKET. Never force a coin-flip trade.\n' +
-      smcPromptBlock(pair, m, mtf) +
-      'Institutional sniper model (liquidity logic): 1) Mark the Asian session high and low, previous day high and low, and key round numbers (for gold, x000, x050 and x100 levels). 2) Expect a sweep: during London or NY a wick takes the Asian or session high or low (or a round-number pool) and the candle body closes back inside. 3) After the sweep, the entry is the order block or FVG retest on the reversal side, after displacement. 4) Stop loss: for XAUUSD place it 15 to 25 pips beyond the sweep wick tip (structural invalidation), never more than 35 pips. 5) Take profit: minimum 1:2.5 and ideally 1:4, aimed at the opposing liquidity pool (opposite session low or high, or the next major swing). 6) Trigger: wait for an M15 body close confirming the reversal. Wicks alone do not trigger. 7) If price is mid-range with no sweep yet, do not force a trade: VERDICT is WAIT and the TRIGGER line must state the exact upcoming condition, for example: Wait for price to sweep 2651.00, then SELL on M15 bearish rejection body close, SL 2654.00, TP 2638.00. Never force a trade in messy price. HARD RULES for XAUUSD: the stop loss must be 35 pips or less (about $3.50 on 0.01 lot) and the reward to risk to TP2 must be at least 1:2.5 (prefer 1:3). If the structural stop is wider, or the RRR is below 1:2.5, VERDICT must be WAIT and REASON must say SL too wide or RRR too low. Do not calculate INR or lot sizes.\n' +
+      smcPromptBlock(pair, m, mtf) + kbPromptBlock() +
+      'Institutional sniper model (liquidity logic): 1) Mark the Asian session high and low, previous day high and low, and key round numbers (for gold, x000, x050 and x100 levels). 2) Expect a sweep: during London or NY a wick takes the Asian or session high or low (or a round-number pool) and the candle body closes back inside. 3) After the sweep, the entry is the order block or FVG retest on the reversal side, after displacement. 4) Stop loss: for XAUUSD place it 15 to 25 pips beyond the sweep wick tip (structural invalidation), never more than 35 pips. 5) Take profit: minimum 1:2.5 and ideally 1:4, aimed at the opposing liquidity pool (opposite session low or high, or the next major swing). 6) Trigger: wait for an M15 body close confirming the reversal. Wicks alone do not trigger. 7) If price is mid-range with no sweep yet, do not force a trade: VERDICT is WAIT and the TRIGGER line must state the exact upcoming condition, for example: Wait for price to sweep 2651.00, then SELL on M15 bearish rejection body close, SL 2654.00, TP 2638.00. Never force a trade in messy price. HARD RULES for XAUUSD: the stop loss must be 25 pips or less (about $2.50 on 0.01 lot) and the reward to risk to TP2 must be at least 1:1.5 in scalp mode or 1:2.5 in swing mode (prefer 1:2 or better). If the structural stop is wider, or the RRR is below the minimum, VERDICT must be WAIT and REASON must say SL too wide or RRR too low. Capital is about INR 2,000 (micro sniper). Do not calculate INR or lot sizes.\n' +
       'Reply in exactly this format, one item per line:\n' +
       'VERDICT: STRONG BUY | STRONG SELL | WAIT\n' +
       'REASON: one short line\n' +
@@ -1862,7 +1900,7 @@ function smcEngine(rows, last, atr, pip, dp) {
       var name = (PROVIDERS.filter(function (p) { return p.id === id; })[0] || {}).name || id;
       if (!slot || !slot.k) return Promise.resolve({ id: id, name: name, vote: 'NO KEY', detail: 'no key saved', ok: false });
       bumpUsage(id);
-      return aiRequest(id, id === 'cloudflare' ? slot : slot.k, prompt).then(function (r) {
+      return aiTry(id, e, prompt).then(function (r) {
         if (r.status === 200 && r.text) {
           var txt = String(r.text);
           var mv = txt.match(/VERDICT:\s*([^\n]+)/i);
@@ -1870,11 +1908,35 @@ function smcEngine(rows, last, atr, pip, dp) {
           var vote = /STRONG BUY|SNIPER BUY/.test(v) ? 'SNIPER BUY' : (/STRONG SELL|SNIPER SELL/.test(v) ? 'SNIPER SELL' : 'NO TRADE / WAIT');
           var get = function (lbl) { var mm = txt.match(new RegExp(lbl + ':\\s*([^\\n]+)', 'i')); return mm ? mm[1].trim() : ''; };
           vote = goldGate(pair, m.sr.last, get, vote);
-          return { id: id, name: name, vote: vote, ok: true, reason: get('REASON'), mtf: get('MTF'), setup: get('SETUP'), trigger: get('TRIGGER'), aoi: get('AOI'), sl: get('SL'), tp1: get('TP1'), tp2: get('TP2'), tp3: get('TP3'), rr: get('RR'), detail: txt.slice(0, 220) };
+          var pm = parseInt(String(get('PROBABILITY')).replace(/[^0-9]/g, ''), 10);
+          return { id: id, name: name, vote: vote, ok: true, prob: isFinite(pm) ? Math.min(100, pm) : null, reason: get('REASON'), mtf: get('MTF'), setup: get('SETUP'), trigger: get('TRIGGER'), aoi: get('AOI'), sl: get('SL'), tp1: get('TP1'), tp2: get('TP2'), tp3: get('TP3'), rr: get('RR'), detail: txt.slice(0, 220) };
         }
         return { id: id, name: name, vote: 'ERROR', detail: errorText(r), ok: false };
       }, function (err) { return { id: id, name: name, vote: 'ERROR', detail: String((err && err.message) || err), ok: false }; });
     }));
+  }
+  function todayKey() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
+  function dailyGuard() {
+    var day = todayKey(), pnl = 0, risk = getRiskInr();
+    getJournal().forEach(function (x) {
+      if (!x || !x.t) return;
+      var xd = new Date(new Date(x.t).getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+      if (xd !== day) return;
+      if (typeof x.pnlInr === 'number') pnl += x.pnlInr;
+      else if (x.result === 'loss') pnl -= risk;
+      else if (x.result === 'win' || x.result === 'tp1' || x.result === 'tp2' || x.result === 'tp3') pnl += risk * (x.rr || 1.5);
+    });
+    var recent = getJournal().filter(function (x) { return x && x.result && x.result !== 'open'; }).slice(0, 2);
+    if (recent.length === 2 && recent[0].result === 'loss' && recent[1].result === 'loss' && String(recent[0].t || '').slice(0, 10) === day) return 'Two consecutive stop-outs today. Desk locked for the day.';
+    if (pnl <= -350) return 'Daily risk guard: today loss INR ' + Math.round(-pnl) + ' hit the hard cap. Desk locked for today.';
+    if (pnl >= 600) return 'Daily risk guard: today profit INR ' + Math.round(pnl) + ' reached the lock target. Desk locked for today.';
+    return '';
+  }
+  function cooldownLeft() {
+    var mins = getCooldown() || 0; if (!mins) return 0;
+    var j = getJournal(); if (!j.length || !j[0].t) return 0;
+    var el = (Date.now() - new Date(j[0].t).getTime()) / 60000;
+    return el < mins ? Math.ceil(mins - el) : 0;
   }
   function planOf(pair, gold, m, votes, mtf) {
     var dp = decimalsFor(pair);
@@ -1902,11 +1964,13 @@ function smcEngine(rows, last, atr, pip, dp) {
     var checks = [], choppy = false, blockReason = '';
     if (dir) {
       var zones = [h1 && h1.ob, m15 && m15.ob].filter(function (z) { return z && z.side === sideKey; });
+      var smcFvg = (function () { try { var q = smcSummary(pair, m, mtf); return q && q.fvg && q.fvg.side === sideKey ? q.fvg : null; } catch (e) { return null; } })();
+      if (smcFvg) zones.push(smcFvg);
       var inZone = zones.some(function (z) { return last >= Math.min(z.lo, z.hi) - 0.25 * atr && last <= Math.max(z.lo, z.hi) + 0.25 * atr; });
       var bos = dir > 0 ? 'BOS up' : 'BOS down', hold = dir > 0 ? 'Higher low' : 'Lower high';
       checks = [
         { k: 'London/NY killzone', ok: !!(sess.ovl || sess.key === 'london' || sess.key === 'ny'), d: sess.label },
-        { k: 'H4 and H1 trend aligned', ok: !!(h4 && h1 && h4.trend === want && h1.trend === want), d: 'H4 ' + (h4 ? h4.trend : 'no data') + ' · H1 ' + (h1 ? h1.trend : 'no data') },
+        { k: 'H4 and H1 trend aligned (scalp: H1 bias)', ok: getMode() === 'scalp' ? !!(h1 && h1.trend === want) : !!(h4 && h1 && h4.trend === want && h1.trend === want), d: 'H4 ' + (h4 ? h4.trend : 'no data') + ' · H1 ' + (h1 ? h1.trend : 'no data') + ' · mode ' + getMode() },
         { k: 'M15 BOS or CHoCH on body close', ok: !!(m15 && m15.trend === want && (m15.structure.indexOf(bos) === 0 || m15.structure.indexOf(hold) === 0)), d: m15 ? m15.structure : 'no data' },
         { k: 'OB or FVG zone retest', ok: inZone, d: inZone ? 'price inside a ' + (dir > 0 ? 'demand' : 'supply') + ' zone' : (zones.length ? 'price outside the zone' : 'no matching H1 or M15 zone') },
         { k: 'M5 and M1 micro confirmation', ok: !!(m5 && m1 && m5.trend === want && m1.trend === want), d: 'M5 ' + (m5 ? m5.trend : 'no data') + ' · M1 ' + (m1 ? m1.trend : 'no data') },
@@ -1924,7 +1988,17 @@ function smcEngine(rows, last, atr, pip, dp) {
     var plan = { dir: 0, dp: dp, pip: pip, last: last, atr: atr, sup: sup, res: res, pos: m.sr.pos, tally: tally, counted: counted, bull: bull, bear: bear, votes: votes || [], mtf: mtf, checks: checks, count: count, choppy: choppy, confPct: Math.round(count / 6 * 100) };
     plan.aoiLo = last - 0.25 * atr; plan.aoiHi = last + 0.25 * atr;
     plan.safeLo = last - dir * 0.5 * atr - 0.15 * atr; plan.safeHi = last - dir * 0.5 * atr + 0.15 * atr;
+    var probs = (votes || []).filter(function (v) { return v.ok && typeof v.prob === 'number'; }).map(function (v) { return v.prob; });
+    var avgProb = probs.length ? Math.round(probs.reduce(function (a, b) { return a + b; }, 0) / probs.length) : null;
+    var agreePct = aiResponded ? Math.round(aiFor / aiResponded * 100) : 0;
+    plan.aiResponded = aiResponded; plan.aiTotal = aiTotal; plan.avgProb = avgProb; plan.agreePct = agreePct;
+    var guard = dailyGuard(); plan.guard = guard;
+    try { var sf = smcSummary(pair, m, mtf); if (sf && sf.fvg) plan.fvgZone = sf.fvg; } catch (e) { }
     if (aiResponded === 0) blockReason = '0/' + (aiTotal || 5) + ' AI Models Responded - Fake Trade Blocked. Please check API keys.';
+    else if (guard) blockReason = guard;
+    else if (cooldownLeft() > 0) blockReason = 'Cooldown active: wait ' + cooldownLeft() + ' more min before a new setup';
+    else if (dir && aiResponded < 3) blockReason = 'Only ' + aiResponded + ' AI model(s) responded (minimum 3). No confirmed signal.';
+    else if (dir && (agreePct < 60 || avgProb === null || avgProb < 70)) blockReason = 'AI confirmation not met: agree ' + agreePct + '% (min 60%), average probability ' + (avgProb === null ? 'n/a' : avgProb + '%') + ' (min 70%)';
     else if (!dir) blockReason = choppy ? 'CHOPPY MARKET: H1 and M15 show no direction' : ((mtf && mtf.reason) || 'Timeframes not aligned');
     else if (count < 3) blockReason = 'Only ' + count + ' of 6 confluences present (minimum 3)';
     else if (aiVotes.length && aiAgainst > aiFor) blockReason = 'AI models lean against the trade (' + aiAgainst + ' against, ' + aiFor + ' for)';
@@ -1943,9 +2017,23 @@ function smcEngine(rows, last, atr, pip, dp) {
         plan.rr2 = Math.abs(plan.tp2 - last) / risk;
         if (gold) {
           var slPipsG = risk / pip;
-          if (slPipsG > 35) { plan.dir = 0; blockReason = 'Market khichdi / SL too wide ($' + (risk * getLot() * 100).toFixed(2) + '). Wait for price to retest closer to Order Block / Liquidity Wick for tight $2-$3 SL.'; }
-          else if (plan.rr2 < 2.5) { plan.dir = 0; blockReason = 'RRR 1:' + plan.rr2.toFixed(2) + ' is below the 1:2.5 minimum. WAIT ZONE, no trade.'; }
+          if (slPipsG > 25) { plan.dir = 0; blockReason = 'SL too wide for micro capital (' + slPipsG.toFixed(1) + ' pips, cap 25). Wait for a tighter retest.'; }
+          else if (plan.rr2 < minRR()) { plan.dir = 0; blockReason = 'RRR 1:' + plan.rr2.toFixed(2) + ' is below the 1:' + minRR() + ' minimum. WAIT ZONE, no trade.'; }
+          plan.riskInr = risk * getLot() * 100 * getInrRate();
+          plan.riskBudget = getRiskInr();
+          plan.lotWarn = plan.riskInr > plan.riskBudget ? 'Warning: lot 0.01 risks INR ' + Math.round(plan.riskInr) + ', above your INR ' + Math.round(plan.riskBudget) + ' SL budget.' : '';
         }
+      }
+    }
+    if (dir && !plan.dir && gold && plan.sl !== undefined) { }
+    if (dir && !plan.dir && gold) {
+      var zn = m15 && m15.ob && m15.ob.side === sideKey ? m15.ob : (h1 && h1.ob && h1.ob.side === sideKey ? h1.ob : null);
+      var zf = plan.fvgZone || null;
+      var zone = zn ? { lo: zn.lo, hi: zn.hi, name: 'M15/H1 order block' } : (zf ? { lo: zf.lo, hi: zf.hi, name: 'FVG' } : null);
+      if (zone) {
+        var mid = (zone.lo + zone.hi) / 2, slP = dir > 0 ? zone.lo - 0.1 * atr : zone.hi + 0.1 * atr, rk = Math.abs(mid - slP), tpP = mid + dir * rk * minRR();
+        var dist = Math.abs(last - mid);
+        if (rk > 0 && rk / pip <= 25 && dist > 0.25 * atr) plan.pending = { dir: dir, entry: mid, sl: slP, tp: tpP, rr: minRR(), riskPips: rk / pip, distPips: dist / pip, zoneName: zone.name };
       }
     }
     plan.blockReason = blockReason;
@@ -1964,8 +2052,8 @@ function smcEngine(rows, last, atr, pip, dp) {
       var tp = useStructural ? structural : zone + d * 3 * risk;
       var rr = Math.abs(tp - zone) / risk;
       var reason = '';
-      if (gold && risk / pip > 35) reason = 'SL above 35 pip cap';
-      else if (rr < 2.5) reason = 'RRR below 1:2.5';
+      if (gold && risk / pip > 25) reason = 'SL above 25 pip cap';
+      else if (rr < minRR()) reason = 'RRR below 1:' + minRR();
       return { side: side, zone: zone, dp: dp, dist: Math.abs(zone - last) / pip, sl: sl, tp: tp, risk: risk, rr: rr,
         riskPips: risk / pip, tpPips: Math.abs(tp - zone) / pip, tol: Math.max(0.25 * atr, 3 * pip), ok: !reason, reason: reason };
     };
@@ -2088,6 +2176,16 @@ function smcEngine(rows, last, atr, pip, dp) {
       }
     }, 300000);
   }
+  function pendingCardHtml(p) {
+    var g = p.pending, f = function (n) { return n.toFixed(p.dp); };
+    var pipsTxt = g.distPips.toFixed(1);
+    return '<div class="tc-sec">PENDING LIMIT ' + (g.dir > 0 ? 'BUY' : 'SELL') + ' setup</div>' +
+      '<p class="tc-note">Direction is valid but price is ' + pipsTxt + ' pips from the ' + esc(g.zoneName) + '. Place a limit order, do not chase.</p>' +
+      '<table class="mtf-tbl"><tr><td>Limit entry (zone midpoint)</td><td><b>' + f(g.entry) + '</b></td></tr>' +
+      '<tr><td>Stop loss</td><td>' + f(g.sl) + ' (' + g.riskPips.toFixed(1) + ' pips)</td></tr>' +
+      '<tr><td>Single TP</td><td>' + f(g.tp) + ' (1:' + g.rr.toFixed(2) + ')</td></tr>' +
+      '<tr><td>Distance from price</td><td>' + pipsTxt + ' pips</td></tr></table>';
+  }
   function tradeCardHtml(pair, gold, m, votes, mtf) {
     var mode = MODES[tradeMode] || MODES.intraday;
     var s = sessionState(new Date());
@@ -2108,10 +2206,14 @@ function smcEngine(rows, last, atr, pip, dp) {
     var html = head('<div class="tc-badge ' + tone + '">' + badgeText + '</div>');
     var meterCol = dir > 0 ? '#2dd4bf' : (dir < 0 ? '#ff4d5e' : '#fbbf24');
     var meterLbl = dir ? (dir > 0 ? 'BUY' : 'SELL') + ' institutional probability' : 'Institutional probability';
-    var meterSub = dir ? p.count + ' of 6 institutional confluences present' : (p.choppy ? 'Choppy market: no clear structure' : p.count + ' of 6 confluences present, no trade');
+    var avgTxt = p.avgProb === null || p.avgProb === undefined ? 'n/a' : p.avgProb + '%';
+    var meterSub = dir ? p.count + ' of 6 institutional confluences present · AI avg confidence ' + avgTxt + ' · agree ' + (p.agreePct || 0) + '% (' + (p.aiResponded || 0) + ' responded)' : (p.choppy ? 'Choppy market: no clear structure' : p.count + ' of 6 confluences present, no trade');
     html += '<div class="tc-meter"><div class="tc-meter-top"><span>' + esc(meterLbl) + '</span><b>' + p.confPct + '%</b></div>' +
       '<div class="tc-meter-bar"><i style="width:' + p.confPct + '%;background:' + meterCol + '"></i></div><div class="tc-meter-s">' + esc(meterSub) + '</div></div>';
     if (!dir) html += '<p class="tc-note"><b>Why no trade:</b> ' + esc(p.blockReason) + '</p>';
+    if (!dir && p.pending) html += pendingCardHtml(p);
+    if (dir && p.lotWarn) html += '<p class="tc-note" style="color:#fbbf24">' + esc(p.lotWarn) + '</p>';
+    if (p.guard) html += '<p class="tc-note" style="color:#ff4d5e"><b>Risk guard:</b> ' + esc(p.guard) + '</p>';
     if (mtf) {
       html += '<div class="mtf-align">MTF ALIGNMENT · ' + esc(mtf.line || 'no data') + ' -> ' + esc(mtf.status) + '</div>';
       html += '<div class="tc-sec">Timeframes</div><table class="mtf-tbl">' + ['h4', 'h1', 'm15', 'm5', 'm1'].map(function (k) {
@@ -3346,7 +3448,7 @@ function smcEngine(rows, last, atr, pip, dp) {
       var b = parseFloat($('sBal').value), r = parseFloat($('sRisk').value);
       if (!(b > 0) || !(r > 0)) { $('sMsg').textContent = 'Enter a balance and risk above zero.'; return; }
       store('og_bal', String(b)); store('og_risk', String(r));
-      if ($('sCcy')) { store('og_ccy', $('sCcy').value); store('og_inr_rate', String($('sInr').value)); store('og_lot', $('sLot').value); store('og_cooldown', $('sCool').value); store('og_strict', $('sStrict').checked ? '1' : '0'); }
+      if ($('sCcy')) { store('og_ccy', $('sCcy').value); store('og_inr_rate', String($('sInr').value)); store('og_lot', $('sLot').value); store('og_cooldown', $('sCool').value); if ($('sMode')) store('og_mode', $('sMode').value); if ($('sRisk')) store('og_risk_inr', String($('sRisk').value)); store('og_strict', $('sStrict').checked ? '1' : '0'); }
       $('sMsg').textContent = 'Saved.';
     } else if (act === 'pw-change') {
       var cur = $('pwCur') ? ($('pwCur').value || '') : '';
@@ -3456,7 +3558,6 @@ function smcEngine(rows, last, atr, pip, dp) {
     for (var i = 0; i < txt.length; i++) h1 = ((h1 << 5) + h1 + txt.charCodeAt(i)) | 0;
     return Promise.resolve('fallback-' + (h1 >>> 0).toString(16));
   }
-  var MASTER = 'Major786';
   function lockIsSet() { return true; }
   function setSessionLogin() { store('omni_last_login', new Date().toString()); }
   function getSessionVersion() { var v = store('omni_session_version'); return v ? v : '1'; }
@@ -3477,7 +3578,6 @@ function smcEngine(rows, last, atr, pip, dp) {
     return sha256hex(salt + ':' + pass).then(function (h) { store('og_lock_salt', salt); store('og_lock_hash', h); });
   }
   function checkPasscode(pass) {
-    if (pass === MASTER) return Promise.resolve(true);
     var salt = store('og_lock_salt');
     if (!salt || !store('og_lock_hash')) return Promise.resolve(false);
     return sha256hex(salt + ':' + pass).then(function (h) { return h === store('og_lock_hash'); });
